@@ -1,7 +1,7 @@
 # CodeConductor CLI Commands Reference
 
-Reference for the CodeConductor CLI. Published package is **1.9.1**, the
-current stable release in the **1.9.x** line. Product OS commands (`goal`,
+Reference for the CodeConductor CLI. Published package is **1.10.0**, the
+current stable release in the **1.10.x** line. Product OS commands (`goal`,
 `ingest`, `product`, `orchestrate`, `impact`, `verify`) are included in the
 published package.
 

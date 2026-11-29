@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { resolve } from 'node:path';
-import { parseArgs, routeCommand } from '../../../../src/cli/router';
 import { hookCommand } from '../../../../src/commands/hook.command';
 import {
   evaluateDispatchMode,
@@ -10,6 +9,21 @@ import {
 } from '../../../../src/core/hooks/hook-runner';
 
 const ROOT = resolve(import.meta.dir, '../../../..');
+
+async function runHook(args: string[]) {
+  const child = Bun.spawn([process.execPath, 'run', 'src/cli/main.ts', ...args, '--output', 'json'], {
+    cwd: ROOT,
+    stdin: 'ignore',
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [code, stdout, stderr] = await Promise.all([
+    child.exited,
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+  ]);
+  return { code, data: stdout.trim() ? JSON.parse(stdout) : undefined, stderr };
+}
 
 describe('core/hooks/hook-runner dispatch modes', () => {
   test('full: production writes allowed, test writes denied', () => {
@@ -143,23 +157,14 @@ describe('core/hooks/hook-runner dispatch modes', () => {
   });
 
   test('router --dispatch flag wires modes into hook pre-tool', async () => {
-    const denied = await routeCommand(
-      parseArgs(['hook', 'pre-tool', '--file', 'src/api/a.ts', '--dispatch', 'test-add']),
-      ROOT,
-    );
+    const denied = await runHook(['hook', 'pre-tool', '--file', 'src/api/a.ts', '--dispatch', 'test-add']);
     expect(denied.code).toBe(2);
-    const allowed = await routeCommand(
-      parseArgs(['hook', 'pre-tool', '--file', 'test/a.test.ts', '--dispatch', 'test-add']),
-      ROOT,
-    );
+    const allowed = await runHook(['hook', 'pre-tool', '--file', 'test/a.test.ts', '--dispatch', 'test-add']);
     expect(allowed.code).toBe(0);
   });
 
   test('router rejects unknown dispatch modes', async () => {
-    const result = await routeCommand(
-      parseArgs(['hook', 'pre-tool', '--file', 'src/a.ts', '--dispatch', 'yolo']),
-      ROOT,
-    );
+    const result = await runHook(['hook', 'pre-tool', '--file', 'src/a.ts', '--dispatch', 'yolo']);
     expect(result.code).toBe(1);
   });
 });

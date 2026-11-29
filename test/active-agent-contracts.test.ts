@@ -20,9 +20,11 @@ describe('active agent contracts', () => {
     const content = await Bun.file(
       resolve(import.meta.dir, '../presets/codex/AGENTS.md')
     ).text();
-    expect(content).toMatch(/^###\s+contract-builder/m);
+    expect(content).toContain('cc-contract-builder');
+    const contract = await Bun.file(resolve(import.meta.dir, '../presets/codex/agents/cc-contract-builder.toml')).text();
+    expect(contract).toContain('Agent Contract');
     expect(content).toMatch(
-      /\|\s*DDD[→\-]>?SDD[→\-]>?TDD[^|]*\|[^|]*\|[^|]*contract-builder[^|]*architect[^|]*tester[^|]*implementer/i
+      /\|\s*DDD[→\-]>?SDD[→\-]>?TDD[^|]*\|[^|]*contract-builder[^|]*architect[^|]*tester[^|]*implementer/i
     );
   });
 });

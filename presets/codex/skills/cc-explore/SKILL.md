@@ -7,6 +7,15 @@ description: Map the repository and recommend the next CodeConductor slash comma
 
 Invoke as `$cc-explore`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Explore Workflow
 
 Explore request: $ARGUMENTS
@@ -24,7 +33,7 @@ Command: `explore` (fixed for this workflow — do not infer from user text)
 
 ## Step 1 — Map (repo-explorer)
 
-If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"`. Invoke `repo-explorer`. Produce a Repo Map. Do not write code.
+If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"`. Spawn the native `cc-repo-explorer` agent with the compiled prompt for this phase. Produce a Repo Map. Do not write code.
 
 ---
 

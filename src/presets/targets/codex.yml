@@ -2,13 +2,10 @@ target: codex
 invocation: dollar
 commandFormat: skill
 contextFile: AGENTS.md
-# Commands are derived from presets/cursor/commands/cc/*.md by
-# scripts/render-agent-commands.ts, which rewrites cursor's "via the Task
-# tool" phrasing to this style — codex has no Task tool and no separate
-# subagent files, only the monolithic AGENTS.md (like Claude's CLAUDE.md).
-subagentInvocationStyle: adopt-role
+# Native cc-<role> agents are discovered under .codex/agents.
+subagentInvocationStyle: native-agent
 capabilities:
-  subagents: false
+  subagents: true
   hooks: false
   mcp: false
   council: true

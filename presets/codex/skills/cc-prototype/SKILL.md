@@ -7,6 +7,15 @@ description: Disposable spike in an isolated worktree. Not a merge candidate.
 
 Invoke as `$cc-prototype`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Prototype Workflow
 
 Prototype request: $ARGUMENTS
@@ -24,7 +33,7 @@ Command: `prototype` (fixed for this workflow — do not infer from user text)
 
 ## Step 1 — Bounds (architect)
 
-Invoke `architect`. Define what the spike may touch, time-box, and what must not leak into main. Do not treat this as a production Technical Plan.
+Spawn the native `cc-architect` agent with the compiled prompt for this phase. Define what the spike may touch, time-box, and what must not leak into main. Do not treat this as a production Technical Plan.
 
 **STOP here. Wait for approval of the spike bounds.**
 
@@ -32,7 +41,7 @@ Invoke `architect`. Define what the spike may touch, time-box, and what must not
 
 ## Step 2 — Spike (implementer)
 
-Invoke `implementer` in a Git worktree that is not a merge candidate. Label the Implementation Summary as disposable. Do not open a PR against protected branches.
+Spawn the native `cc-implementer` agent with the compiled prompt for this phase in a Git worktree that is not a merge candidate. Label the Implementation Summary as disposable. Do not open a PR against protected branches.
 
 ---
 

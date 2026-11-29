@@ -1,7 +1,11 @@
 target: pi
 entries:
-  - src: pi/AGENTS.md
+  - src: shared/AGENTS.md
     dest: AGENTS.md
+    strategy: merge-managed
+    globalStrategy: merge-managed
+  - src: pi/AGENTS.md
+    dest: .pi/AGENTS.md
     strategy: merge-managed
     globalStrategy: merge-managed
     template: true

@@ -1,3 +1,4 @@
+import { recordManagedFiles } from '../src/core/install/installation-state';
 import { beforeAll, afterAll, beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -256,13 +257,14 @@ describe('v0.3.0 roadmap completion', () => {
       ].join('\n')
     );
 
+    await recordManagedFiles(TEST_DIR, [join(TEST_DIR, '.codex', 'AGENTS.md')], { cliVersion: '1.9.1', target: 'codex' });
     const result = await runCli(['install', 'preset', '--target=codex']);
     expect(result.exitCode).toBe(0);
 
     const content = await readFile(join(TEST_DIR, '.codex', 'AGENTS.md'), 'utf-8');
     expect(content).toContain('# Local heading');
     expect(content).toContain('Local footer {{MODEL_CODEX}}');
-    expect(content).toContain('Workflow Contract');
+    expect(content).toContain('Delivery gates');
     expect(content).not.toContain('old generated block');
   });
 

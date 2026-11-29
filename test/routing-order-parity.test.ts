@@ -74,6 +74,11 @@ describe('agent routing tables keep tester on feature and low bug-fix', () => {
   for (const rel of AGENT_TABLE_SURFACES) {
     test(rel, async () => {
       const content = await readFile(join(ROOT, rel), 'utf-8');
+      if (rel === 'presets/codex/AGENTS.md') {
+        expect(content).toMatch(/\| Feature \| `cc-architect` → `cc-tester` → `cc-implementer`/);
+        expect(content).toMatch(/\| Bug fix, low risk \| `cc-tester` → `cc-implementer`/);
+        return;
+      }
       expect(content, rel).toMatch(
         /\|\s*New feature design\s*\|[^|]*\|\s*`architect`\s*→\s*`tester`\s*→\s*`implementer`/,
       );

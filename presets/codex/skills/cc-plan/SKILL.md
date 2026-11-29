@@ -7,6 +7,15 @@ description: Investigate the code and write a consultable plan. No Task Card, no
 
 Invoke as `$cc-plan`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Plan Workflow
 
 Plan request: $ARGUMENTS
@@ -29,19 +38,19 @@ Command: `plan` (fixed for this workflow — do not infer from user text)
 
 ## Step 1 — Investigate (repo-explorer)
 
-If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"`. Invoke `repo-explorer`. Cite the files and the behavior the code has today. Do not edit source or tests.
+If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"`. Spawn the native `cc-repo-explorer` agent with the compiled prompt for this phase. Cite the files and the behavior the code has today. Do not edit source or tests.
 
 ---
 
 ## Step 2 — Clarify (task-coach)
 
-Invoke `task-coach`. If two or more readings would change the suggested change, ask one question and stop. Do not create a Task Card. If the request is already specific, continue with `questionsForUser` empty.
+Spawn the native `cc-task-coach` agent with the compiled prompt for this phase. If two or more readings would change the suggested change, ask one question and stop. Do not create a Task Card. If the request is already specific, continue with `questionsForUser` empty.
 
 ---
 
 ## Step 3 — Draft (architect)
 
-Invoke `architect`. Write only `.codeconductor/plans/<slug>.md`.
+Spawn the native `cc-architect` agent with the compiled prompt for this phase. Write only `.codeconductor/plans/<slug>.md`.
 
 Derive `<slug>` from the question: lowercase, replace each run of non-alphanumeric characters with a hyphen, trim hyphens, and keep at most 60 characters. If that is empty, use `plan`. Asking the same question again overwrites that file.
 

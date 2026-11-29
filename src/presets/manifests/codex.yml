@@ -1,5 +1,8 @@
 target: codex
 entries:
+  - src: shared/AGENTS.md
+    dest: AGENTS.md
+    strategy: merge-managed
   - src: codex/config.toml
     dest: .codex/config.toml
     strategy: create-only
@@ -8,9 +11,15 @@ entries:
     strategy: merge-managed
     template: true
   - src: codex/skills
-    dest: .codex/skills
+    dest: .agents/skills
     strategy: overwrite
   - src: opencode/prompts/v1.0.0
     dest: .codex/prompts/v1.0.0
     strategy: overwrite
     template: true
+  - src: codex/agents
+    dest: .codex/agents
+    strategy: overwrite
+  - src: codex/workflows
+    dest: .codex/workflows
+    strategy: overwrite

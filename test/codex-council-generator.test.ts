@@ -39,7 +39,7 @@ describe('generateCodexFiles', () => {
       expect(file.content).toContain('description =');
       expect(file.content).toContain('nickname_candidates =');
       expect(file.content).toContain('developer_instructions =');
-      expect(file.content).toContain('model = "gpt-6.1-sol"');
+      expect(file.content).toContain('model = "gpt-6.2-astra"');
       expect(file.content).toContain('model_reasoning_effort = "medium"');
       // These fields cause "unknown field" errors in Codex
       expect(file.content).not.toContain('role =');
@@ -106,6 +106,20 @@ describe('generateCodexFiles', () => {
     expect(agentFiles).toHaveLength(SPEC.agents.length);
   });
 
+  test('council reinstall preserves personal agent settings verbatim', () => {
+    const agent = generateCodexFiles(SPEC).find(file => file.path.endsWith('council_architect.toml'))!;
+    const personal = '# my settings\nmodel = "personal/model"\nmodel_reasoning_effort = "high"\n';
+    expect(agent.mergeExisting).toBeDefined();
+    expect(agent.mergeExisting!(personal)).toBe(personal);
+  });
+
+  test('shared council skill remains a canonical redirect without a roster', () => {
+    const skill = generateCodexFiles(SPEC).find(file => file.path === '.agents/skills/council/SKILL.md')!;
+    expect(skill.content).toContain('Redirect');
+    expect(skill.content).not.toContain('## Agents');
+    expect(skill.content).toContain('src/core/ccep/workflows/council.yml');
+  });
+
   test('config.toml does not contain boolean values under [agents]', () => {
     const files = generateCodexFiles(SPEC);
     const configFile = files.find((f) => f.path.endsWith('config.toml'));
@@ -129,9 +143,9 @@ describe('generateCodexFiles', () => {
     }
   });
 
-  test('council config uses GPT-6.1 Sol at medium effort', () => {
+  test('council config uses canonical default model at medium effort', () => {
     const configFile = generateCodexFiles(SPEC).find((f) => f.path.endsWith('config.toml'));
-    expect(configFile!.content).toContain('model = "gpt-6.1-sol"');
+    expect(configFile!.content).toContain('model = "gpt-6.2-sol"');
     expect(configFile!.content).toContain('model_reasoning_effort = "medium"');
   });
 
@@ -181,7 +195,7 @@ describe('codex config.toml install order', () => {
     await installPresetCommand(opts(root));
     await installCommand(opts(root));
     const config = await readFile(join(root, '.codex/config.toml'), 'utf-8');
-    expect(config).toContain('model = "gpt-6.1-sol"');
+    expect(config).toContain('model = "gpt-6.2-sol"');
     expect(config).toMatch(/^\[agents\.[a-z-]+\]$/m);
   });
 

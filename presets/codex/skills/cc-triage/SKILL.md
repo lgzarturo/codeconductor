@@ -7,6 +7,15 @@ description: Classify a request into type, risk, and the destination CodeConduct
 
 Invoke as `$cc-triage`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Triage Workflow
 
 Triage request: $ARGUMENTS
@@ -24,7 +33,7 @@ Command: `triage` (fixed for this workflow — do not infer from user text)
 
 ## Step 1 — Classify (task-coach)
 
-Invoke `task-coach`. Produce: title, type (`feature` | `fix` | `refactor` | `review` | `docs` | `test`), risk, named scope, and the destination command (`feature`, `fix`, `refactor`, `review`, `explore`, …).
+Spawn the native `cc-task-coach` agent with the compiled prompt for this phase. Produce: title, type (`feature` | `fix` | `refactor` | `review` | `docs` | `test`), risk, named scope, and the destination command (`feature`, `fix`, `refactor`, `review`, `explore`, …).
 
 Ask one question per unresolved branch. If the human is unavailable, emit a Markdown questionnaire and stop at ConfirmationGate.
 

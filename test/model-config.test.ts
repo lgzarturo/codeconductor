@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { parse as parseToml } from 'smol-toml';
 
 import { copyFromManifest } from '../src/core/presets/file-copier';
 import { loadManifest, loadModelConfig } from '../src/core/presets/manifest-loader';
@@ -480,14 +481,17 @@ describe('Agent file templates (source presets)', () => {
     }
   });
 
-  test('codex AGENTS.md contains exactly 10 occurrences of {{MODEL_CODEX}} and none of the others', async () => {
+  test('codex entry loads native roles whose models come from the canonical map', async () => {
     const content = await readFile(join(PRESETS_DIR, 'codex', 'AGENTS.md'), 'utf-8');
-    const claudeCount = (content.match(/\{\{MODEL_CLAUDE\}\}/g) || []).length;
-    const opencodeCount = (content.match(/\{\{MODEL_OPENCODE\}\}/g) || []).length;
-    const codexCount = (content.match(/\{\{MODEL_CODEX\}\}/g) || []).length;
-    expect(claudeCount).toBe(0);
-    expect(opencodeCount).toBe(0);
-    expect(codexCount).toBe(10);
+    expect(content).toContain('.codex/agents/cc-<role>.toml');
+    expect(content).not.toContain('{{MODEL');
+    const config = await loadModelConfig('codex');
+    for (const [role, models] of Object.entries(config.agents)) {
+      const agent = parseToml(await readFile(join(PRESETS_DIR, 'codex/agents', `cc-${role}.toml`), 'utf8'));
+      expect(agent.name).toBe(`cc-${role}`);
+      expect(agent.model).toBe(models.codex);
+      expect(agent.developer_instructions).toContain('Agent Contract');
+    }
   });
 
   test('opencode agent files still have valid frontmatter', async () => {
@@ -519,7 +523,7 @@ describe('Manifest template flag', () => {
 
   test('codex manifest marks AGENTS.md entry as template', async () => {
     const manifest = await loadManifest('codex');
-    const agentsEntry = manifest.entries.find((e) => e.src.includes('AGENTS.md'));
+    const agentsEntry = manifest.entries.find((e) => e.src === 'codex/AGENTS.md');
     expect(agentsEntry).toBeDefined();
     expect(agentsEntry!.template).toBe(true);
   });
@@ -543,7 +547,9 @@ describe('Manifest template flag', () => {
 
   test('codex manifest installs the project model config', async () => {
     const manifest = await loadManifest('codex');
-    expect(manifest.entries.length).toBe(4);
+    expect(manifest.entries.some(entry => entry.dest === '.codex/agents')).toBe(true);
+    expect(manifest.entries.some(entry => entry.dest === '.agents/skills')).toBe(true);
+    expect(manifest.entries.some(entry => entry.src === 'shared/AGENTS.md' && entry.dest === 'AGENTS.md')).toBe(true);
     expect(manifest.entries.some((entry) => entry.dest === '.codex/config.toml')).toBe(true);
   });
 
@@ -791,7 +797,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
     expect(content).not.toContain('{{MODEL}}');
   });
 
-  test('codex AGENTS.md should have rendered codex model names only', async () => {
+  test('codex native role file uses the canonical Codex model', async () => {
     await runCli(['init', '--force']);
     await runCli(['install', 'preset', '--target=codex', '--force']);
 
@@ -799,8 +805,9 @@ describe('End-to-end: CLI install preset renders model names', () => {
     const runtimeConfig = await readFile(join(TEST_DIR, '.codex', 'config.toml'), 'utf-8');
     expect(runtimeConfig).toContain('model = "gpt-6.2-sol"');
     expect(runtimeConfig).toContain('model_reasoning_effort = "medium"');
-    // codex install: only codex model names appear
-    expect(content).toContain('gpt-6.2-astra');
+    const nativeRole = await readFile(join(TEST_DIR, '.codex/agents/cc-architect.toml'), 'utf8');
+    expect(nativeRole).toContain('gpt-6.2-astra');
+    expect(content).toContain('.codex/agents/cc-<role>.toml');
     expect(content).not.toContain('{{MODEL_CODEX}}');
     expect(content).not.toContain('{{MODEL_CLAUDE}}');
     expect(content).not.toContain('{{MODEL_OPENCODE}}');
@@ -889,7 +896,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
 
     const codexContent = await readFile(join(TEST_DIR, '.codex', 'AGENTS.md'), 'utf-8');
     expect(codexContent).not.toContain('{{MODEL_');
-    expect(codexContent).toContain('gpt-6.2-astra');
+    expect(await readFile(join(TEST_DIR, '.codex/agents/cc-architect.toml'), 'utf8')).toContain('gpt-6.2-astra');
 
     const geminiContent = await readFile(
       join(TEST_DIR, '.gemini', 'agents', 'architect.md'),
@@ -972,12 +979,12 @@ describe('Tool name substitution', () => {
     expect(content).toContain('tools: ViewCodeItem / ReadFile, Glob, Grep');
   });
 
-  test('codex: AGENTS.md does not have tools line (monolithic format)', async () => {
+  test('codex: short runner entry has no role tool frontmatter', async () => {
     await runCli(['init', '--force']);
     await runCli(['install', 'preset', '--target=codex', '--force']);
 
     const content = await readFile(join(TEST_DIR, '.codex', 'AGENTS.md'), 'utf-8');
-    // codex AGENTS.md is monolithic and does not have a "tools:" frontmatter line
+    // Tool responsibilities are held in native role contracts.
     expect(content).not.toContain('tools:');
   });
 

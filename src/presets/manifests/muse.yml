@@ -1,7 +1,11 @@
 target: muse
 entries:
-  - src: muse/AGENTS.md
+  - src: shared/AGENTS.md
     dest: AGENTS.md
+    strategy: merge-managed
+    globalStrategy: skip
+  - src: muse/AGENTS.md
+    dest: .muse/AGENTS.md
     strategy: merge-managed
     globalStrategy: skip
     template: true

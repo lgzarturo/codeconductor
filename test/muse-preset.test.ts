@@ -55,10 +55,11 @@ describe('Muse manifest', () => {
     expect(hooksEntry?.src).toBe('muse/hooks.json');
   });
 
-  test('AGENTS.md installs at project root with merge-managed strategy', async () => {
+  test('shared root bootstrap loads the Muse runner contract', async () => {
     const manifest = await loadManifest('muse');
     const agentsEntry = manifest.entries.find((e) => e.src === 'muse/AGENTS.md');
-    expect(agentsEntry?.dest).toBe('AGENTS.md');
+    expect(agentsEntry?.dest).toBe('.muse/AGENTS.md');
+    expect(manifest.entries.some(e => e.src === 'shared/AGENTS.md' && e.dest === 'AGENTS.md')).toBe(true);
     expect(agentsEntry?.strategy).toBe('merge-managed');
   });
 

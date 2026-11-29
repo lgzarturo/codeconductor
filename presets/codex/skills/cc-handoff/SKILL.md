@@ -7,6 +7,15 @@ description: Compact the session into gitignored `.codeconductor/sessions/handof
 
 Invoke as `$cc-handoff`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Handoff Workflow
 
 Handoff request: $ARGUMENTS
@@ -24,7 +33,7 @@ Command: `handoff` (fixed for this workflow — do not infer from user text)
 
 ## Step 1 — Compact (docs)
 
-Invoke `docs`. Write **only** `.codeconductor/sessions/handoff.md` (gitignored).
+Spawn the native `cc-docs` agent with the compiled prompt for this phase. Write **only** `.codeconductor/sessions/handoff.md` (gitignored).
 Do not write `.codeconductor/handoff.md` or any tracked path.
 
 Before writing, redact secrets, tokens, API keys, passwords, connection strings,

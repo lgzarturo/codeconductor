@@ -7,7 +7,7 @@ import {
   WORKFLOW_COMMANDS,
 } from '../../src/core/presets/workflow-commands';
 import { formatCcCommand } from '../../src/core/presets/command-invocation';
-import { descriptionFrom, readNormalizedSource } from '../../scripts/render-agent-commands';
+import { descriptionFrom, readNormalizedSource, SHARED_WORKFLOW_COMMANDS } from '../../scripts/render-agent-commands';
 import { parseCommandFrontmatter } from '../../src/core/presets/skill-frontmatter';
 
 const ROOT = resolve(import.meta.dir, '../..');
@@ -53,7 +53,9 @@ const TARGETS: Array<{
   },
   {
     name: 'codex',
-    file: (cmd) => `presets/codex/skills/cc-${cmd}/SKILL.md`,
+    file: (cmd) => SHARED_WORKFLOW_COMMANDS.includes(cmd)
+      ? `presets/codex/workflows/cc-${cmd}.md`
+      : `presets/codex/skills/cc-${cmd}/SKILL.md`,
     gate: SDD_GATE_HEADING,
     invoke: (cmd) => formatCcCommand(cmd, 'dollar'),
   },

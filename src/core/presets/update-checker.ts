@@ -74,7 +74,9 @@ export async function validateAgentFileSizes(
   // Claude: .claude/CLAUDE.md
   filesToCheck.push(resolve(basePath, '.claude', 'CLAUDE.md'));
 
-  // Codex: .codex/AGENTS.md
+  // Codex reads the root bootstrap; runner details are loaded conditionally.
+  filesToCheck.push(resolve(basePath, 'AGENTS.md'));
+  // Runner-specific Codex entry
   filesToCheck.push(resolve(basePath, '.codex', 'AGENTS.md'));
 
   // Agy:
@@ -88,7 +90,7 @@ export async function validateAgentFileSizes(
   for (const filePath of filesToCheck) {
     try {
       const s = await stat(filePath);
-      if (s.isFile() && s.size > 40 * 1024) {
+      if (s.isFile() && s.size > (filePath === resolve(basePath, 'AGENTS.md') || filePath === resolve(basePath, '.codex/AGENTS.md') ? 32 : 40) * 1024) {
         largeFiles.push({ path: filePath, size: s.size });
       }
     } catch {

@@ -7,6 +7,15 @@ description: Scan a diff for dangerous patterns, review it without session conte
 
 Invoke as `$cc-code-secure`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Code Secure
 
 Target: $ARGUMENTS
@@ -80,7 +89,7 @@ Record the `tools` array from the JSON:
 Collect the diff the same way `$cc-review` does (`git diff HEAD`, or
 `git diff main...$ARGUMENTS` for a branch).
 
-Adopt the `security-reviewer` role as defined in `AGENTS.md`. When this runner
+Spawn the native `cc-security-reviewer` agent with the compiled prompt for this phase. When this runner
 exposes a `security-review` subagent, use that subagent for this step instead.
 Pass only the diff and the scan JSON. Do not pass the chat, the session
 objective, or the Task Card.
@@ -96,7 +105,7 @@ scan JSON, confirms it.
 
 ## Step 3 — Data-flow tests
 
-Adopt the `tester` role as defined in `AGENTS.md`. This step receives the session
+Spawn the native `cc-tester` agent with the compiled prompt for this phase. This step receives the session
 objective, the modified files, and the tests that already cover those files.
 
 Check whether a test follows the data from the entry point to the sink. Suggest

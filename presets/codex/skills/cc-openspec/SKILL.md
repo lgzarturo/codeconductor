@@ -7,11 +7,14 @@ description: Run OpenSpec backlog delivery — validate BACKLOG.md, plan TaskCar
 
 Invoke as `$cc-openspec`. The user request follows the skill mention.
 
-## Model and context budget
+## Native agents and bounded context
 
-Use GPT-6.1 Sol with medium reasoning effort for every OpenSpec phase. Pass each
-role only its current TaskCard, relevant file paths, acceptance criteria, and a
-short handoff. Avoid replaying the full transcript or re-reading large files.
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
 
 # OpenSpec Backlog Workflow
 
@@ -174,7 +177,7 @@ For each pending TaskCard, run:
 npx cc-codeconductor openspec next
 ```
 
-Invoke the agent named on the card as a subagent with **isolated** context (subagents already start fresh; do not `/clear` the main session between phases):
+Spawn the native `cc-<agent>` named on the card with only its compiled phase prompt and **isolated** context (subagents already start fresh; do not `/clear` the main session between phases):
 
 | Phase | Agent | Role |
 |-------|-------|------|
@@ -240,4 +243,4 @@ Report completion: Task Cards executed, scorecard verdict, change folder path, f
 
 ## Skill
 
-Apply `.codex/skills/openspec/SKILL.md` for backlog format rules and state transitions.
+Apply `.agents/skills/openspec/SKILL.md` for backlog format rules and state transitions.

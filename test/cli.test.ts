@@ -651,7 +651,7 @@ describe('CLI', () => {
 
     const { existsSync } = await import('node:fs');
     expect(existsSync(join(CLI_ROOT, '.codex', 'AGENTS.md'))).toBe(true);
-    expect(existsSync(join(CLI_ROOT, '.codex', 'skills', 'api-versioning', 'SKILL.md'))).toBe(
+    expect(existsSync(join(CLI_ROOT, '.agents', 'skills', 'api-versioning', 'SKILL.md'))).toBe(
       true
     );
     expect(existsSync(join(CLI_ROOT, '.codex', 'prompts', 'v1.0.0', 'orchestrator.md'))).toBe(

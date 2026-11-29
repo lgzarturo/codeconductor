@@ -7,6 +7,15 @@ description: Run the advanced iterative workflow — Wayfinding AST discovery, R
 
 Invoke as `$cc-iterative`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Advanced Iterative Workflow
 
 Iterative request: $ARGUMENTS
@@ -43,7 +52,7 @@ Run the CLI as `npx cc-codeconductor <same argv>`.
 
 If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"` (and
 `graphify path` / `graphify explain` when two modules or one concept need a
-scoped subgraph). Then adopt the `repo-explorer` role as defined in `AGENTS.md`
+scoped subgraph). Then spawn the native `cc-repo-explorer` agent with the compiled prompt for this phase
 with that graph output.
 
 repo-explorer maps directory trees, conventions, god nodes, and affected
@@ -55,7 +64,7 @@ context.
 
 ## Step 2 — Relentless Grilling & Task Card (task-coach)
 
-Adopt the `task-coach` role as defined in `AGENTS.md`.
+Spawn the native `cc-task-coach` agent with the compiled prompt for this phase.
 
 Produce a complete Task Card. The Task Card is ready when it contains: title,
 type, risk classification, scope, context, acceptance criteria, and
@@ -75,7 +84,7 @@ continuing.
 
 ## Step 3 — Contract & Technical Plan (contract-builder & architect)
 
-Adopt the `contract-builder` role as defined in `AGENTS.md`, then the `architect` role as defined in `AGENTS.md`.
+Spawn the native `cc-contract-builder` agent with the compiled prompt for this phase; after it completes, spawn the native `cc-architect` agent with the compiled prompt for this phase.
 
 1. Define API contracts, JSON Schemas, or TypeScript interfaces.
 2. Formulate the Technical Plan (chosen approach, affected files, trade-offs).
@@ -88,7 +97,7 @@ not proceed to tests until the plan is approved.**
 
 ## Step 4 — Test coverage (Tester role)
 
-Adopt the `tester` role as defined in `AGENTS.md`.
+Spawn the native `cc-tester` agent with the compiled prompt for this phase.
 
 1. Write or extend failing tests for the new behavior before implementation (RED).
 2. Ensure all acceptance criteria from the Task Card have at least one test.
@@ -98,7 +107,7 @@ Adopt the `tester` role as defined in `AGENTS.md`.
 
 ## Step 5 — Implementation (Implementer role)
 
-Adopt the `implementer` role as defined in `AGENTS.md`.
+Spawn the native `cc-implementer` agent with the compiled prompt for this phase.
 
 Use the approved Technical Plan, contracts, and the failing tests.
 Implementer creates a Git Worktree before touching any file; all edits happen
@@ -131,7 +140,7 @@ If APPROVED (no CRITICAL findings), continue.
 
 ## Step 7 — Documentation (Docs role)
 
-Adopt the `docs` role as defined in `AGENTS.md` when a public API, public module,
+Spawn the native `cc-docs` agent with the compiled prompt for this phase when a public API, public module,
 or user-visible behavior changed.
 
 Update: README (if applicable), OpenAPI spec (if applicable), CHANGELOG

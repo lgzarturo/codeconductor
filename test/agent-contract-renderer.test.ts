@@ -424,7 +424,7 @@ describe('CodexAgentContractRenderer', () => {
     expect(result.files.length).toBeGreaterThan(0);
 
     for (const file of result.files) {
-      expect(file.path).toMatch(/^\.codex\//);
+      expect(file.path).toMatch(/^(?:\.codex\/|\.agents\/skills\/)/);
       expect(file.content.length).toBeGreaterThan(0);
     }
   });
@@ -583,7 +583,7 @@ describe('single contract → all four providers', () => {
       expect(file.path).toMatch(/^\.opencode\//);
     }
     for (const file of codexResult.files) {
-      expect(file.path).toMatch(/^\.codex\//);
+      expect(file.path).toMatch(/^(?:\.codex\/|\.agents\/skills\/)/);
     }
     for (const file of agyResult.files) {
       expect(file.path).toMatch(/^\.agents\//);
@@ -610,15 +610,15 @@ describe('Codex renderer — provider-specific path patterns', () => {
 
     const configFile = result.files.find((f) => f.path === '.codex/config.toml');
     expect(configFile).toBeDefined();
-    expect(configFile!.content).toContain('[project]');
+    expect(configFile!.content).not.toContain('[project]');
     expect(configFile!.content).toMatch(/^\[agents\./m);
   });
 
-  test('Codex skill file lives at .codex/skills/council/SKILL.md', () => {
+  test('Codex skill file lives at .agents/skills/council/SKILL.md', () => {
     const renderer = new CodexAgentContractRenderer();
     const result = renderer.render(createContract(['codex']));
 
-    const skillFile = result.files.find((f) => f.path === '.codex/skills/council/SKILL.md');
+    const skillFile = result.files.find((f) => f.path === '.agents/skills/council/SKILL.md');
     expect(skillFile).toBeDefined();
   });
 
@@ -797,7 +797,7 @@ describe('Phase 1 AC1 — renderer directive matrix compiles for all four preset
 
       // Every file must live under the expected root for this preset
       for (const file of result.files) {
-        expect(file.path.startsWith(expectedRoot)).toBe(true);
+        expect(file.path.startsWith(expectedRoot) || (target === 'codex' && file.path.startsWith('.agents/skills/'))).toBe(true);
       }
 
       // Every preset must include at least one agent file

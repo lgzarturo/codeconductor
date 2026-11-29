@@ -12,6 +12,7 @@ import {
   validateSkillFrontmatterFiles,
   detectComplementaryTools,
 } from '../core/presets/update-checker';
+import { validateCodexDiscovery } from '../core/presets/codex-doctor';
 import { inspectClaudeHookCommandPaths } from '../core/presets/hook-command-paths';
 import { loadManifest, loadModelConfig, loadTargetCapabilities } from '../core/presets/manifest-loader';
 import { INDIVIDUAL_TARGETS } from '../core/runner/runner-target';
@@ -414,6 +415,13 @@ export async function doctorCommand(
         message: 'All installed skills have valid frontmatter',
       });
     }
+
+    const codexIssues = await validateCodexDiscovery(projectRoot);
+    checks.push({
+      name: 'codex-discovery',
+      status: codexIssues.length > 0 ? 'warn' : 'pass',
+      message: codexIssues.length > 0 ? codexIssues.join('; ') : 'Installed Codex native agents and shared skills have valid discovery entries',
+    });
 
     // Check 5: Target security compatibility
     const securityCompatibility = await loadTargetSecurityCompatibility();

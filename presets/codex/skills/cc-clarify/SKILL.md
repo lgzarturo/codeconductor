@@ -7,6 +7,15 @@ description: Re-explain the last deliverable in Task Card vocabulary when it did
 
 Invoke as `$cc-clarify`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Clarify Workflow
 
 Clarify request: $ARGUMENTS
@@ -24,7 +33,7 @@ Command: `clarify` (fixed for this workflow — do not infer from user text)
 
 ## Step 1 — Re-explain (task-coach)
 
-Invoke `task-coach` / `orchestrator`. Restate the last Task Card, plan, or review in the project's vocabulary. Do not add new scope. If questions remain, one question per branch.
+Spawn the native `cc-task-coach` agent with the compiled prompt for this phase or the native `cc-orchestrator` agent, as selected by the CCEP phase. Restate the last Task Card, plan, or review in the project's vocabulary. Do not add new scope. If questions remain, one question per branch.
 
 **STOP if ConfirmationGate reports questions.**
 

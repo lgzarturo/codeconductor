@@ -7,6 +7,15 @@ description: Evaluate deliverable quality — scorecard, outcome tracking, regre
 
 Invoke as `$cc-scorecard`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Scorecard Evaluation Workflow
 
 Scope: $ARGUMENTS

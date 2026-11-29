@@ -8,6 +8,8 @@ export interface AgentContractRendererConfig {
   readonly target: ContractTarget;
   /** e.g. '.claude/' — every generated file path must start with this. */
   readonly pathPrefix: string;
+  /** Additional native roots for runners sharing skills across providers. */
+  readonly additionalPathPrefixes?: readonly string[];
   /** Delegates to the target's existing council file generator. */
   readonly generate: (council: CouncilSpec) => GeneratedFile[];
   /** e.g. ['/skills/', '/agents/'] — at least one file per dir must exist. */
@@ -55,7 +57,7 @@ export function renderAgentContract(
   }
 
   const files = generate(contract.council);
-  const errors = validateFiles(files, pathPrefix, requiredDirs, requireFrontmatterFence);
+  const errors = validateFiles(files, pathPrefix, requiredDirs, requireFrontmatterFence, config.additionalPathPrefixes);
 
   return { target, files, allValid: errors.length === 0, errors };
 }
@@ -64,12 +66,13 @@ function validateFiles(
   files: readonly GeneratedFile[],
   pathPrefix: string,
   requiredDirs: readonly string[],
-  requireFrontmatterFence: readonly string[] | undefined
+  requireFrontmatterFence: readonly string[] | undefined,
+  additionalPathPrefixes: readonly string[] = [],
 ): string[] {
   const errors: string[] = [];
 
   for (const file of files) {
-    if (!file.path.startsWith(pathPrefix)) {
+    if (![pathPrefix, ...additionalPathPrefixes].some(prefix => file.path.startsWith(prefix))) {
       errors.push(`File path must start with ${pathPrefix}: ${file.path}`);
     }
     if (typeof file.content !== 'string' || file.content.length === 0) {

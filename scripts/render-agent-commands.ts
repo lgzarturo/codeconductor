@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Render Cursor markdown workflows into Gemini TOML and Codex skills.
+ * Render Cursor workflows into Gemini TOML, Codex skills and shared dispatchers.
  * Source of truth: presets/cursor/commands/cc/*.md
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,8 +9,15 @@ import { parse as parseYaml } from 'yaml';
 import { WORKFLOW_COMMANDS } from '../src/core/presets/workflow-commands';
 import { formatCcCommand } from '../src/core/presets/command-invocation';
 import { validateWorkflowProfile } from '../src/validation/schemas';
+import { renderCodexRoleFiles } from '../src/adapters/codex/codex-agent-generator';
 
 const ROOT = join(import.meta.dir, '..');
+
+/** These public names share .agents/skills discovery in Codex and Antigravity. */
+export const SHARED_WORKFLOW_COMMANDS: readonly string[] = [
+  'feature', 'fix', 'refactor', 'review', 'test-plan', 'tdd-cycle',
+  'spec-mutation', 'api-contract', 'db-migration', 'pagespeed',
+];
 
 const COUNCIL_CANONICAL = 'presets/agy/workflows/cc-council.md';
 const COUNCIL_FALLBACK_YAML = 'src/core/ccep/workflows/council.yml';
@@ -65,15 +72,30 @@ export function rewriteCodexCrossReferences(body: string): string {
 /**
  * Cursor's source invokes a role with "Invoke the `X` subagent via the Task
  * tool" — accurate on Cursor and Claude Code, both of which have a Task
- * tool. Gemini CLI and Codex CLI don't (see src/presets/targets/*.yml); left
- * as-is, both derived targets tell the model to use a tool that does not
- * exist for them. Rewritten to the same "adopt the role" phrasing Claude's
- * own hand-authored commands already use for the same reason, pointed at
- * each target's own role-definition file.
+ * tool. Gemini uses role adoption; Codex uses its installed native cc-* agents.
+ * Neither generated target should refer to the Cursor-specific Task tool.
  */
 export function rewriteTaskToolInvocation(body: string, target: 'gemini' | 'codex'): string {
+  if (target === 'codex') {
+    const roles = parseYaml(readFileSync(join(ROOT, 'src/presets/models/roles.yml'), 'utf-8')) as { agents: Record<string, unknown> };
+    const invocation = (role: string, lowercase = false): string =>
+      `${lowercase ? 'spawn' : 'Spawn'} the native \`cc-${role}\` agent with the compiled prompt for this phase`;
+    return body
+      .replace(/([Ii])nvoke `([a-z-]+)` \/ `([a-z-]+)`/g,
+        (_match, leading: string, first: string, second: string) =>
+          `${invocation(first, leading === 'i')} or the native \`cc-${second}\` agent, as selected by the CCEP phase`)
+      .replace(/([Ii])nvoke `([a-z-]+)` then `([a-z-]+)` via the Task tool/g,
+        (_match, leading: string, first: string, second: string) =>
+          `${invocation(first, leading === 'i')}; after it completes, ${invocation(second, true)}`)
+      .replace(/([Ii])nvoke the `([a-z-]+)` subagent via the Task tool/g,
+        (_match, leading: string, role: string) => invocation(role, leading === 'i'))
+      .replace(/([Ii])nvoke (?:the )?`([a-z-]+)`(?: subagent)?/g,
+        (match, leading: string, role: string) => roles.agents[role] ? invocation(role, leading === 'i') : match)
+      .replace('Invoke the agent named on the card as a subagent with **isolated** context',
+        'Spawn the native `cc-<agent>` named on the card with only its compiled phase prompt and **isolated** context');
+  }
   const roleDefinition = (role: string): string =>
-    target === 'gemini' ? `\`.gemini/agents/${role}.md\`` : '`AGENTS.md`';
+    `\`.gemini/agents/${role}.md\``;
 
   return body
     .replace(
@@ -94,12 +116,12 @@ export function rewriteTaskToolInvocation(body: string, target: 'gemini' | 'code
 
 /**
  * Cursor's source points at its own skill install path — `.cursor/skills/`.
- * Gemini and Codex install skills under their own target-specific paths (see
+ * Gemini uses .gemini/skills; Codex uses shared .agents/skills discovery (see
  * src/presets/targets/*.yml); left as-is, both derived targets tell the
  * model to read skills from a directory that doesn't exist for them.
  */
 export function rewriteSkillsPath(body: string, target: 'gemini' | 'codex'): string {
-  const dest = target === 'gemini' ? '.gemini/skills/' : '.codex/skills/';
+  const dest = target === 'gemini' ? '.gemini/skills/' : '.agents/skills/';
   return body.replaceAll('.cursor/skills/', dest);
 }
 
@@ -122,23 +144,16 @@ export function renderCodexSkill(cmd: string, md: string): string {
     rewriteTaskToolInvocation(rewriteCodexCrossReferences(bodyFrom(md)), 'codex'),
     'codex',
   );
-  const contextBudget = cmd === 'openspec'
-    ? `## Model and context budget
+  const contextBudget = `## Native agents and bounded context
 
-Use GPT-6.1 Sol with medium reasoning effort for every OpenSpec phase. Pass each
-role only its current TaskCard, relevant file paths, acceptance criteria, and a
-short handoff. Avoid replaying the full transcript or re-reading large files.
+Use the installed native \`cc-<role>\` agents in \`.codex/agents/\`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled \`prompt\`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
 
-`
-    : cmd === 'council'
-      ? `## Council context budget
-
-Use GPT-6.1 Sol with medium reasoning effort. Give each necessary council role
-the same short evidence summary and relevant diff. Reuse those findings in the
-verdict; avoid spawning roles for questions already answered by evidence.
-
-`
-      : '';
+`;
   return `---
 name: cc-${cmd}
 description: ${description}
@@ -149,6 +164,23 @@ description: ${description}
 Invoke as \`${invoke}\`. The user request follows the skill mention.
 
 ${contextBudget}${body}
+`;
+}
+
+/** Identical public entry on both runners; runner-specific bodies are not skills. */
+export function renderSharedWorkflowSkill(cmd: string, md: string): string {
+  return `---
+name: cc-${cmd}
+description: ${descriptionFrom(md, cmd)}
+---
+
+<!-- GENERATED by scripts/render-agent-commands.ts — DO NOT EDIT. -->
+
+Use the active runner identity from this session's context. For Codex, read
+\`.codex/workflows/cc-${cmd}.md\`. For Antigravity, read
+\`.agents/workflows/cc-${cmd}.md\`. Follow that workflow with the supplied arguments.
+Do not infer the runner from file existence: both runners may be installed.
+If runner identity is unavailable, ask which runner is active before proceeding.
 `;
 }
 
@@ -192,7 +224,16 @@ function writeGemini(cmd: string, md: string): void {
 function writeCodex(cmd: string, md: string): void {
   const dest = join(ROOT, 'presets/codex/skills', `cc-${cmd}`, 'SKILL.md');
   mkdirSync(dirname(dest), { recursive: true });
-  writeFileSync(dest, isCouncilRedirectSource(cmd, md) ? renderCodexRedirect(cmd, md) : renderCodexSkill(cmd, md));
+  if (SHARED_WORKFLOW_COMMANDS.includes(cmd)) {
+    const workflow = join(ROOT, 'presets/codex/workflows', `cc-${cmd}.md`);
+    mkdirSync(dirname(workflow), { recursive: true });
+    writeFileSync(workflow, renderCodexSkill(cmd, md));
+    const shared = renderSharedWorkflowSkill(cmd, md);
+    writeFileSync(dest, shared);
+    writeFileSync(join(ROOT, 'presets/agy/skills', `cc-${cmd}`, 'SKILL.md'), shared);
+  } else {
+    writeFileSync(dest, isCouncilRedirectSource(cmd, md) ? renderCodexRedirect(cmd, md) : renderCodexSkill(cmd, md));
+  }
 }
 
 /**
@@ -244,6 +285,7 @@ export function renderAll(): number {
     rendered++;
   }
   writeCouncilFallback();
+  renderCodexRoleFiles();
   return rendered;
 }
 

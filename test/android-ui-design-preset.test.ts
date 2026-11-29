@@ -246,7 +246,13 @@ describe('android UI design distribution', () => {
           const candidates = workflowResults(results, workflow);
           expect(candidates.length, `${runner}: cc-${workflow} workflow installed`).toBeGreaterThan(0);
           for (const candidate of candidates) {
-            expect(await readFile(candidate.dest, 'utf-8'), candidate.dest).toContain(SKILL);
+            let content = await readFile(candidate.dest, 'utf-8');
+            if (content.includes('Use the active runner identity')) {
+              const body = join(dir, runner === 'codex' ? '.codex/workflows' : '.agents/workflows', `cc-${workflow}.md`);
+              expect(results.some(result => result.dest === body), `${runner}: dispatch body installed`).toBe(true);
+              content = await readFile(body, 'utf-8');
+            }
+            expect(content, candidate.dest).toContain(SKILL);
           }
         }
 

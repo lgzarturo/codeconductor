@@ -9,6 +9,7 @@ import {
   rewriteCodexCrossReferences,
   rewriteSkillsPath,
   rewriteTaskToolInvocation,
+  SHARED_WORKFLOW_COMMANDS,
 } from '../../../scripts/render-agent-commands';
 import { WORKFLOW_COMMANDS } from '../../../src/core/presets/workflow-commands';
 
@@ -90,10 +91,10 @@ describe('scripts/render-agent-commands.ts', () => {
       ).toBe('Adopt the `architect` role as defined in `.gemini/agents/architect.md`.');
     });
 
-    test('rewrites the single-role form for codex, pointing at the monolithic AGENTS.md', () => {
+    test('rewrites the single-role form for codex to its native agent', () => {
       expect(
         rewriteTaskToolInvocation('Invoke the `architect` subagent via the Task tool.', 'codex')
-      ).toBe('Adopt the `architect` role as defined in `AGENTS.md`.');
+      ).toBe('Spawn the native `cc-architect` agent with the compiled prompt for this phase.');
     });
 
     test('preserves a lowercase mid-sentence "invoke"', () => {
@@ -102,7 +103,7 @@ describe('scripts/render-agent-commands.ts', () => {
           'Then invoke the `repo-explorer` subagent via the Task tool to map modules.',
           'codex'
         )
-      ).toBe('Then adopt the `repo-explorer` role as defined in `AGENTS.md` to map modules.');
+      ).toBe('Then spawn the native `cc-repo-explorer` agent with the compiled prompt for this phase to map modules.');
     });
 
     test('rewrites the two-role "X then Y" form', () => {
@@ -119,6 +120,15 @@ describe('scripts/render-agent-commands.ts', () => {
         'Run the tests and report the result.'
       );
     });
+
+    test('Codex preserves dependent role ordering and rewrites short role invocations', () => {
+      const result = rewriteTaskToolInvocation('Invoke `contract-builder` then `architect` via the Task tool. Invoke `tester` with the plan.', 'codex');
+      expect(result).toContain('`cc-contract-builder`');
+      expect(result).toContain('after it completes');
+      expect(result).toContain('`cc-architect`');
+      expect(result).toContain('`cc-tester`');
+      expect(result).not.toContain('Task tool');
+    });
   });
 
   describe('rewriteSkillsPath', () => {
@@ -128,9 +138,9 @@ describe('scripts/render-agent-commands.ts', () => {
       );
     });
 
-    test('rewrites .cursor/skills/ to .codex/skills/ for codex', () => {
+    test('rewrites .cursor/skills/ to .agents/skills/ for codex', () => {
       expect(rewriteSkillsPath('Apply `.cursor/skills/openspec/SKILL.md`', 'codex')).toBe(
-        'Apply `.codex/skills/openspec/SKILL.md`'
+        'Apply `.agents/skills/openspec/SKILL.md`'
       );
     });
 
@@ -170,11 +180,13 @@ describe('scripts/render-agent-commands.ts', () => {
       const md = normalize(
         '---\r\ndescription: >-\r\n  [cc: alias] Do the thing.\r\n---\r\n\r\n# Thing\r\n\r\n4. Next command spelling on this runner: `/cc:thing`\r\n'
       );
-      expect(renderCodexSkill('thing', md)).toBe(
-        '---\nname: cc-thing\ndescription: Do the thing.\n---\n\n' +
-          '# thing\n\nInvoke as `$cc-thing`. The user request follows the skill mention.\n\n' +
-          '# Thing\n\n4. Next command spelling on this runner: `$cc-thing`\n'
-      );
+      const result = renderCodexSkill('thing', md);
+      expect(result).toContain('name: cc-thing\ndescription: Do the thing.');
+      expect(result).toContain('Invoke as `$cc-thing`.');
+      expect(result).toContain('# Thing\n\n4. Next command spelling on this runner: `$cc-thing`');
+      expect(result).toContain('compiled `prompt`');
+      expect(result).toContain('dependencies');
+      expect(result).not.toMatch(/GPT-|gpt-[0-9]/);
     });
   });
 
@@ -187,6 +199,27 @@ describe('scripts/render-agent-commands.ts', () => {
         const skill = await readFile(join(ROOT, 'presets/codex/skills', `cc-${cmd}`, 'SKILL.md'), 'utf-8');
         expect(toml).not.toContain('Task tool');
         expect(skill).not.toContain('Task tool');
+      });
+    }
+  });
+
+  describe('shared Codex/Antigravity discovery entries', () => {
+    for (const cmd of SHARED_WORKFLOW_COMMANDS) {
+      test(`${cmd}: identical dispatcher chooses active runner and leaves bodies outside discovery`, async () => {
+        const codex = await readFile(join(ROOT, 'presets/codex/skills', `cc-${cmd}`, 'SKILL.md'), 'utf-8');
+        const agy = await readFile(join(ROOT, 'presets/agy/skills', `cc-${cmd}`, 'SKILL.md'), 'utf-8');
+        expect(codex).toBe(agy);
+        expect(codex).toContain('active runner identity');
+        expect(codex).toContain('Do not infer the runner from file existence');
+        expect(codex).toContain(`.codex/workflows/cc-${cmd}.md`);
+        expect(codex).toContain(`.agents/workflows/cc-${cmd}.md`);
+        expect(codex).not.toContain('## Step 1');
+        const workflow = await readFile(join(ROOT, 'presets/codex/workflows', `cc-${cmd}.md`), 'utf-8');
+        expect(workflow).toContain('CCEP Bootstrap');
+        expect(workflow).toContain('compiled `prompt`');
+        expect(workflow).not.toContain('Task tool');
+        expect(workflow).not.toContain('.codex/skills/');
+        await readFile(join(ROOT, 'presets/agy/workflows', `cc-${cmd}.md`), 'utf-8');
       });
     }
   });

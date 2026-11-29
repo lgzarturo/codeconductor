@@ -48,10 +48,11 @@ describe('Pi manifest', () => {
     expect(commandsEntry?.src).toBe('opencode/commands');
   });
 
-  test('AGENTS.md installs at project root, not nested — pi.dev docs confirm root-level discovery', async () => {
+  test('shared root bootstrap loads the Pi runner contract', async () => {
     const manifest = await loadManifest('pi');
     const agentsEntry = manifest.entries.find((e) => e.src === 'pi/AGENTS.md');
-    expect(agentsEntry?.dest).toBe('AGENTS.md');
+    expect(agentsEntry?.dest).toBe('.pi/AGENTS.md');
+    expect(manifest.entries.some(e => e.src === 'shared/AGENTS.md' && e.dest === 'AGENTS.md')).toBe(true);
     expect(agentsEntry?.strategy).toBe('merge-managed');
   });
 });

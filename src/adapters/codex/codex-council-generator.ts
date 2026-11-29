@@ -1,3 +1,4 @@
+import { stringify } from 'smol-toml';
 import type { GeneratedFile } from '../../core/generation/generated-file';
 import {
   checklistFor,
@@ -6,6 +7,7 @@ import {
   yamlString,
 } from '../../domain/council/council-agent';
 import type { CouncilSpec } from '../../domain/council/council-spec';
+import { loadCodexModels } from './codex-agent-generator';
 
 /**
  * Generate Codex council files
@@ -27,12 +29,15 @@ export function generateCodexFiles(spec: CouncilSpec): GeneratedFile[] {
       path: `.codex/agents/council_${agent.id}.toml`,
       content: generateCodexAgent(agent),
       overwrite: true,
+      // Existing council definitions may be personalized; native preset roles
+      // have separate ownership/hash checks for managed updates.
+      mergeExisting: (existing) => existing,
     });
   }
 
   // Generate skills
   files.push({
-    path: '.codex/skills/council/SKILL.md',
+    path: '.agents/skills/council/SKILL.md',
     content: generateCodexSkill(spec),
     overwrite: true,
   });
@@ -42,11 +47,11 @@ export function generateCodexFiles(spec: CouncilSpec): GeneratedFile[] {
 
 function agentTable(agent: CouncilSpec['agents'][number]): string {
   const focusAreas = agent.focus.join(', ');
-  return `
-[agents.${agent.id}]
-description = "${agent.role} council agent. Focus: ${focusAreas}. Context: ${agent.context}. Model hint: ${agent.modelHint}."
-config_file = "agents/council_${agent.id}.toml"
-nickname_candidates = ["${agent.role}", "Council ${agent.role}"]`;
+  return '\n' + stringify({ agents: { [agent.id]: {
+    description: `${agent.role} council agent. Focus: ${focusAreas}. Context: ${agent.context}. Model hint: ${agent.modelHint}.`,
+    config_file: `agents/council_${agent.id}.toml`,
+    nickname_candidates: [agent.role, `Council ${agent.role}`],
+  } } });
 }
 
 /**
@@ -66,12 +71,8 @@ function generateCodexConfig(spec: CouncilSpec): string {
 
   return `# Codex Council Configuration
 
-model = "gpt-6.1-sol"
+model = "${loadCodexModels().agents.orchestrator.codex}"
 model_reasoning_effort = "medium"
-
-[project]
-name = "council"
-version = "${spec.version}"
 ${agentTables}
 `;
 }
@@ -88,13 +89,24 @@ function generateCodexAgent(agent: {
   const checklist = checklistFor(agent.id).join('; ');
   const veto = vetoNoteFor(agent.id);
   const vetoSentence = veto ? ` ${veto}` : '';
-  return `model = "gpt-6.1-sol"
-model_reasoning_effort = "medium"
-name = "${agent.role}"
-description = "${agent.role} council agent. Focus: ${focusAreas}. Context: ${agent.context}. Model hint: ${agent.modelHint}."
-nickname_candidates = ["${agent.role}", "Council ${agent.role}"]
-developer_instructions = "You are the ${agent.role} council agent. Your focus areas are: ${focusAreas}. Context: ${agent.context}. Apply ${agent.modelHint} reasoning to your analysis. Responsibilities: ${responsibilities}. Review checklist: ${checklist}.${vetoSentence} Categorize findings as CRITICAL (blocks the verdict), WARNING, or SUGGESTION."
-`;
+  const modelRoleByHint = {
+    'strong-reasoning': 'architect',
+    'security-reasoning': 'security-reviewer',
+    balanced: 'task-coach',
+    'practical-coding': 'implementer',
+    analytical: 'complexity-auditor',
+    adversarial: 'devil',
+  } as const;
+  const modelRole = modelRoleByHint[agent.modelHint as keyof typeof modelRoleByHint];
+  if (!modelRole) throw new Error(`Unsupported Codex council model hint: ${agent.modelHint}`);
+  return stringify({
+    model: loadCodexModels().agents[modelRole].codex,
+    model_reasoning_effort: 'medium',
+    name: agent.role,
+    description: `${agent.role} council agent. Focus: ${focusAreas}. Context: ${agent.context}. Model hint: ${agent.modelHint}.`,
+    nickname_candidates: [agent.role, `Council ${agent.role}`],
+    developer_instructions: `You are the ${agent.role} council agent. Your focus areas are: ${focusAreas}. Context: ${agent.context}. Apply ${agent.modelHint} reasoning to your analysis. Responsibilities: ${responsibilities}. Review checklist: ${checklist}.${vetoSentence} Categorize findings as CRITICAL (blocks the verdict), WARNING, or SUGGESTION. Do not edit repository files. Permissions are inherited from the parent session.`,
+  });
 }
 
 function generateCodexSkill(spec: CouncilSpec): string {
@@ -104,13 +116,11 @@ description: ${yamlString(spec.description)}
 version: ${spec.version}
 ---
 
-## Agents
-${spec.agents.map((a) => `- **${a.role}** (${a.id}): ${a.focus.join(', ')}`).join('\n')}
+# Council Skill
 
-## Usage
-Use the council agents to get multi-perspective analysis on code changes, architecture decisions, and security reviews.
-Keep GPT-6.1 Sol at medium reasoning effort. Share a concise evidence summary
-and relevant diff with only the necessary council roles. Reuse findings in the
-final verdict instead of replaying the full transcript or repeating analysis.
+> Redirect — this stub carries no roster. Canonical sources:
+> roster \`src/presets/council/council.yml\`, role content \`ROLE_PROFILES\`
+> in \`src/domain/council/council-agent.ts\`, workflow
+> \`src/core/ccep/workflows/council.yml\`.
 `;
 }

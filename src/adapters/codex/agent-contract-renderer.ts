@@ -18,6 +18,7 @@ export class CodexAgentContractRenderer implements AgentContractRenderer {
     return renderAgentContract(contract, {
       target: this.target,
       pathPrefix: '.codex/',
+      additionalPathPrefixes: ['.agents/skills/'],
       generate: generateCodexFiles,
       requiredDirs: ['/skills/', '/agents/'],
     });

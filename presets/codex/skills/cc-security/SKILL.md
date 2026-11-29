@@ -7,6 +7,15 @@ description: Run the authorized defensive security workflow — domain security-
 
 Invoke as `$cc-security`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Defensive Security Workflow
 
 Security objective: $ARGUMENTS
@@ -64,17 +73,17 @@ Command: `security` (fixed for this workflow — do not infer from user text)
 ## Step 1 — Wayfinding (repo-explorer)
 
 If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"` (and
-`graphify path` / `graphify explain` when needed). Then invoke `repo-explorer`
+`graphify path` / `graphify explain` when needed). Then spawn the native `cc-repo-explorer` agent with the compiled prompt for this phase
 to map modules, conventions, and impact radius. Do not write code in this step.
 Record a Repo Map artifact before intake. Load the matching `security-*` skill
-for the named domain (see `.codex/skills/security-*/SKILL.md`). Keep the OWASP
+for the named domain (see `.agents/skills/security-*/SKILL.md`). Keep the OWASP
 `security` skill for application-security reviews.
 
 ---
 
 ## Step 2 — Task Card validation (task-coach)
 
-Invoke `task-coach` with the security objective above.
+Spawn the native `cc-task-coach` agent with the compiled prompt for this phase with the security objective above.
 
 task-coach must produce a Task Card that includes:
 
@@ -119,14 +128,14 @@ cryptography, trust-boundary input validation, or a dependency upgrade.
 
 Route: `task-coach` → `architect` → `tester` → `implementer` → `reviewer`
 
-Invoke `architect` before implementation. architect must:
+Spawn the native `cc-architect` agent with the compiled prompt for this phase before implementation. architect must:
 
 - Identify the weakness and the affected trust boundary
 - Define the hardening approach and affected files
 - Flag any regression risk to adjacent components
 - Produce a Technical Plan
 
-On **high** risk, also invoke `security-reviewer` before Reviewer.
+On **high** risk, also spawn the native `cc-security-reviewer` agent with the compiled prompt for this phase before Reviewer.
 
 **STOP here if high-risk. Show the Technical Plan and wait for human approval
 before continuing.**
@@ -135,7 +144,7 @@ before continuing.**
 
 ## Step 4 — Tests (tester)
 
-Invoke `tester` for all risk levels.
+Spawn the native `cc-tester` agent with the compiled prompt for this phase for all risk levels.
 
 tester must:
 
@@ -148,7 +157,7 @@ tester must:
 
 ## Step 5a — Implementation, low-risk (implementer)
 
-Invoke `implementer` with the Task Card.
+Spawn the native `cc-implementer` agent with the compiled prompt for this phase with the Task Card.
 Implementer creates a Git Worktree before touching any file; all edits happen inside it.
 
 implementer must:
@@ -161,7 +170,7 @@ implementer must:
 
 ## Step 5b — Implementation, medium/high-risk (implementer)
 
-Invoke `implementer` with the approved Technical Plan and the Task Card.
+Spawn the native `cc-implementer` agent with the compiled prompt for this phase with the approved Technical Plan and the Task Card.
 Implementer creates a Git Worktree before touching any file; all edits happen inside it.
 
 implementer must follow the plan exactly. Any deviation requires a new Technical
@@ -171,7 +180,7 @@ Plan approval. After implementation, run the full test suite. No exploit code.
 
 ## Step 6 — Review (Reviewer role) — medium/high-risk only
 
-Invoke `reviewer` with the diff and Task Card. The Reviewer must apply the OWASP
+Spawn the native `cc-reviewer` agent with the compiled prompt for this phase with the diff and Task Card. The Reviewer must apply the OWASP
 rules in the `security` skill.
 
 reviewer produces a Review Report with CRITICAL / WARNING / SUGGESTION findings.

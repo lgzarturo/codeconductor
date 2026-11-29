@@ -253,7 +253,7 @@ export const TargetCapabilitiesSchema = z.object({
    * - invoke-with-context: "Invoke `X` with <step-specific context>." (no
    *   Task tool; agents are called directly with whatever the step needs)
    */
-  subagentInvocationStyle: z.enum(['task-tool', 'adopt-role', 'invoke-with-context']).optional(),
+  subagentInvocationStyle: z.enum(['task-tool', 'adopt-role', 'invoke-with-context', 'native-agent']).optional(),
   capabilities: z.object({
     subagents: z.boolean(),
     hooks: z.boolean(),

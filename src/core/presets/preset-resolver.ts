@@ -102,7 +102,7 @@ function resolveAssets(target: Exclude<RunnerTargetInput, 'all'>): string[] {
     case 'claude':
       return ['CLAUDE.md', 'settings.json', 'commands', 'skills', 'agents', 'prompts/v1.0.0'];
     case 'codex':
-      return ['AGENTS.md', 'skills', 'prompts/v1.0.0'];
+      return ['AGENTS.md', 'agents', 'workflows', '.agents/skills', 'prompts/v1.0.0'];
     case 'gemini':
       return ['agents', 'prompts/v1.0.0'];
     case 'cursor':

@@ -22,6 +22,7 @@ import {
 } from '../filesystem/safe-merger';
 import { writeContainedFile } from '../filesystem/path-containment';
 import { detectComplementaryTools } from './complementary-detector';
+import { inspectLegacyCodexSkills, retireLegacyCodexSkills, codexDestinationConflict, legacyRootConflict } from './codex-migration';
 import { rewriteClaudeHookCommandsForGlobal, rewriteClaudeHookCommandsForProject } from './hook-command-paths';
 
 export type FileAction = 'written' | 'appended' | 'merged' | 'skipped' | 'error';
@@ -651,15 +652,21 @@ export async function applySingleFile(
       existing !== null &&
       !existing.includes(MANAGED_BEGIN_MARKER) &&
       !existing.includes(MANAGED_END_MARKER);
-    if (markerless && !force) {
-      return { src: srcPath, dest: destPath, action: 'skipped', dryRun };
-    }
-    try {
-      const merged = mergeManagedBlock(existing, incomingContent);
-      finalContent = merged.content;
-      action = merged.action;
-    } catch (e) {
-      return { src: srcPath, dest: destPath, action: 'error', error: `Managed merge failed: ${e}` };
+    if (markerless && srcPath.replace(/\\/g, '/').endsWith('/shared/AGENTS.md')) {
+      // The shared entrypoint can be added without discarding personal prose.
+      finalContent = `${existing!.trimEnd()}\n\n${incomingContent}`;
+      action = 'merged';
+    } else {
+      if (markerless && !force) {
+        return { src: srcPath, dest: destPath, action: 'skipped', dryRun };
+      }
+      try {
+        const merged = mergeManagedBlock(existing, incomingContent);
+        finalContent = merged.content;
+        action = merged.action;
+      } catch (e) {
+        return { src: srcPath, dest: destPath, action: 'error', error: `Managed merge failed: ${e}` };
+      }
     }
   }
 
@@ -707,6 +714,30 @@ export async function copyFromManifest(
   preRendered?: Readonly<Record<string, string>>
 ): Promise<FileCopyResult[]> {
   const results: FileCopyResult[] = [];
+  if (manifest.entries.some(entry => entry.src === 'shared/AGENTS.md' && (!isGlobal || entry.globalStrategy !== 'skip'))) {
+    const conflict = await legacyRootConflict(baseDir);
+    if (conflict) return [conflict];
+  }
+  const legacy = manifest.target === 'codex'
+    ? await inspectLegacyCodexSkills(baseDir)
+    : { retired: [], conflicts: [] };
+  if (legacy.conflicts.length > 0) return legacy.conflicts;
+
+  // Preflight every Codex destination before any writes. An identical shared
+  // dispatcher from another runner is safe; changed/user-owned files are not.
+  if (manifest.target === 'codex' || manifest.target === 'agy' && !isGlobal) {
+    for (const entry of manifest.entries) {
+      for (const { src, dest } of await resolveEntryFiles(entry, presetsDir, baseDir)) {
+        const conflict = await codexDestinationConflict(baseDir, dest);
+        if (conflict) {
+          let incoming = await readFile(src, 'utf8');
+          if (entry.template && modelConfig) incoming = await renderTemplate(incoming, modelConfig, src, locale);
+          if (incoming !== await readFile(dest, 'utf8')) results.push({ src, dest, action: 'error', error: conflict });
+        }
+      }
+    }
+    if (results.length > 0) return results;
+  }
 
   for (const entry of manifest.entries) {
     const strategy: InstallStrategy =
@@ -742,5 +773,8 @@ export async function copyFromManifest(
     }
   }
 
+  if (!dryRun && legacy.retired.length > 0 && !results.some(result => result.action === 'error')) {
+    await retireLegacyCodexSkills(baseDir, legacy.retired);
+  }
   return results;
 }

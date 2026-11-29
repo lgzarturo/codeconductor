@@ -7,6 +7,15 @@ description: Author BACKLOG.md — wayfinding, grilling, create or append items,
 
 Invoke as `$cc-backlog`. The user request follows the skill mention.
 
+## Native agents and bounded context
+
+Use the installed native `cc-<role>` agents in `.codex/agents/`; their model
+and reasoning settings are authoritative. Compile the current CCEP phase and
+pass only its compiled `prompt`, relevant paths, acceptance criteria and a short
+handoff. Do not replay the session transcript or pass raw arguments to planners.
+Start a dependent phase only after its dependencies complete. Keep the accepted
+Technical Plan, test-before-implement order, receipt and review gates below.
+
 # Backlog Authoring Workflow
 
 Objectives: $ARGUMENTS
@@ -30,7 +39,7 @@ Command: `backlog` (fixed for this workflow — do not infer from user text)
 ## Step 1 — Wayfinding (repo-explorer)
 
 If `graphify-out/graph.json` exists, run `graphify query "$ARGUMENTS"` (and
-`graphify path` / `graphify explain` when needed). Then invoke `repo-explorer`
+`graphify path` / `graphify explain` when needed). Then spawn the native `cc-repo-explorer` agent with the compiled prompt for this phase
 to map modules, conventions, and impact radius. Do not write `BACKLOG.md` in
 this step. Record a Repo Map so Scope names real files or modules.
 
@@ -38,7 +47,7 @@ this step. Record a Repo Map so Scope names real files or modules.
 
 ## Step 2 — Relentless Grilling (task-coach)
 
-Invoke `task-coach`. Produce complete backlog item fields: title, type, risk,
+Spawn the native `cc-task-coach` agent with the compiled prompt for this phase. Produce complete backlog item fields: title, type, risk,
 scope, description, out of scope, measurable acceptance criteria.
 
 Every assumption must survive one grilling question. Reject vague acceptance

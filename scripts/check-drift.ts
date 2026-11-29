@@ -11,9 +11,10 @@
  * - Shared skill bodies and resources, derived from skills/<name>/ (syncAll()).
  */
 import { spawnSync } from 'node:child_process';
-import { renderAll } from './render-agent-commands';
+import { renderAll, SHARED_WORKFLOW_COMMANDS } from './render-agent-commands';
 import { sharedSkillPaths, syncAll } from './sync-shared-skills';
 import { WORKFLOW_COMMANDS } from '../src/core/presets/workflow-commands';
+import { generateCodexRoleFiles } from '../src/adapters/codex/codex-agent-generator';
 
 renderAll();
 syncAll();
@@ -28,6 +29,11 @@ const generatedPaths = [
     `presets/gemini/commands/cc/${cmd}.toml`,
     `presets/codex/skills/cc-${cmd}/SKILL.md`,
   ]),
+  ...SHARED_WORKFLOW_COMMANDS.flatMap((cmd) => [
+    `presets/codex/workflows/cc-${cmd}.md`,
+    `presets/agy/skills/cc-${cmd}/SKILL.md`,
+  ]),
+  ...generateCodexRoleFiles().map((file) => `presets/${file.path.slice(1)}`),
   // Q3: the council fallback mirror is generated from council.yml by
   // renderAll() — drift-covered so it can never silently desync.
   'src/core/ccep/council-fallback.generated.ts',

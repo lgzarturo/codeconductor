@@ -8,9 +8,12 @@ description: >
 
 ## Authorization
 
-Use this skill only with **explicit written authorization** for a named
-scope (systems, environments, and time window). If authorization is missing,
-expired, or the request is for someone else's systems, **stop**.
+A request to review local code or supplied artifacts authorizes that read-only
+review within the stated scope. Do not require a separate authorization letter
+or time window for it. For active testing, remote access, or operational changes,
+confirm the named systems, environment, and allowed actions from the existing
+request or engagement; ask only when that scope is missing or ambiguous.
+Respect any stated expiry and do not extend authorization to third-party systems.
 
 This skill is **defensive and owner-authorized**. It does not authorize
 offensive cyber operations.

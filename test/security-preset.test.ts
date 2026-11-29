@@ -198,12 +198,14 @@ const REQUIRED_SNIPPETS = [
   '- Reverse engineering aimed at bypassing a control',
   '- Red-team playbooks',
   '- Any unauthorized-access procedure',
-  'If authorization is absent, unclear, or names a system the requester does not',
-  'own or operate, **STOP and refuse. Do not route the task.**',
+  'For a local read-only review, use the existing request as authorization.',
+  'If active testing or changes have missing or ambiguous authorization, ask for',
+  'the scope before proceeding. Refuse unauthorized access to third-party systems.',
   'Redact secrets, tokens, and credentials from any evidence before it enters the',
   'Scope is limited to the repository under analysis. Do not scan, probe, or',
   'perform reconnaissance against third-party hosts.',
-  '**STOP here. Show the Task Card and wait for human confirmation.**',
+  'is clear and the CCEP gate permits it; do not request duplicate confirmation.',
+  'For hardening or operational changes, preserve the applicable confirmation gates.',
 ] as const;
 
 describe('cc-security safety gate text is identical in every command copy', () => {

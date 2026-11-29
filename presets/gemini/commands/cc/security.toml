@@ -35,8 +35,11 @@ hardening, detection coverage, dependency audit):
 Scope is limited to the repository under analysis. Do not scan, probe, or
 perform reconnaissance against third-party hosts.
 
-Do not proceed without an authorization statement. Do not produce exploit
-payloads, malware, or attack procedures.
+The request to review local code or supplied artifacts is authorization for
+that read-only review. Record the request and scope in the Task Card; do not ask
+for a separate authorization statement or time window. Active testing and
+operational changes still require the named systems and allowed actions to be
+clear. Do not produce exploit payloads, malware, or attack procedures.
 
 ---
 
@@ -76,13 +79,16 @@ task-coach must produce a Task Card that includes:
 - Risk classification: `low`, `medium`, or `high`
 - Scope: which files or modules are likely affected
 
-If authorization is absent, unclear, or names a system the requester does not
-own or operate, **STOP and refuse. Do not route the task.**
+For a local read-only review, use the existing request as authorization.
+If active testing or changes have missing or ambiguous authorization, ask for
+the scope before proceeding. Refuse unauthorized access to third-party systems.
 
 Redact secrets, tokens, and credentials from any evidence before it enters the
 Task Card. Summarize logs; do not paste env files.
 
-**STOP here. Show the Task Card and wait for human confirmation.**
+Show the Task Card. Continue a requested local read-only review when its scope
+is clear and the CCEP gate permits it; do not request duplicate confirmation.
+For hardening or operational changes, preserve the applicable confirmation gates.
 
 ---
 

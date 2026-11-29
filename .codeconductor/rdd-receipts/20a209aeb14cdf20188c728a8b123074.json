@@ -1,0 +1,9 @@
+{
+  "manifestHash": "79287a2e5c94e7089698e0c6b314ba6626626999df20372aa2bfa1bf35b574ed",
+  "taskId": "BC-036-test",
+  "phase": "red",
+  "outcome": "failed",
+  "command": "bun test test/model-modernization.test.ts",
+  "capturedAt": "2026-11-29T10:44:47.567Z",
+  "receiptHash": "25c7d075c6e58d8d0359e7c3c93be9d214fe8bdbaed0bd6249487c2b0387ace2"
+}

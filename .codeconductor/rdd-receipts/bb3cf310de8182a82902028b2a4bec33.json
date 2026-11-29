@@ -1,0 +1,9 @@
+{
+  "manifestHash": "f18a3594946c62824ae548f8ddc1d2116041d3a82c28650fca23d7e5df1d9e33",
+  "taskId": "BC-036",
+  "phase": "review",
+  "outcome": "passed",
+  "command": "Atomic commit snapshots verified; source matches the 4474-pass aggregate candidate",
+  "capturedAt": "2026-11-29T11:23:09.821Z",
+  "receiptHash": "5b3bb08ce2251ce9d2843dab1348ea784e46e821061d74581b250c4823b4db5b"
+}

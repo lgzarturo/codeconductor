@@ -1,0 +1,9 @@
+{
+  "manifestHash": "eb1842c5100d7845a62e137744fef0edb4c46faefb7abf878bde862dce1753de",
+  "taskId": "BC-039-test",
+  "phase": "red",
+  "outcome": "failed",
+  "command": "bun test test/security-preset.test.ts",
+  "capturedAt": "2026-11-29T10:45:22.146Z",
+  "receiptHash": "545777f5a1e059b4f9c2d49c4d607c046e56a73945843dfea99890a968db5956"
+}

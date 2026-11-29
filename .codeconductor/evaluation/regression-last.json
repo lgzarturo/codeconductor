@@ -4,14 +4,14 @@
     {
       "id": "tests_pass",
       "required": false,
-      "passed": true,
-      "message": "Command succeeded: npm test"
+      "passed": false,
+      "message": "Command failed: npm test — spawnSync npm ETIMEDOUT"
     },
     {
       "id": "doctor_config",
       "required": false,
-      "passed": true,
-      "message": "Command succeeded: npx cc-codeconductor doctor"
+      "passed": false,
+      "message": "Command failed: npx cc-codeconductor doctor — Command failed: npx cc-codeconductor doctor"
     },
     {
       "id": "no_scope_creep",
@@ -20,5 +20,5 @@
       "message": "diff_scope check requires task context; skipped in CLI (manual in workflow)"
     }
   ],
-  "timestamp": "2026-10-08T05:10:15.031Z"
+  "timestamp": "2026-11-29T10:55:16.705Z"
 }

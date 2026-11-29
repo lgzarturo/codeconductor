@@ -1,0 +1,9 @@
+{
+  "manifestHash": "1de919aec123f7e89f0e98e25e9a2ebe504fe8448e29a9cf868cf46509e5596e",
+  "taskId": "BC-029-implement",
+  "phase": "green",
+  "outcome": "passed",
+  "command": "bun test test/unit/core/hooks/hook-dispatch.test.ts test/unit/core/hooks/hook-scope.test.ts test/unit/core/hooks/hook-stdin-isolation.test.ts",
+  "capturedAt": "2026-11-29T10:44:42.943Z",
+  "receiptHash": "a6784673098275e3e094f68d52c58dd5e097c4fd26baa288b612dd8209946d01"
+}

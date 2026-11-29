@@ -1,0 +1,9 @@
+{
+  "manifestHash": "02e033ec2cb3303764418e48c32d5bdbbfcf8167f7d1e06fa33127a33d1cb6a2",
+  "taskId": "BC-037-implement",
+  "phase": "green",
+  "outcome": "passed",
+  "command": "bun test test/codex-modern-install.test.ts test/codex-native-agents.test.ts test/codex-council-generator.test.ts",
+  "capturedAt": "2026-11-29T10:45:07.512Z",
+  "receiptHash": "b94dc5e99384c381230283e8c07c2d950df3ed113600a6483c22a705633b7539"
+}

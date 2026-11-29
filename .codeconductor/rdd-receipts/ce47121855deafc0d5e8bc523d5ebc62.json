@@ -1,0 +1,9 @@
+{
+  "manifestHash": "317931ec84d623a56e499c9c1d716c68100d3a910a9c04900f368cf96a2523c0",
+  "taskId": "BC-029-test",
+  "phase": "red",
+  "outcome": "failed",
+  "command": "bun test test/unit/core/hooks/hook-stdin-isolation.test.ts",
+  "capturedAt": "2026-11-29T10:44:36.242Z",
+  "receiptHash": "9772a082821776f40216e41d82cef4cc3adb6cb1cd6ebc7675640bd423e81b88"
+}

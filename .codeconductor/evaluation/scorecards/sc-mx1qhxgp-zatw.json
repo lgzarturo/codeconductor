@@ -1,0 +1,76 @@
+{
+  "id": "sc-mx1qhxgp-zatw",
+  "taskId": "BC-037",
+  "agent": "reviewer",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "contractVersion": "1.9.1",
+  "criteria": [
+    {
+      "id": "acceptance",
+      "label": "Acceptance criteria met",
+      "weight": 0.3,
+      "score": 3,
+      "notes": "All FR/SC mapped to tasks",
+      "autoSuggested": true
+    },
+    {
+      "id": "minimal_diff",
+      "label": "Minimal diff (no scope creep)",
+      "weight": 0.2,
+      "score": 0,
+      "notes": "Files outside scope: .agents/workflows/cc-security.md, .codeconductor/evaluation/regression-last.json, .codeconductor/events.jsonl, .codeconductor/openspec-state.json, .cursor/commands/cc-update-preset-models.md",
+      "autoSuggested": true
+    },
+    {
+      "id": "tests",
+      "label": "Tests present and passing",
+      "weight": 0.15,
+      "score": null,
+      "unmeasured": true,
+      "notes": "Unmeasured: no verification-runner evidence supplied",
+      "autoSuggested": true
+    },
+    {
+      "id": "regressions",
+      "label": "No regressions introduced",
+      "weight": 0.15,
+      "score": 2
+    },
+    {
+      "id": "conventions",
+      "label": "Code follows project conventions",
+      "weight": 0.05,
+      "score": 2
+    },
+    {
+      "id": "documentation",
+      "label": "Documentation updated if required",
+      "weight": 0.05,
+      "score": 2
+    },
+    {
+      "id": "context_discipline",
+      "label": "Context discipline",
+      "weight": 0.05,
+      "score": 2
+    },
+    {
+      "id": "cc_gain",
+      "label": "Complexity diffusion (cc-gain)",
+      "weight": 0.05,
+      "score": 3,
+      "notes": "cc-gain raw=2080.9, verdict=positive",
+      "autoSuggested": true
+    }
+  ],
+  "weightedScore": 1.65,
+  "verdict": "REJECT",
+  "findings": [
+    "Scope creep detected in 238 file(s).",
+    "Complexity auditor: 6 finding(s).",
+    "Unmeasured criteria requiring manual scores with notes: tests"
+  ],
+  "createdAt": "2026-11-29T11:06:39.939Z",
+  "backlogId": "BC-037",
+  "source": "manual"
+}

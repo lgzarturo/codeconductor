@@ -1,0 +1,9 @@
+{
+  "manifestHash": "5f574a8c08e9b8abcfd76564e67a953b47325144f6f64e9b3e216d9b04c35e79",
+  "taskId": "BC-038",
+  "phase": "review",
+  "outcome": "passed",
+  "command": "4474 tests passed in isolated candidate; typecheck/lint/drift/redirects/discovery passed",
+  "capturedAt": "2026-11-29T11:08:20.460Z",
+  "receiptHash": "9c9d5b564d6a63f077f0677d103592a9bee4cc183a590bf68aa28a733ed51c75"
+}

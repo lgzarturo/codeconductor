@@ -1,0 +1,9 @@
+{
+  "manifestHash": "c051aaaf428ccc4b729e2e391c1bb7bb4185fd4caca5975626c0d772404f6416",
+  "taskId": "BC-039-implement",
+  "phase": "green",
+  "outcome": "passed",
+  "command": "bun test test/security-preset.test.ts test/presets/frontmatter-parity.test.ts",
+  "capturedAt": "2026-11-29T10:45:24.229Z",
+  "receiptHash": "477a77645659e17ce09db380a04bf35fd79e38982981cccc863735a7f548d0fa"
+}

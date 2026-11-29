@@ -1,0 +1,9 @@
+{
+  "manifestHash": "eb7e9674f7c66ddddca9a00fcaf65ded41688a4e98ce584ba6a1a7416f17f4b9",
+  "taskId": "BC-038-test",
+  "phase": "red",
+  "outcome": "failed",
+  "command": "bun test test/unit/scripts/shared-skill-resources.test.ts",
+  "capturedAt": "2026-11-29T10:45:15.703Z",
+  "receiptHash": "2b7df79c175922d4e9c86dbdcadc420cff7d5e5957baca2edc2b430b42dc295e"
+}

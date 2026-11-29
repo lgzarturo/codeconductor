@@ -1,0 +1,9 @@
+{
+  "manifestHash": "8088f387916e4f9a354257847dad4e9f78074bd119df00e5f4789908b6a58997",
+  "taskId": "BC-037-test",
+  "phase": "red",
+  "outcome": "failed",
+  "command": "bun test test/codex-modern-install.test.ts",
+  "capturedAt": "2026-11-29T10:45:01.679Z",
+  "receiptHash": "233225cf1af83c7740b2aaba0d301b2cb9b21a97a049d361987639829f66bda9"
+}

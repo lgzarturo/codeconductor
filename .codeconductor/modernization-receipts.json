@@ -1,0 +1,32 @@
+[
+  {
+    "task": "BC-029",
+    "receiptId": "ev-rdd-BC-029-1795951388871",
+    "valid": true,
+    "manifestHash": "f18a3594946c62824ae548f8ddc1d2116041d3a82c28650fca23d7e5df1d9e33"
+  },
+  {
+    "task": "BC-036",
+    "receiptId": "ev-rdd-BC-036-1795951389826",
+    "valid": true,
+    "manifestHash": "f18a3594946c62824ae548f8ddc1d2116041d3a82c28650fca23d7e5df1d9e33"
+  },
+  {
+    "task": "BC-037",
+    "receiptId": "ev-rdd-BC-037-1795951390713",
+    "valid": true,
+    "manifestHash": "f18a3594946c62824ae548f8ddc1d2116041d3a82c28650fca23d7e5df1d9e33"
+  },
+  {
+    "task": "BC-038",
+    "receiptId": "ev-rdd-BC-038-1795951391665",
+    "valid": true,
+    "manifestHash": "f18a3594946c62824ae548f8ddc1d2116041d3a82c28650fca23d7e5df1d9e33"
+  },
+  {
+    "task": "BC-039",
+    "receiptId": "ev-rdd-BC-039-1795951392560",
+    "valid": true,
+    "manifestHash": "f18a3594946c62824ae548f8ddc1d2116041d3a82c28650fca23d7e5df1d9e33"
+  }
+]

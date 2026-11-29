@@ -1,0 +1,9 @@
+{
+  "manifestHash": "6bb42ca98e817d2db12634e4fac31962ddeccba009fa5612d62900b4cb10d8a5",
+  "taskId": "BC-036-implement",
+  "phase": "green",
+  "outcome": "passed",
+  "command": "bun test test/model-modernization.test.ts test/model-config.test.ts",
+  "capturedAt": "2026-11-29T10:44:49.261Z",
+  "receiptHash": "1889bb9ef25d65363592f46a9872adf09d3c22991bdd46fed08dd4bc48712b1d"
+}

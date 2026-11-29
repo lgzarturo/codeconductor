@@ -1,0 +1,9 @@
+{
+  "manifestHash": "f1ce5567e75d6b61d3262fe3c3080ef2454d5d658901b18321b434d93c27a64c",
+  "taskId": "BC-038-implement",
+  "phase": "green",
+  "outcome": "passed",
+  "command": "bun test test/unit/scripts/shared-skill-resources.test.ts test/unit/scripts/sync-shared-skills.test.ts",
+  "capturedAt": "2026-11-29T10:45:17.941Z",
+  "receiptHash": "c137db66ee1ff630d04e04085396d3098ca65c028fc9b3847c460416a9f2227d"
+}

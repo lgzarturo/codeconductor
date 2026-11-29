@@ -60,7 +60,9 @@ Load detailed guidance based on context:
 
 ## Code Patterns
 
-Every complete implementation delivers: a typed entity/DTO, a service class, and a test. Use these as the baseline structure.
+Use the following patterns when the feature needs them. Follow the project's
+framework and existing boundaries; do not add entities, DTOs, repositories, or
+pass-through service classes for a small change that has no such requirement.
 
 ### Readonly DTO / Value Object
 

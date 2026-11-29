@@ -100,8 +100,9 @@ omit = ["*/migrations/*", "*/tests/*", "manage.py"]
 
 ## App Structure (Domain-Driven)
 
-Organize by domain, not by technical layer. Each Django app owns its domain
-entirely.
+For a new project, organize Django apps around cohesive domains. Preserve an
+existing layout and do not split a small feature into extra apps or layers
+without a concrete ownership or dependency need.
 
 ```text
 my_project/
@@ -210,7 +211,9 @@ Rules:
 
 ## Service Layer
 
-Business logic lives in `services.py`. Views are thin HTTP adapters.
+Use `services.py` for substantial or shared domain logic when this matches the
+project. Models, managers, and querysets can already provide the needed boundary;
+keep simple views simple rather than adding pass-through services.
 
 ```python
 # apps/users/services.py

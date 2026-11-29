@@ -2,7 +2,9 @@
 id: fastapi-pydantic-strict
 name: fastapi-pydantic-strict
 description: >
-  Enforces Pydantic v2 strict models, asynchronous dependency generators, and uv environment setup.
+  Apply Pydantic v2 strict validation when the request or existing API contract
+  requires rejecting coercion. Use for FastAPI validation and dependency
+  lifecycles; preserve the existing package manager and sync/async DB stack.
 user-invokable: true
 license: MIT
 metadata:
@@ -20,9 +22,9 @@ paths:
 
 ## Core Principles
 
-1. **Pydantic v2 Model Configuration**: Always configure models with `model_config = ConfigDict(strict=True)` to enforce type correctness.
-2. **Async Dependencies**: Rely on async FastAPI dependency generators (`async def get_db()`) to handle context managers correctly.
-3. **Environment Management**: Use `uv` for lightning-fast package installs and lockfile consistency.
+1. **Pydantic v2 Model Configuration**: Use `model_config = ConfigDict(strict=True)` when coercion is outside the accepted contract. Do not change an existing API's coercion behavior without a compatibility decision.
+2. **Dependencies**: Use dependency generators for resource cleanup; choose `def` or `async def` to match the DB driver and context manager.
+3. **Environment Management**: Preserve the repository's package manager and lockfile; use `uv` when the project already uses it or setup is requested.
 
 ## Code Blueprint
 

@@ -8,11 +8,11 @@
  * - Codex skills + Gemini TOML commands, derived from
  *   presets/cursor/commands/cc/*.md (renderAll()), plus the Q3 council
  *   fallback mirror derived from src/core/ccep/workflows/council.yml.
- * - Shared skill copies, derived from skills/<name>/SKILL.md (syncAll()).
+ * - Shared skill bodies and resources, derived from skills/<name>/ (syncAll()).
  */
 import { spawnSync } from 'node:child_process';
 import { renderAll } from './render-agent-commands';
-import { loadSharedSkills, syncAll } from './sync-shared-skills';
+import { sharedSkillPaths, syncAll } from './sync-shared-skills';
 import { WORKFLOW_COMMANDS } from '../src/core/presets/workflow-commands';
 
 renderAll();
@@ -31,21 +31,23 @@ const generatedPaths = [
   // Q3: the council fallback mirror is generated from council.yml by
   // renderAll() — drift-covered so it can never silently desync.
   'src/core/ccep/council-fallback.generated.ts',
-  ...loadSharedSkills().flatMap((entry) =>
-    entry.targets.map((target) => `presets/${target}/skills/${entry.name}/SKILL.md`)
-  ),
+  ...sharedSkillPaths(),
 ];
 
 const result = spawnSync('git', ['diff', '--exit-code', '--', ...generatedPaths], {
   encoding: 'utf-8',
 });
+const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard', '--', ...generatedPaths], {
+  encoding: 'utf-8',
+});
 
-if (result.status !== 0) {
+if (result.status !== 0 || untracked.status !== 0 || untracked.stdout.trim()) {
   process.stderr.write(
     'Generated presets are out of sync with their canonical source.\n' +
       'Run `bun run render:commands` and/or `bun run sync:skills` and commit the diff.\n\n'
   );
   process.stderr.write(result.stdout || '');
+  process.stderr.write(untracked.stdout || untracked.stderr || '');
   process.exit(1);
 }
 

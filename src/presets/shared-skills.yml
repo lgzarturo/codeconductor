@@ -1,7 +1,7 @@
-# Skills whose SKILL.md content is byte-identical across every target listed.
-# Canonical source: skills/<name>/SKILL.md. scripts/sync-shared-skills.ts copies
-# it out to presets/<target>/skills/<name>/SKILL.md for each target below —
-# do not hand-edit the presets/ copies; edit skills/<name>/SKILL.md and re-run
+# Skills whose canonical bodies and auxiliary resources are shared across targets.
+# Canonical source: skills/<name>/. scripts/sync-shared-skills.ts copies
+# its files to presets/<target>/skills/<name>/ for each target below —
+# do not hand-edit generated copies; edit skills/<name>/ and re-run
 # `bun run sync:skills`. check:drift catches an un-synced edit.
 skills:
   - name: evaluation

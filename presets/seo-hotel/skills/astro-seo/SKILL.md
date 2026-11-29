@@ -57,7 +57,7 @@ codeconductor seo audit-astro --path ./src --format json
 | Check | Severity | Details |
 |-------|----------|---------|
 | `site` configured in astro.config | FAIL | Required for canonical URLs and sitemap |
-| `output: 'static'` or `'hybrid'` | WARNING | SSR pages need explicit caching strategy |
+| Rendering mode matches installed Astro | WARNING | Astro 5 uses static or server; on-demand routes require an adapter |
 | `@astrojs/sitemap` integration | FAIL | Sitemap generation is essential |
 | Image optimization enabled | WARNING | `astro:assets` or `@astrojs/image` for automatic optimization |
 | `trailingSlash` configured | SUGGESTION | Consistent URL format prevents duplicate content |
@@ -108,19 +108,22 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 | Check | Severity | Details |
 |-------|----------|---------|
-| Collections defined in `src/content/config.ts` | WARNING | Type-safe content management |
+| Content Layer collections defined in `src/content.config.ts` | WARNING | Astro 5 loaders and typed schemas; distinguish the legacy API |
 | Content schema includes SEO fields | WARNING | title, description, image, schema fields |
 | `getCollection()` used for page generation | SUGGESTION | Static generation from collections |
 | Draft content excluded from build | WARNING | `draft: true` pages should not be published |
 
-### Recommended Content Collection schema
+### Recommended Content Layer Collection schema (Astro 5)
+
+Check the installed version against the [Astro 5 migration guide](https://docs.astro.build/en/guides/upgrade-to/v5/#legacy-v20-content-collections-api).
 
 ```typescript
-// src/content/config.ts
+// src/content.config.ts
 import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
 const rooms = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/rooms' }),
   schema: z.object({
     title: z.string(),
     description: z.string().max(160),

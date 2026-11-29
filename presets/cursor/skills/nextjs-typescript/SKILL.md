@@ -2,7 +2,9 @@
 id: nextjs-typescript
 name: nextjs-typescript
 description: >
-  Provides expert knowledge for building Next.js 15+ applications with the App Router, TypeScript, Server Components, Server Actions, and TanStack Query.
+  Build and review Next.js App Router features with TypeScript, Server Components,
+  Server Actions, and explicit caching. Use for Next.js routes and data flows;
+  check the installed major version before applying version-specific APIs.
 
 user-invokable: true
 license: MIT
@@ -143,14 +145,18 @@ export default async function PostPage({ params }: Props) {
 }
 ```
 
+In Next.js 15, `fetch` requests and GET Route Handlers are uncached by default.
+Opt into caching deliberately; check the installed version and route settings.
+See the [Next.js 15 upgrade guide](https://nextjs.org/docs/app/guides/upgrading/version-15#fetch-requests).
+
 Cache strategies:
 
 | `cache` option | Behavior |
 |----------------|----------|
-| `force-cache` | Cache indefinitely (default for fetch in RSC) |
+| `force-cache` | Explicitly opt into the Data Cache |
 | `no-store` | Never cache — fresh on every request |
 | `next: { revalidate: N }` | ISR — revalidate after N seconds |
-| `next: { tags: ['posts'] }` | On-demand revalidation via tag |
+| `cache: 'force-cache', next: { tags: ['posts'] }` | Cache explicitly and label for on-demand revalidation |
 
 ### Server Actions (mutations)
 

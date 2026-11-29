@@ -2,7 +2,9 @@
 id: astro
 name: astro
 description: >
-  Provides expert knowledge for building Astro 5+ sites with Islands Architecture, Content Collections, TypeScript, and performance-first rendering strategies.
+  Build and review Astro sites with islands, Content Layer collections, TypeScript,
+  and static or on-demand rendering. Use for Astro components, collections, or
+  routes; check the installed major version before choosing APIs.
 
 user-invokable: true
 license: MIT
@@ -74,8 +76,8 @@ Rules:
 
 - Default to no hydration directive — most UI does not need JavaScript
 - `client:load` is the most expensive directive; use it sparingly
-- `client:only` skips server rendering entirely — the component receives no
-  props from the server; pass all data via props or fetch inside the component
+- `client:only="react"` skips server rendering of the component; pass serializable
+  data via props or fetch inside the component, and name its framework
 - Do not use `client:load` for components that could use `client:visible`
 
 ### Framework Components Inside Astro
@@ -97,16 +99,20 @@ framework is on the page.
 ## Content Collections
 
 Content Collections provide type-safe access to Markdown, MDX, and data files.
-Define schemas in `src/content/config.ts`.
+For Astro 5 Content Layer collections, define loaders and schemas in
+`src/content.config.ts`. The older `src/content/config.ts`, `type: 'content'`,
+entry `.slug`, and entry `.render()` examples belong to the legacy API.
+See the [Astro 5 migration guide](https://docs.astro.build/en/guides/upgrade-to/v5/#legacy-v20-content-collections-api).
 
 ### Schema Definition
 
 ```typescript
-// src/content/config.ts
+// src/content.config.ts
 import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
 const blog = defineCollection({
-  type: 'content',   // .md or .mdx files
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -123,7 +129,7 @@ const blog = defineCollection({
 });
 
 const docs = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
   schema: z.object({
     title: z.string(),
     order: z.number(),
@@ -138,20 +144,21 @@ export const collections = { blog, docs };
 
 ```astro
 ---
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 
 // All published posts, sorted by date
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-// Single entry by slug
+// Single entry by loader-generated ID
 const post = await getEntry('blog', 'my-first-post');
-const { Content } = await post.render();
+if (!post) throw new Error('Missing blog entry: my-first-post');
+const { Content } = await render(post);
 ---
 
 {posts.map(post => (
   <article>
-    <h2><a href={`/blog/${post.slug}`}>{post.data.title}</a></h2>
+    <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
     <time>{post.data.pubDate.toLocaleDateString()}</time>
   </article>
 ))}
@@ -161,19 +168,19 @@ const { Content } = await post.render();
 
 ```astro
 ---
-// src/pages/blog/[slug].astro
-import { getCollection } from 'astro:content';
+// src/pages/blog/[...id].astro — rest parameter supports nested IDs
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
   return posts.map(post => ({
-    params: { slug: post.slug },
+    params: { id: post.id },
     props: { post },
   }));
 }
 
 const { post } = Astro.props;
-const { Content, headings } = await post.render();
+const { Content, headings } = await render(post);
 ---
 
 <article>
@@ -211,15 +218,18 @@ export default defineConfig({
 });
 ```
 
-### Hybrid Mode
+### Static Sites with On-Demand Routes (Astro 5)
 
 Mix SSG and SSR on a per-page basis. Most pages are static; specific routes opt
 into server rendering.
 
 ```javascript
 // astro.config.mjs
+import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+
 export default defineConfig({
-  output: 'hybrid',
+  output: 'static',  // default; Astro 5 removed output: 'hybrid'
   adapter: node({ mode: 'standalone' }),
 });
 ```
@@ -229,14 +239,14 @@ export default defineConfig({
 // src/pages/dashboard.astro — this page is server-rendered
 export const prerender = false;
 
-// src/pages/about.astro — this page is statically generated (hybrid default)
+// src/pages/about.astro — this page is statically generated (static default)
 export const prerender = true;
 ---
 ```
 
-Use hybrid mode when: most content is static but a few routes need auth or
-live data. Do not make everything `output: 'server'` — you lose the performance
-benefits of static generation.
+Use static output with an adapter when most content is static but a few routes
+need auth or live data. With `output: 'server'`, individual routes can still use
+`prerender = true`; choose the default that fits the majority of routes.
 
 ## Image Optimization
 
@@ -285,7 +295,7 @@ src/
   components/      — .astro components (and framework islands)
   content/
     blog/          — .md and .mdx files
-    config.ts      — collection schemas
+  content.config.ts — Content Layer loaders and collection schemas
   layouts/         — page shell layouts
   pages/           — file-based routing; every file is a route
   styles/          — global CSS

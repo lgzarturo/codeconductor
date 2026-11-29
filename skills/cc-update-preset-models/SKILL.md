@@ -1,125 +1,89 @@
 ---
 name: cc-update-preset-models
 description: >
-  Updates CodeConductor preset agent model slugs in src/presets/models/,
-  updates the shared role map, preserves target overrides, and patches model-config tests.
-  Use when the user asks to refresh available models, bump OpenCode Go /
-  Claude / Codex / Gemini / Cursor / Grok IDs, sync preset model maps, or
-  runs /cc-update-preset-models or /cc:update-preset-models. This repo only
-  — not a consumer workflow.
+  Refreshes CodeConductor's bundled model assignments for its eight runners,
+  validates native catalog slugs, and updates model installation tests.
+  Use when maintaining this repository's model catalogs or running
+  /cc-update-preset-models or /cc:update-preset-models. Not a consumer workflow.
 license: Apache-2.0
 metadata:
   author: lgzarturo
-  version: "1.0"
+  version: "1.1"
 ---
 
-# cc-update-preset-models
+# Update preset models
 
-Mantiene los IDs de modelo que `install preset` escribe en `model:` y en las
-tablas `{{MODEL_*}}`. Ejecutar cuando cambien los catálogos de los runners.
+Apply this skill only in the CodeConductor source repository. Keep it out of
+consumer presets, CCEP profiles, routing, and the npm package. Do not change
+prompt contracts unless the requested catalog refresh requires it.
 
-## When NOT to Use
+## Canonical configuration
 
-- Proyecto consumidor (no hay `src/presets/models/` de este producto)
-- Copiar esta skill a `presets/`, CCEP, routing, o el npm package
-- Cambiar contratos de prompts salvo que un test lo exija
+[`roles.yml`](../../src/presets/models/roles.yml) owns the 14 role assignments
+for eight runners: Claude, OpenCode, Codex, Gemini, Cursor, Antigravity (`agy`),
+Pi, and Muse. `grok` is a Cursor fallback column, not a ninth runner.
 
-## How install uses the YAML
+[`loadModelConfig()`](../../src/core/presets/manifest-loader.ts) reads bundled
+`roles.yml` plus `<target>.yml`. The target file contributes only `target` and
+`permissions`; the loader does **not** merge per-target `agents` or `tools`
+overrides. OpenCode's permissions table replaces tool-name substitution.
+Do not add override support as part of a model refresh.
 
-[`src/core/presets/file-copier.ts`](../../src/core/presets/file-copier.ts)
-`renderTemplate`: `model:` = columna del `target` (`opencode` | `claude` |
-`codex` | `gemini` | `cursor` | `agy`). El resto rellena `{{MODEL_CLAUDE}}`,
-`{{MODEL_OPENCODE}}`, `{{MODEL_CODEX}}`, `{{MODEL_GEMINI}}`, `{{MODEL_CURSOR}}`,
-`{{MODEL_GROK}}`.
-
-[`roles.yml`](../../src/presets/models/roles.yml) es la fuente única de modelos
-para los siete targets. Los YAML de cada target contienen solo overrides.
-La columna `agy:` usa slugs **nativos de Antigravity CLI**: high-effort →
-`gemini-3.1-pro-high`, medium → `claude-sonnet-4-6`, low →
-`gemini-3.8-flash-medium` (fuente: antigravity.google/docs/cli/headless/).
-La columna `cursor:` son **slugs de Cursor**, nunca IDs de GPT.
-
-Archivo canónico: `src/presets/models/roles.yml`.
+Install renders `{{MODEL}}` for the current role/runner and `{{MODEL_*}}` for
+provider columns through [`file-copier.ts`](../../src/core/presets/file-copier.ts).
+Keep runtime defaults aligned with the canonical map and check generators for
+duplicate hardcoded model choices. Preserve explicit personal model settings
+when installing or updating, including forced settings merges and Codex's
+create-only config.
 
 ## Workflow
 
-Copia este checklist y márcalo:
+1. Read the requested assignment and [role-map.md](references/role-map.md).
+2. Consult live catalogs without inference calls. Record date, source, native
+   slug, authentication requirements, and unverified access modes in a report.
+   Never put catalog queries in automated tests.
+3. Update `roles.yml`, affected preset defaults and generators. Preserve
+   existing per-role exceptions and columns outside the requested scope.
+4. Update existing model and installation tests; add missing coverage for all
+   eight runners and preservation of personal choices. Add a CHANGELOG entry.
+5. Run the affected tests, typecheck and drift checks; inspect removed IDs.
+   Update Graphify after source changes. Capture RDD for the current candidate.
 
-```
-- [ ] 1. Fuentes vivas
-- [ ] 2. Mapa high/medium/low
-- [ ] 3. Actualizar roles.yml y preservar los overrides por target
-- [ ] 4. Tests + CHANGELOG
-- [ ] 5. Verificar
-```
+## Catalog sources
 
-### 1. Fuentes vivas
+| Runner | Source / read-only check |
+| --- | --- |
+| Claude | https://platform.claude.com/docs/en/models/overview |
+| OpenCode Go | https://opencode.ai/docs/go/ and public models catalog |
+| Codex | https://learn.chatgpt.com/docs/models |
+| Gemini | https://ai.google.dev/gemini-api/docs/models and deprecations |
+| Cursor | `cursor-agent models`; preserve its native model and effort suffixes |
+| Antigravity | `agy models` and https://antigravity.google/docs/models/ |
+| Pi | Selected provider's model IDs, provider authentication and Pi docs |
+| Muse | `muse model-profile show <slug>` and Muse's provider catalog |
 
-Consultar **hoy** (no memorizar IDs):
+Do not assume API-key/Vertex availability implies Gemini OAuth Code Assist
+availability. Report unavailable authentication paths instead of silently
+substituting models. Antigravity uses native effort-bearing IDs; Gemini's API
+IDs are different. Cursor's Grok slug can differ from old `cursor-grok-*` IDs.
 
-| Runner | Fuente |
-| ------ | ------ |
-| OpenCode Go | https://opencode.ai/docs/go/ y `curl https://opencode.ai/zen/go/v1/models` |
-| Claude API / Claude Code | https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions |
-| Codex | https://developers.openai.com/codex/models |
-| Gemini | https://ai.google.dev/gemini-api/docs/deprecations y docs de models |
-| Cursor | slugs que el IDE acepta en subagents (`claude-*-thinking-*`, `composer-*`, `cursor-grok-*`, `gpt-5.6-*-medium`, `gemini-*-flash-high`) |
-| Grok (fallback Cursor) | el `cursor-grok-*-high-fast` más reciente listado en Cursor |
+## Verification
 
-Descartar IDs deprecados, preview solo si no hay estable equivalente (p. ej.
-Gemini Pro). No inventar slugs.
-
-### 2. Mapa por esfuerzo
-
-Leer `effort:` en `presets/opencode/agents/*.md`. Tabla canónica:
-[references/role-map.md](references/role-map.md).
-
-Ajustar el mapa si el catálogo cambió de familia; conservar **tres niveles**
-(high / medium-code / low).
-
-### 3. Escribir YAML
-
-1. Actualizar los 14 roles en `roles.yml`, conservando las columnas de los
-   proveedores que no requieran cambios.
-2. Preservar los overrides por target. En agy, `agy:` usa el catálogo nativo de Antigravity
-   según el esfuerzo del rol (ver nota arriba), no la columna `gemini:`.
-3. Conservar el comentario de cabecera de cada archivo.
-4. No mezclar slugs: Claude CLI = IDs API (`claude-opus-5`); Cursor =
-   `claude-opus-5-thinking-high`.
-5. OpenCode: usar `provider/model`; no añadir variantes o parámetros de
-   razonamiento sin verificar que el catálogo/proveedor los admite. Mantener
-   `permission` para el ejecutable `opencode` V1; `permissions` es exclusivo
-   de `opencode2`. Conservar los formatos de los demás targets.
-
-### 4. Tests y changelog
-
-Actualizar asserts en [`test/model-config.test.ts`](../../test/model-config.test.ts)
-que fijan slugs (`architect`/`implementer`/`tester`, grok, install e2e
-claude/codex/gemini/cursor/opencode). Si
-[`test/prompt-v050.test.ts`](../../test/prompt-v050.test.ts) renderiza Grok
-con `loadModelConfig('cursor')`, alinear el expect.
-
-Añadir una viñeta en `CHANGELOG.md` Unreleased (Changed).
-
-No commitear salvo que el usuario lo pida.
-
-### 5. Verificar
+The current tests are `test/model-config.test.ts`,
+`test/model-modernization.test.ts`, `test/prompt-v100.test.ts`, and the runner
+preset tests (`cursor`, `agy`, `pi`, `muse`). There is no
+`test/prompt-v050.test.ts` in this repository.
 
 ```bash
-bun test test/model-config.test.ts test/prompt-v050.test.ts test/cursor-preset.test.ts
+bun test test/model-config.test.ts test/model-modernization.test.ts test/prompt-v100.test.ts test/cursor-preset.test.ts test/agy-preset.test.ts test/pi-preset.test.ts test/muse-preset.test.ts
+bun run typecheck
+bun run check:drift
 ```
 
-Grep en `src/presets/models/` de slugs que acabas de retirar. Si el grep
-sigue encontrándolos, el YAML no está limpio.
-
-Tras editar código: `graphify update .`
-
-## Local CLI
-
-`bun run dev` — nunca `npx cc-codeconductor` en este repo.
+Use `bun run dev` for local CLI commands. Never run the published npm CLI to
+test source changes. Do not commit or publish unless requested.
 
 ## Deliverable
 
-En el chat: tabla breve rol → slug **nativo** por target (`opencode` /
-`claude` / `codex` / `gemini` / `cursor` / `agy`). Listar IDs descartados y
-por qué (deprecado, China-opt-in, no es slug del runner).
+Report updated native IDs, retained role exceptions, catalog sources and date,
+access limitations, personal-setting preservation, and observed test results.

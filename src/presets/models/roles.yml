@@ -1,158 +1,150 @@
-# Shared model + tool-name tables for every CodeConductor target.
-# Single source of truth for the 14 agent roles x 8 providers (claude,
-# opencode, codex, gemini, cursor, grok, agy, pi) and the 7 canonical tool
-# names x 6 target-native tool-name mappings (claude, opencode, codex,
-# gemini, cursor, agy — pi has no tools: frontmatter to substitute into, see
-# src/adapters/pi/pi-council-generator.ts). Loaded by loadModelConfig() in
-# manifest-loader.ts and merged with the requesting target's own
-# src/presets/models/<target>.yml, which carries only `target:` plus
-# (opencode only) a `permissions:` override — opencode uses permission
-# blocks instead of tool-name substitution.
-#
-# `pi:` is maintained separately; this routing change only targets Claude Code
-# and Codex.
+# Shared model and tool-name tables for all eight CodeConductor runners.
+# roles.yml is canonical for 14 roles; grok is a Cursor fallback column.
+# loadModelConfig() reads only target and permissions from <target>.yml.
+# Per-target agent/tool overrides are not supported by that loader.
+# Catalog sources and access limitations: docs/reports/2026-11-model-sources.md.
 
 agents:
   architect:
-    claude: claude-sonnet-5-5
-    pi: claude-opus-5
-    muse: muse-spark-1.3
+    claude: claude-opus-5-5
+    pi: claude-opus-5-5
+    muse: muse-wonder-1.0
     opencode: opencode-go/deepseek-v4.1-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.1-pro-preview
-    cursor: claude-opus-5-thinking-high
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.1-pro-high
+    codex: gpt-6.2-astra
+    gemini: gemini-4-neon
+    cursor: claude-opus-5-5-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-neon-high
   implementer:
     claude: claude-sonnet-5-5
-    pi: claude-sonnet-5
+    pi: claude-sonnet-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/mimo-v2.6-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
+    codex: gpt-6.2-sol
+    gemini: gemini-4-hydrogen
     cursor: composer-2.5-fast
-    grok: cursor-grok-4.6-high-fast
-    agy: claude-sonnet-4-6
+    grok: grok-4.7-high-fast
+    agy: claude-sonnet-5-5-medium
   tester:
     claude: claude-sonnet-5-5
-    pi: claude-sonnet-5
+    pi: claude-sonnet-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/mimo-v2.6-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
+    codex: gpt-6.2-sol
+    gemini: gemini-4-hydrogen
     cursor: composer-2.5-fast
-    grok: cursor-grok-4.6-high-fast
-    agy: claude-sonnet-4-6
+    grok: grok-4.7-high-fast
+    agy: claude-sonnet-5-5-medium
   orchestrator:
     claude: claude-sonnet-5-5
-    pi: claude-sonnet-5
+    pi: claude-sonnet-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/deepseek-v4.1-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
+    codex: gpt-6.2-sol
+    gemini: gemini-4-hydrogen
     cursor: composer-2.5
-    grok: cursor-grok-4.6-high-fast
-    agy: claude-sonnet-4-6
+    grok: grok-4.7-high-fast
+    agy: claude-sonnet-5-5-medium
   reviewer:
-    claude: claude-sonnet-5-5
-    pi: claude-opus-5
-    muse: muse-spark-1.3
+    claude: claude-opus-5-5
+    pi: claude-opus-5-5
+    muse: muse-wonder-1.0
     opencode: opencode-go/deepseek-v4.1-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.1-pro-preview
-    cursor: claude-sonnet-5-thinking-high
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.1-pro-high
+    codex: gpt-6.2-astra
+    gemini: gemini-4-neon
+    cursor: claude-sonnet-5-5-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-neon-high
   docs:
-    claude: claude-sonnet-5-5
-    pi: claude-haiku-4-5-20251001
+    claude: claude-haiku-5-5
+    pi: claude-haiku-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/muse-spark-1.3-contributor
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
-    cursor: claude-4.5-haiku-thinking
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.8-flash-medium
+    codex: gpt-6-luna
+    gemini: gemini-4-hydrogen
+    cursor: claude-haiku-5-5-thinking-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-hydrogen-low
   task-coach:
-    claude: claude-haiku-4-5-20251001
-    pi: claude-haiku-4-5-20251001
+    claude: claude-haiku-5-5
+    pi: claude-haiku-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/glm-5.3-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
-    cursor: claude-4.5-haiku-thinking
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.8-flash-medium
+    codex: gpt-6-luna
+    gemini: gemini-4-hydrogen
+    cursor: claude-haiku-5-5-thinking-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-hydrogen-low
   repo-explorer:
-    claude: claude-haiku-4-5-20251001
-    pi: claude-haiku-4-5-20251001
+    claude: claude-haiku-5-5
+    pi: claude-haiku-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/glm-5.3-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
+    codex: gpt-6-luna
+    gemini: gemini-4-hydrogen
     cursor: composer-2.5-fast
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.8-flash-medium
+    grok: grok-4.7-high-fast
+    agy: gemini-4-hydrogen-low
   goal-planner:
-    claude: claude-haiku-4-5-20251001
-    pi: claude-haiku-4-5-20251001
+    claude: claude-haiku-5-5
+    pi: claude-haiku-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/deepseek-v4.1-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
-    cursor: claude-4.5-haiku-thinking
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.8-flash-medium
+    codex: gpt-6-luna
+    gemini: gemini-4-hydrogen
+    cursor: claude-haiku-5-5-thinking-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-hydrogen-low
   complexity-auditor:
     claude: claude-sonnet-5-5
-    pi: claude-sonnet-5
+    pi: claude-sonnet-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/glm-5.3-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
-    cursor: claude-sonnet-5-thinking-high
-    grok: cursor-grok-4.6-high-fast
-    agy: claude-sonnet-4-6
+    codex: gpt-6.2-sol
+    gemini: gemini-4-hydrogen
+    cursor: claude-sonnet-5-5-high
+    grok: grok-4.7-high-fast
+    agy: claude-sonnet-5-5-medium
   security-reviewer:
-    claude: claude-sonnet-5-5
-    pi: claude-opus-5
-    muse: muse-spark-1.3
+    claude: claude-opus-5-5
+    pi: claude-opus-5-5
+    muse: muse-wonder-1.0
     opencode: opencode-go/glm-5.3-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.1-pro-preview
-    cursor: claude-opus-5-thinking-high
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.1-pro-high
+    codex: gpt-6.2-astra
+    gemini: gemini-4-neon
+    cursor: claude-opus-5-5-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-neon-high
   contract-builder:
-    claude: claude-sonnet-5-5
-    pi: claude-opus-5
-    muse: muse-spark-1.3
+    claude: claude-opus-5-5
+    pi: claude-opus-5-5
+    muse: muse-wonder-1.0
     opencode: opencode-go/deepseek-v4.1-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.1-pro-preview
-    cursor: claude-sonnet-5-thinking-high
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.1-pro-high
+    codex: gpt-6.2-astra
+    gemini: gemini-4-neon
+    cursor: claude-sonnet-5-5-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-neon-high
   planner:
-    claude: claude-haiku-4-5-20251001
-    pi: claude-haiku-4-5-20251001
+    claude: claude-haiku-5-5
+    pi: claude-haiku-5-5
     muse: muse-spark-1.3
     opencode: opencode-go/deepseek-v4.1-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.7-flash
-    cursor: claude-4.5-haiku-thinking
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.8-flash-medium
+    codex: gpt-6-luna
+    gemini: gemini-4-hydrogen
+    cursor: claude-haiku-5-5-thinking-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-hydrogen-low
   devil:
-    claude: claude-sonnet-5-5
-    pi: claude-opus-5
-    muse: muse-spark-1.3
+    claude: claude-opus-5-5
+    pi: claude-opus-5-5
+    muse: muse-wonder-1.0
     opencode: opencode-go/glm-5.3-flash
-    codex: gpt-6.1-sol
-    gemini: gemini-3.1-pro-preview
-    cursor: claude-opus-5-thinking-high
-    grok: cursor-grok-4.6-high-fast
-    agy: gemini-3.1-pro-high
+    codex: gpt-6.2-astra
+    gemini: gemini-4-neon
+    cursor: claude-opus-5-5-high
+    grok: grok-4.7-high-fast
+    agy: gemini-4-neon-high
 tools:
   Read:
     claude: ViewCodeItem / ReadFile

@@ -47,7 +47,7 @@ export async function loadManifest(
 }
 
 /**
- * The 14 agent roles x 7 providers and the 7 tool-name mappings are the same
+ * The 14 agent roles across 8 runners (plus Cursor’s Grok fallback) and the 7 tool-name mappings are the same
  * across every target — only opencode's permission-block override differs.
  * roles.yml is that shared table; each target's own <target>.yml carries
  * just `target:` plus (opencode only) a `permissions:` override that takes

@@ -265,9 +265,9 @@ describe('preset configuration validation', () => {
 
   test('Antigravity selects documented CLI slugs for every role', async () => {
     const config = await loadModelConfig('agy');
-    expect(config.agents.architect.agy).toBe('gemini-3.1-pro-high');
-    expect(config.agents.implementer.agy).toBe('claude-sonnet-4-6');
-    expect(config.agents.docs.agy).toBe('gemini-3.8-flash-medium');
+    expect(config.agents.architect.agy).toBe('gemini-4-neon-high');
+    expect(config.agents.implementer.agy).toBe('claude-sonnet-5-5-medium');
+    expect(config.agents.docs.agy).toBe('gemini-4-hydrogen-low');
     const settings = JSON.parse(readFileSync(join(ROOT, 'presets/agy/settings.json'), 'utf8'));
     expect(settings.model).toBe(config.agents.docs.agy);
   });

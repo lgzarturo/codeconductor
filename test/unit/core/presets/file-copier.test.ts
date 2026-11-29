@@ -276,6 +276,19 @@ describe('core/presets/file-copier', () => {
       expect(content).toContain('NEW');
     });
 
+    test('merge-json preserves personal model choices even with force', async () => {
+      const dir = await tmp('personal-models-');
+      const src = join(dir, 'incoming.json');
+      const dest = join(dir, 'settings.json');
+      await writeFile(src, JSON.stringify({ model: 'new/default', small_model: 'new/small', agent: { reviewer: { model: 'new/reviewer', description: 'updated' } } }));
+      await writeFile(dest, JSON.stringify({ model: 'personal/default', small_model: 'personal/small', agent: { reviewer: { model: 'personal/reviewer' } } }));
+      await applySingleFile(src, dest, 'merge-json', true, false, false, null, 'en', dir);
+      expect(JSON.parse(await readFile(dest, 'utf-8'))).toEqual({
+        model: 'personal/default', small_model: 'personal/small',
+        agent: { reviewer: { model: 'personal/reviewer', description: 'updated' } },
+      });
+    });
+
     test('merge-json deep-merges JSON documents', async () => {
       const src = await srcFile('{"b":2}');
       const dir = await tmp('dst-');

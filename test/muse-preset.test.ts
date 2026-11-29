@@ -80,10 +80,11 @@ describe('Muse model config', () => {
     expect(Object.keys(config.agents)).toHaveLength(14);
   });
 
-  test('every role defaults to muse-spark-1.3', async () => {
+  test('demanding roles use Wonder and other roles retain Spark 1.3', async () => {
     const config = await loadModelConfig('muse');
     for (const role of Object.keys(config.agents)) {
-      expect(config.agents[role].muse).toBe('muse-spark-1.3');
+      const demanding = ['architect', 'reviewer', 'security-reviewer', 'contract-builder', 'devil'];
+      expect(config.agents[role].muse).toBe(demanding.includes(role) ? 'muse-wonder-1.0' : 'muse-spark-1.3');
     }
   });
 

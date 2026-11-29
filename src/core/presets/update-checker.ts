@@ -2,7 +2,7 @@ import { stat, readFile } from 'node:fs/promises';
 import { resolve, join, basename, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { loadManifest, loadModelConfig, PRESETS_DIR } from './manifest-loader';
-import { renderTemplate, resolveEntryFiles, mergeDeep } from './file-copier';
+import { renderTemplate, resolveEntryFiles, mergePresetSettings } from './file-copier';
 import { rewriteClaudeHookCommandsForGlobal } from './hook-command-paths';
 import { parseSkillFrontmatter, skillIdentifier } from './skill-frontmatter';
 import { loadConfig } from '../config/config-loader';
@@ -462,7 +462,7 @@ export async function checkUpdates(
               expectedJson = rewriteClaudeHookCommandsForGlobal(expectedJson, targetBaseDir).settings;
               rendered[dest] = JSON.stringify(expectedJson, null, 2);
             }
-            const merged = mergeDeep(destJson, expectedJson);
+            const merged = mergePresetSettings(destJson, expectedJson);
             if (JSON.stringify(merged) !== JSON.stringify(originalDestJson)) {
               fileHasUpdate = true;
             }

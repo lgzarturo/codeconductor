@@ -164,6 +164,28 @@ export function mergeDeep(
   return result;
 }
 
+/** Settings refreshes keep the user's explicit model selections. */
+export function mergePresetSettings(
+  existing: Record<string, unknown>,
+  incoming: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged = mergeDeep(existing, incoming);
+  for (const key of ['model', 'small_model']) {
+    if (Object.hasOwn(existing, key)) merged[key] = existing[key];
+  }
+  if (existing.agent && typeof existing.agent === 'object' && !Array.isArray(existing.agent)
+    && merged.agent && typeof merged.agent === 'object' && !Array.isArray(merged.agent)) {
+    const agents = merged.agent as Record<string, Record<string, unknown>>;
+    for (const [role, settings] of Object.entries(existing.agent)) {
+      if (settings && typeof settings === 'object' && Object.hasOwn(settings, 'model')
+        && agents[role] && typeof agents[role] === 'object') {
+        agents[role].model = (settings as Record<string, unknown>).model;
+      }
+    }
+  }
+  return merged;
+}
+
 /**
  * Extract the agent role from a file path (e.g., "architect.md" -> "architect")
  */
@@ -611,7 +633,7 @@ export async function applySingleFile(
         existing = normalizeClaudeHookCommands(existing, baseDir, isGlobal).settings;
         incoming = normalizeClaudeHookCommands(incoming, baseDir, isGlobal).settings;
       }
-      finalContent = JSON.stringify(mergeDeep(existing, incoming), null, 2);
+      finalContent = JSON.stringify(mergePresetSettings(existing, incoming), null, 2);
     } catch (e) {
       return { src: srcPath, dest: destPath, action: 'error', error: `JSON merge failed: ${e}` };
     }

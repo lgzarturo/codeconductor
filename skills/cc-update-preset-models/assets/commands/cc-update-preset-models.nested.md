@@ -21,5 +21,5 @@ Scope: $ARGUMENTS
 ## Local verification
 
 ```bash
-bun test test/model-config.test.ts test/prompt-v050.test.ts test/cursor-preset.test.ts
+bun test test/model-config.test.ts test/model-modernization.test.ts test/prompt-v100.test.ts test/cursor-preset.test.ts test/agy-preset.test.ts test/pi-preset.test.ts test/muse-preset.test.ts
 ```

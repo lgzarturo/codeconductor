@@ -1,5 +1,5 @@
 {
-  "model": "gemini-3.8-flash-medium",
+  "model": "gemini-4-hydrogen-low",
   "toolPermission": "request-review",
   "enableTerminalSandbox": true,
   "allowNonWorkspaceAccess": false,

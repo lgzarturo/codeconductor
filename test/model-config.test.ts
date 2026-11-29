@@ -146,7 +146,7 @@ describe('ModelConfigSchema', () => {
     const result = ModelConfigSchema.safeParse({
       target: 'cursor',
       agents: {
-        architect: { cursor: 'claude-opus-5-thinking-high', grok: 'cursor-grok-4.5-high-fast' },
+        architect: { cursor: 'claude-opus-5-5-high', grok: 'cursor-grok-4.5-high-fast' },
       },
     });
     expect(result.success).toBe(true);
@@ -193,19 +193,19 @@ describe('loadModelConfig', () => {
 
   test('opencode config has architect models for all providers', async () => {
     const config = await loadModelConfig('opencode');
-    expect(config.agents.architect.claude).toBe('claude-sonnet-5-5');
+    expect(config.agents.architect.claude).toBe('claude-opus-5-5');
     expect(config.agents.architect.opencode).toBe('opencode-go/deepseek-v4.1-flash');
-    expect(config.agents.architect.codex).toBe('gpt-6.1-sol');
-    expect(config.agents.architect.gemini).toBe('gemini-3.1-pro-preview');
-    expect(config.agents.architect.cursor).toBe('claude-opus-5-thinking-high');
+    expect(config.agents.architect.codex).toBe('gpt-6.2-astra');
+    expect(config.agents.architect.gemini).toBe('gemini-4-neon');
+    expect(config.agents.architect.cursor).toBe('claude-opus-5-5-high');
   });
 
   test('claude config has implementer models for all providers', async () => {
     const config = await loadModelConfig('claude');
     expect(config.agents.implementer.claude).toBe('claude-sonnet-5-5');
     expect(config.agents.implementer.opencode).toBe('opencode-go/mimo-v2.6-flash');
-    expect(config.agents.implementer.codex).toBe('gpt-6.1-sol');
-    expect(config.agents.implementer.gemini).toBe('gemini-3.7-flash');
+    expect(config.agents.implementer.codex).toBe('gpt-6.2-sol');
+    expect(config.agents.implementer.gemini).toBe('gemini-4-hydrogen');
     expect(config.agents.implementer.cursor).toBe('composer-2.5-fast');
   });
 
@@ -213,8 +213,8 @@ describe('loadModelConfig', () => {
     const config = await loadModelConfig('codex');
     expect(config.agents.tester.claude).toBe('claude-sonnet-5-5');
     expect(config.agents.tester.opencode).toBe('opencode-go/mimo-v2.6-flash');
-    expect(config.agents.tester.codex).toBe('gpt-6.1-sol');
-    expect(config.agents.tester.gemini).toBe('gemini-3.7-flash');
+    expect(config.agents.tester.codex).toBe('gpt-6.2-sol');
+    expect(config.agents.tester.gemini).toBe('gemini-4-hydrogen');
     expect(config.agents.tester.cursor).toBe('composer-2.5-fast');
   });
 
@@ -228,11 +228,11 @@ describe('loadModelConfig', () => {
 
   test('cursor config has updated model slugs', async () => {
     const config = await loadModelConfig('cursor');
-    expect(config.agents.architect.cursor).toBe('claude-opus-5-thinking-high');
+    expect(config.agents.architect.cursor).toBe('claude-opus-5-5-high');
     expect(config.agents.implementer.cursor).toBe('composer-2.5-fast');
     expect(config.agents.orchestrator.cursor).toBe('composer-2.5');
-    expect(config.agents['security-reviewer'].cursor).toBe('claude-opus-5-thinking-high');
-    expect(config.agents['complexity-auditor'].cursor).toBe('claude-sonnet-5-thinking-high');
+    expect(config.agents['security-reviewer'].cursor).toBe('claude-opus-5-5-high');
+    expect(config.agents['complexity-auditor'].cursor).toBe('claude-sonnet-5-5-high');
   });
 
   test('cursor config has all agent roles including security, complexity, goal-planner, contract-builder, planner, devil', async () => {
@@ -240,7 +240,7 @@ describe('loadModelConfig', () => {
     for (const role of [...EXPECTED_ROLES, 'complexity-auditor', 'security-reviewer', 'goal-planner', 'contract-builder', 'planner', 'devil']) {
       expect(config.agents[role]).toBeDefined();
       expect(typeof config.agents[role].cursor).toBe('string');
-      expect(config.agents[role].grok).toBe('cursor-grok-4.6-high-fast');
+      expect(config.agents[role].grok).toBe('grok-4.7-high-fast');
     }
   });
 
@@ -332,7 +332,7 @@ describe('copyFromManifest with modelConfig', () => {
       await mkdir(join(tempDir, '.opencode'), { recursive: true });
       await writeFile(
         existingPath,
-        JSON.stringify({ custom: true, permission: { bash: { 'custom *': 'allow' } } }, null, 2),
+        JSON.stringify({ custom: true, model: 'personal/model', permission: { bash: { 'custom *': 'allow' } } }, null, 2),
         'utf-8'
       );
 
@@ -354,7 +354,7 @@ describe('copyFromManifest with modelConfig', () => {
       expect(configResult?.action).toBe('merged');
       expect(content.custom).toBe(true);
       expect(content.permission.bash['custom *']).toBe('allow');
-      expect(content.model).toBe('opencode-go/deepseek-v4.1-flash');
+      expect(content.model).toBe('personal/model');
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -445,7 +445,7 @@ describe('copyFromManifest with modelConfig', () => {
     for (const file of ['planner.md', 'devil.md']) {
       const content = await readFile(join(TEST_DIR, '.opencode', 'prompts', 'v1.0.0', file), 'utf-8');
       expect(content).not.toContain('{{MODEL');
-      expect(content).toContain('cursor-grok-4.6-high-fast');
+      expect(content).toContain('grok-4.7-high-fast');
     }
   });
 });
@@ -557,16 +557,17 @@ describe('Manifest template flag', () => {
     expect(claudeSettings.permissions.deny).toContain('Read(!.env.example)');
     expect(claudeSettings.permissions.allow).not.toContain('Bash(git push --force*)');
     expect(claudeSettings.effortLevel).toBeUndefined();
-    expect(codexConfig).toContain('model = "gpt-6.1-sol"');
+    expect(codexConfig).toContain('model = "gpt-6.2-sol"');
     expect(codexConfig).toContain('model_reasoning_effort = "medium"');
   });
 
-  test('Claude routes heavy roles to Sonnet and lighter roles to Haiku; Codex uses Sol', async () => {
+  test('Claude and Codex route roles by the approved three effort tiers', async () => {
     const config = await loadModelConfig('claude');
-    const lightweight = new Set(['task-coach', 'repo-explorer', 'goal-planner', 'planner']);
+    const lightweight = new Set(['task-coach', 'repo-explorer', 'goal-planner', 'planner', 'docs']);
+    const demanding = new Set(['architect', 'reviewer', 'security-reviewer', 'contract-builder', 'devil']);
     for (const [name, role] of Object.entries(config.agents)) {
-      expect(role.claude).toBe(lightweight.has(name) ? 'claude-haiku-4-5-20251001' : 'claude-sonnet-5-5');
-      expect(role.codex).toBe('gpt-6.1-sol');
+      expect(role.claude).toBe(demanding.has(name) ? 'claude-opus-5-5' : lightweight.has(name) ? 'claude-haiku-5-5' : 'claude-sonnet-5-5');
+      expect(role.codex).toBe(demanding.has(name) ? 'gpt-6.2-astra' : lightweight.has(name) ? 'gpt-6-luna' : 'gpt-6.2-sol');
     }
   });
 
@@ -796,10 +797,10 @@ describe('End-to-end: CLI install preset renders model names', () => {
 
     const content = await readFile(join(TEST_DIR, '.codex', 'AGENTS.md'), 'utf-8');
     const runtimeConfig = await readFile(join(TEST_DIR, '.codex', 'config.toml'), 'utf-8');
-    expect(runtimeConfig).toContain('model = "gpt-6.1-sol"');
+    expect(runtimeConfig).toContain('model = "gpt-6.2-sol"');
     expect(runtimeConfig).toContain('model_reasoning_effort = "medium"');
     // codex install: only codex model names appear
-    expect(content).toContain('gpt-6.1-sol');
+    expect(content).toContain('gpt-6.2-astra');
     expect(content).not.toContain('{{MODEL_CODEX}}');
     expect(content).not.toContain('{{MODEL_CLAUDE}}');
     expect(content).not.toContain('{{MODEL_OPENCODE}}');
@@ -817,7 +818,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
       'utf-8'
     );
     // claude install: frontmatter has claude model for architect
-    expect(content).toContain('claude-sonnet-5-5');
+    expect(content).toContain('claude-opus-5-5');
     expect(content).not.toContain('{{MODEL}}');
     expect(content).not.toContain('{{MODEL_CLAUDE}}');
   });
@@ -850,7 +851,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
       join(TEST_DIR, '.gemini', 'agents', 'architect.md'),
       'utf-8'
     );
-    expect(content).toContain('gemini-3.1-pro-preview');
+    expect(content).toContain('gemini-4-neon');
     expect(content).not.toContain('{{MODEL}}');
   });
 
@@ -862,7 +863,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
       join(TEST_DIR, '.cursor', 'agents', 'architect.md'),
       'utf-8'
     );
-    expect(content).toContain('claude-opus-5-thinking-high');
+    expect(content).toContain('claude-opus-5-5-high');
     expect(content).not.toContain('{{MODEL}}');
   });
 
@@ -884,11 +885,11 @@ describe('End-to-end: CLI install preset renders model names', () => {
     );
     expect(claudeContent).not.toContain('{{MODEL}}');
     expect(claudeContent).not.toContain('{{MODEL_');
-    expect(claudeContent).toContain('claude-sonnet-5-5');
+    expect(claudeContent).toContain('claude-opus-5-5');
 
     const codexContent = await readFile(join(TEST_DIR, '.codex', 'AGENTS.md'), 'utf-8');
     expect(codexContent).not.toContain('{{MODEL_');
-    expect(codexContent).toContain('gpt-6.1-sol');
+    expect(codexContent).toContain('gpt-6.2-astra');
 
     const geminiContent = await readFile(
       join(TEST_DIR, '.gemini', 'agents', 'architect.md'),
@@ -896,7 +897,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
     );
     expect(geminiContent).not.toContain('{{MODEL}}');
     expect(geminiContent).not.toContain('{{MODEL_');
-    expect(geminiContent).toContain('gemini-3.1-pro-preview');
+    expect(geminiContent).toContain('gemini-4-neon');
 
     const cursorContent = await readFile(
       join(TEST_DIR, '.cursor', 'agents', 'architect.md'),
@@ -904,7 +905,7 @@ describe('End-to-end: CLI install preset renders model names', () => {
     );
     expect(cursorContent).not.toContain('{{MODEL}}');
     expect(cursorContent).not.toContain('{{MODEL_');
-    expect(cursorContent).toContain('claude-opus-5-thinking-high');
+    expect(cursorContent).toContain('claude-opus-5-5-high');
   });
 
   test('orchestrator agent should have correct opencode model in frontmatter', async () => {

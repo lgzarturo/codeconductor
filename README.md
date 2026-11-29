@@ -217,7 +217,8 @@ receipt.
 
 ### Review agents
 
-15 Conductor Agents ship in `presets/<target>/agents/`. Review path:
+14 workflow role contracts ship in the preset agent sources; Codex installs them
+as native `cc-<role>` TOML agents. Review path:
 
 - `reviewer` — Review Report with CRITICAL / WARNING / SUGGESTION; CRITICAL
   blocks merge
@@ -298,14 +299,13 @@ Task Card → Risk Classification → Routing Policy → Conductor Agent → Del
 
 ## Current Support
 
-- OpenCode, Claude, Codex, Gemini, Cursor, Agy, and Pi presets
+- OpenCode, Claude, Codex, Gemini, Cursor, Agy, Pi, and Muse presets
 - Claude Code-compatible preset (see
   [Claude Environment Options & Best Practices](docs/claude-env-options.md))
 - Spring Boot / Kotlin workflow
 - Python / Django workflow guidance
-- **15 Conductor Agents** — including `reviewer`, `security-reviewer`,
-  `complexity-auditor`, `business-agent`, `continuous-architect`, and
-  `impact-analyst`
+- **14 bundled workflow roles** — including `architect`, `tester`,
+  `implementer`, `reviewer`, `security-reviewer`, and `complexity-auditor`
 - 22 CCEP slash-command workflows plus `/cc-ask` after `install preset`
 - OpenSpec delivery loop (`validate` … `archive`) with test-before-implement
 - Deterministic CCEP validation (Zod schemas per agent role)
@@ -490,9 +490,31 @@ Files installed per target:
 | ---------- | --------------------------------------------------------------- |
 | `claude`   | `.claude/CLAUDE.md`, `.claude/settings.json`, `.claude/agents/` |
 | `opencode` | `.opencode/agents/`, `.opencode/commands/`, `.opencode/skills/` |
-| `codex`    | `.codex/AGENTS.md`, `.codex/skills/`, `.codex/prompts/`         |
+| `codex`    | root `AGENTS.md`, `.codex/AGENTS.md`, `.agents/skills/`, `.codex/agents/cc-*.toml`, `.codex/workflows/` |
+| `gemini`   | root `GEMINI.md`, `.gemini/settings.json`, `.gemini/commands/` |
+| `cursor`   | `.cursor/rules/`, `.cursor/commands/`, `.cursor/skills/` |
+| `agy`      | `.agents/AGENTS.md`, `.agents/workflows/`, `.agents/skills/` |
+| `pi`       | root `AGENTS.md`, `.pi/AGENTS.md`, `.pi/prompts/`, `.agents/skills/` |
+| `muse`     | root `AGENTS.md`, `.muse/AGENTS.md`, `.muse/hooks.json`, `.agents/skills/` |
 
 With `--global`, files are written under `~/` instead of `./`.
+
+The Codex layout above is implemented for the next release. Public invocations
+remain `$cc-feature`, `$cc-review`, and the other `$cc-*` names. Codex discovers
+skills in `.agents/skills` and 14 native role agents in `.codex/agents`; the
+`cc-<role>` agent names are distinct from the workflow skill names. Runner-specific
+workflow bodies live outside skill discovery. Shared dispatch entries choose the
+active runner's workflow when Codex and Antigravity are installed together.
+Codex, Pi, and Muse share a conditional root bootstrap that loads their own
+instructions; the installer preserves text outside its managed block.
+
+Authenticate with the runner's own login or supported API-key flow before using
+it. Installing a preset does not authenticate a provider or grant model access.
+Use the [Codex installation guide](docs/guides/manual-install-codex.md) for discovery,
+subagents, and migration. Legacy Codex files migrate only when installer ownership
+and the recorded content hash match; modified files remain in place with a
+conflict report for manual reconciliation. Do not delete customized legacy files
+or use `--force` to resolve those conflicts without reviewing them.
 
 #### Stack-specific presets (v0.4.0)
 
@@ -766,14 +788,18 @@ before running `install`.
 
 #### Model Configuration
 
-Each preset includes a YAML configuration file in `src/presets/models/` that
-defines which models are used for each agent role:
+The canonical role assignments live in `src/presets/models/roles.yml` for all
+eight runners. Per-target YAML files identify the runner; OpenCode also declares
+its permission override. Generated agents resolve these assignments during
+installation:
 
 ```text
 src/presets/models/
-├── opencode.yml    # model defaults for OpenCode target
-├── claude.yml      # model defaults for Claude target
-└── codex.yml       # model defaults for Codex target
+├── roles.yml       # role → model assignments for all eight runners
+├── opencode.yml    # target identity and permission override
+├── claude.yml      # target identity
+├── codex.yml       # target identity
+└── ...             # agy, cursor, gemini, muse, pi
 ```
 
 Agent template files contain placeholders replaced during `install`:
@@ -785,8 +811,15 @@ Agent template files contain placeholders replaced during `install`:
 | `{{MODEL_CODEX}}`           | Model for the Codex provider                  |
 | `{{LANGUAGE_INSTRUCTIONS}}` | Locale-aware instruction injected by `locale` |
 
-To customize models, edit the YAML file for your target before running
-`install`. Each file maps agent roles to provider-specific model names.
+Maintainers change `roles.yml` and regenerate the affected artifacts. The loader
+does not read arbitrary per-project model override files; do not add role
+assignments to a target YAML expecting them to override the canonical table.
+Existing personal runner settings are preserved by normal installation/update;
+review generated agent changes before opting into a forced replacement.
+Model availability depends on runner, authentication, account, and provider.
+The [model source record](docs/reports/2026-11-model-sources.md) records slugs,
+verification dates, and access limitations; automated tests do not call inference
+or live catalogs.
 
 #### Instruction Language (`--locale`)
 

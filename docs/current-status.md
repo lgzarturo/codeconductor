@@ -28,6 +28,31 @@ entry does not by itself mean that version was published.
 | Kotlin LSP binary download                                                                                 | disabled pending pinned URL + SHA-256 | no                        |
 | Policy compiler / uniform target enforcement                                                               | planned                               | no                        |
 
+## November modernization (BC-029, BC-036–BC-039)
+
+These changes are implemented for the next release; the published version above
+does not imply they have shipped. Verification and remaining findings are recorded
+per delivery rather than inferred from this inventory.
+
+| Capability | Repository status | Published in 1.9.1 |
+| --- | --- | --- |
+| Router tests close their own stdin; inherited-pipe regression preserves hook EOF payload handling | implemented, unreleased | no |
+| Canonical model assignments for eight runners, with dated source/access record | implemented, unreleased | no |
+| Codex `.agents/skills` discovery and 14 native `.codex/agents/cc-*.toml` roles | implemented, unreleased | no |
+| Conditional Codex/Pi/Muse root bootstrap and Codex/Antigravity workflow dispatch | implemented, unreleased | no |
+| Legacy Codex migration conditioned on ownership and hash; user edits reported as conflicts | implemented, unreleased | no |
+| Canonical auxiliary skill resources, resource drift checks, and testing-strategy compatibility alias | implemented, unreleased | no |
+| Semantic guidance review of 97 public skill names, with explicit followup findings | documented; runtime certification excluded | no |
+
+See the [Codex guide](guides/manual-install-codex.md),
+[model sources](reports/2026-11-model-sources.md), and
+[skill review register](reports/2026-11-skills-semantic-audit.md).
+Codex hooks remain a followup; capability declarations describe what this preset
+installs, not every native capability of the runner. Model catalog access and
+successful installation do not prove account-specific inference access. Gemini
+API key/Vertex availability and OAuth Code Assist verification are tracked
+separately in the model source record.
+
 ## Changes after v1.6.1
 
 The [post-v1.6.1 guide](post-v1.6.1.md) covers `v1.6.1..3e5a553`.
@@ -82,9 +107,10 @@ removes an older version's directory).
 
 ## Release documentation
 
-The package published version is **v1.8.0**. Development on `main` past v1.8.0 is
-documented in [docs/post-v1.8.0.md](post-v1.8.0.md). Historical release notes remain
-available alongside the [CHANGELOG.md](../CHANGELOG.md) release history.
+The package version is **v1.9.1**, as declared at the top of this file. The
+[post-v1.8.0 guide](post-v1.8.0.md) records the earlier development interval;
+it is historical evidence, not the current release status. Historical release
+notes remain alongside the [CHANGELOG.md](../CHANGELOG.md) release history.
 
 ## TaskCard shapes
 

@@ -91,6 +91,37 @@ git checkout -b feat/your-feature-name
 Follow the file structure in [`CLAUDE.md`](CLAUDE.md) and the agent contracts in
 [`presets/`](presets/).
 
+For local CLI execution use `bun run dev <command>`; consumer-facing instructions
+must use `npx cc-codeconductor <command>`. Authenticate with each runner separately;
+preset installation does not configure credentials or verify inference access.
+
+Shared skill bodies and auxiliary files are maintained under `skills/<name>/`
+with targets declared in `src/presets/shared-skills.yml`. Run `bun run sync:skills`
+after editing them, then `bun run check:drift`. Keep excluded target variants and
+custom resources intact. `testing-strategy` remains a public compatibility alias
+of `spring-boot-testing-strategy`.
+
+Model assignments belong to `src/presets/models/roles.yml`; target YAML files do
+not provide a new project override mechanism. Use the maintainer-only
+`skills/cc-update-preset-models/SKILL.md` procedure and record sources, date,
+authentication limits, and any unverified availability. Keep catalog queries out
+of automated tests. Do not copy maintainer-only skills into consumer presets.
+
+Codex public skills install under `.agents/skills`; native role agents install
+under `.codex/agents/cc-<role>.toml`. Edit generators and their canonical inputs,
+then render with `bun run render:commands`. Keep runner-specific workflow bodies
+outside skill discovery and preserve shared dispatch entries and the conditional
+Codex/Pi/Muse root bootstrap. Exercise coexistence in different install orders,
+idempotent reinstall, and preservation of user edits. Migration may remove legacy
+artifacts only after checking installer ownership and their recorded hash; report
+modified copies as conflicts. See the [Codex guide](docs/guides/manual-install-codex.md).
+
+Run the checks affected by the change, typecheck, lint, redirects, and drift.
+Capture a current `bun run dev rdd` receipt for delivery/review decisions; a change
+to candidate files invalidates the associated evidence. Update Graphify after
+code changes. Read-only source review and static checks do not certify every
+framework example or account-specific model access; record unexecuted checks.
+
 ### 4. Test manually
 
 Before submitting, verify your contribution works in a real project. Do not

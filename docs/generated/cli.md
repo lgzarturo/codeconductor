@@ -62,6 +62,8 @@ Diagnose the installation.
 
 ```text
 cc-codeconductor doctor
+cc-codeconductor doctor --static
+cc-codeconductor doctor --static --output json
 ```
 
 ## update

@@ -21,18 +21,258 @@ problemas son el contexto original, no una afirmación de que sigan vigentes.
 ### BC-029 | Tests de hook-runner independientes del stdin heredado
 
 - Priority: P3
-- Status: TODO
+- Status: IN_PROGRESS
 - Type: tech-debt
 - Depends on: none
 - Description: readStdinText() lee process.stdin hasta EOF cuando no es TTY, así que los tests que invocan routeCommand con 'hook pre-tool' (hook-dispatch.test.ts: dispatch modes y scope-deny) se cuelgan hasta el timeout de 5 s si el proceso hereda un pipe abierto. Con `< /dev/null` pasan. Reproducido en main sin cambios del arnés. Provoca fallos intermitentes en CI y en ejecuciones desde herramientas que dejan el stdin abierto.
-- Scope: src/commands/hook.command.ts (readStdinText) o los tests de test/unit/core/hooks/hook-dispatch.test.ts, y su test de regresión.
+- Scope: test/unit/core/hooks/hook-dispatch.test.ts, test/unit/core/hooks/hook-scope.test.ts y regresión de aislamiento de stdin heredado.
 - Out of scope: cambiar el formato de los payloads de hook ni el contrato de salida de `hook pre-tool`.
+- Progress: 80%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Una regresión ejecuta ambos archivos de tests con un pipe heredado abierto, drena stdout/stderr y verifica que terminan antes del timeout actual; falla sin el aislamiento de stdin en las cinco llamadas al router.
+  - [ ] Los tests de hook-dispatch y hook-scope pasan con stdin heredado como pipe abierto, como TTY y como /dev/null.
+  - [ ] Un payload JSON válido enviado por stdin sigue procesándose igual.
+
+### BC-036 | Actualizar modelos y fuentes canónicas
+
+- Priority: P2
+- Status: IN_PROGRESS
+- Type: tech-debt
+- Depends on: none
+- Description: Actualizar los ocho runners según el plan aprobado, preservar configuraciones personales y documentar fuentes y límites de acceso.
+- Scope: src/presets/models/, presets/* defaults, skills/cc-update-preset-models/, tests de modelos e instalación
+- Out of scope: dependencias nuevas, hooks Codex, inferencia de modelos, publicación y benchmarks ajenos.
+- Progress: 80%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] La matriz y defaults usan los slugs aprobados; OpenCode conserva distribución.
+  - [ ] Instalaciones temporales de ocho runners preservan configuración personal; catálogos fuera de los tests.
+
+### BC-037 | Modernizar preset Codex y coexistencia
+
+- Priority: P2
+- Status: IN_PROGRESS
+- Type: tech-debt
+- Depends on: none
+- Description: Skills en .agents/skills, 14 agentes nativos cc-rol, bootstrap raíz compartido condicional, coexistencia y migración conservadora.
+- Scope: src/adapters/codex/, src/core/presets/, src/presets/{manifests,targets}/, presets/codex/, scripts/render-agent-commands.ts y tests de instalación
+- Out of scope: dependencias nuevas, hooks Codex, inferencia de modelos, publicación y benchmarks ajenos.
+- Progress: 80%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] TOML válido y 14 roles nativos; workflows conservan CCEP y gates.
+  - [ ] Coexistencia con Antigravity/Pi/Muse independiente del orden; migración solo de contenido con propiedad/hash comprobados.
+
+### BC-038 | Completar sincronización de recursos de skills
+
+- Priority: P2
+- Status: IN_PROGRESS
+- Type: tech-debt
+- Depends on: none
+- Description: Incorporar recursos canónicos de cinco skills con 17 referencias ausentes y alias testing-strategy compatible.
+- Scope: scripts/sync-shared-skills.ts, scripts/check-drift.ts, presets/*/skills/, tests de sync y recursos
+- Out of scope: dependencias nuevas, hooks Codex, inferencia de modelos, publicación y benchmarks ajenos.
+- Progress: 80%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Referencias relativas resuelven; drift cubre cuerpos y recursos.
+  - [ ] Sync idempotente preserva variantes excluidas y recursos personalizados; ambos nombres de testing resuelven.
+
+### BC-039 | Auditoría semántica y documentación de skills
+
+- Priority: P2
+- Status: IN_PROGRESS
+- Type: tech-debt
+- Depends on: none
+- Description: Revisar los 97 nombres por familia, corregir defectos demostrados y documentar instalación y fuentes actuales.
+- Scope: presets/*/skills/, README.md, docs/, documentación de contribución
+- Out of scope: dependencias nuevas, hooks Codex, inferencia de modelos, publicación y benchmarks ajenos.
+- Progress: 80%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Informe por nombre con fuente, compatibilidad, hallazgos y estado; no presenta auditoría estática como certificación.
+  - [ ] Ejemplos Next.js/Astro y límites de activación corregidos; docs de modelos, autenticación, skills, subagentes y migración actualizadas.
+
+### BC-040 | Authentication guidance
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-01 de docs/reports/2026-11-skills-semantic-audit.md. Authentication guidance: verify browser/native storage, HttpOnly XSS impact, cookie-vs-bearer CSRF, Spring resource-server validation and threat-model-based numeric defaults against official security/framework sources.
+- Scope: skills/ y variantes correspondientes identificadas en F-01; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
 - Progress: 0%
 - Reviewer: reviewer
 - Acceptance:
-  - [ ] Un test reproduce el cuelgue: `hook pre-tool --file <f> --dispatch test-add` con stdin como pipe abierto sin datos termina sin esperar 5 s; sin la corrección ese test falla.
-  - [ ] Los tests de hook-dispatch pasan con stdin heredado como pipe abierto, como TTY y como /dev/null.
-  - [ ] Un payload JSON válido enviado por stdin sigue procesándose igual.
+  - [ ] Revisar F-01 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-041 | Livewire/Alpine compatibility
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-02 de docs/reports/2026-11-skills-semantic-audit.md. Livewire/Alpine compatibility: refresh binding and entanglement examples for installed major versions; exercise a shared-state and deferred-update example.
+- Scope: skills/ y variantes correspondientes identificadas en F-02; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-02 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-042 | Python/Django/FastAPI/SQLAlchemy portability
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-03 de docs/reports/2026-11-skills-semantic-audit.md. Python/Django/FastAPI/SQLAlchemy portability: replace inherited POS/test-runner assumptions and universal transaction/bulk-write/pagination rules with scoped guidance; demonstrate tenant DB and sync/async examples.
+- Scope: skills/ y variantes correspondientes identificadas en F-03; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-03 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-043 | JVM examples/testing refresh
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-04 de docs/reports/2026-11-skills-semantic-audit.md. JVM examples/testing refresh: validate current Hibernate soft-delete/JSON APIs, Kotlin JPA equality/plugin assumptions, Spring test annotations, actual container lifecycle, and behavior-driven test-layer selection.
+- Scope: skills/ y variantes correspondientes identificadas en F-04; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-04 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-044 | API versioning policy
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-05 de docs/reports/2026-11-skills-semantic-audit.md. API versioning policy: distinguish REST/cache mechanisms from consumer support policy; make notice periods/version count configurable by contract rather than unconditional instruction.
+- Scope: skills/ y variantes correspondientes identificadas en F-05; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-05 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-045 | SEO skill/CLI parity
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-06 de docs/reports/2026-11-skills-semantic-audit.md. SEO skill/CLI parity: compare documented command options with actual CLI, Schema.org recommendations with rich-result eligibility, and ranking/llms.txt claims with primary evidence. Retain explicit URL/SSRF boundaries.
+- Scope: skills/ y variantes correspondientes identificadas en F-06; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-06 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-046 | Performance guidance refresh
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-07 de docs/reports/2026-11-skills-semantic-audit.md. Performance guidance refresh: separate CWV from diagnostic metrics and lab score weights; remove HTTP/2 push/obsolete TTI guidance; verify CrUX availability and replace guaranteed numeric gains with measured estimates.
+- Scope: skills/ y variantes correspondientes identificadas en F-07; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-07 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-047 | Specialist defaults
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-08 de docs/reports/2026-11-skills-semantic-audit.md. Specialist defaults: review forced dependency/coverage/tool/pagination/identifier/utility conventions against existing project contracts; popularity is not proof of skill safety or correctness.
+- Scope: skills/ y variantes correspondientes identificadas en F-08; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-08 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-048 | Conductor environment setup
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-09 de docs/reports/2026-11-skills-semantic-audit.md. Conductor environment setup: validate workspace-port and Redis isolation, hash collision behavior, setup-script failures and secret symlink preservation in isolated fixtures.
+- Scope: skills/ y variantes correspondientes identificadas en F-09; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-09 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-049 | Workflow consistency
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-10 de docs/reports/2026-11-skills-semantic-audit.md. Workflow consistency: reconcile API test order, future tester handoff inputs, review axis vocabulary, complexity-auditor routing, RED compile-failure policy, mutation restoration and rollback/enforcement claims against actual runner capabilities.
+- Scope: skills/ y variantes correspondientes identificadas en F-10; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-10 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-050 | Orchestration references
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-11 de docs/reports/2026-11-skills-semantic-audit.md. Orchestration references: version-check framework templates, distinguish illustrative examples from runnable integrations, and qualify saga compensation versus distributed atomicity.
+- Scope: skills/ y variantes correspondientes identificadas en F-11; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-11 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
+
+### BC-051 | Maintainer self-review snapshot
+
+- Priority: P3
+- Status: TODO
+- Type: tech-debt
+- Depends on: none
+- Description: Seguimiento F-12 de docs/reports/2026-11-skills-semantic-audit.md. Maintainer self-review snapshot: derive runtime dependencies/adapter inventory from current package/source rather than fixed prose; keep the skill out of consumer artifacts.
+- Scope: skills/ y variantes correspondientes identificadas en F-12; tests y documentación de esas skills.
+- Out of scope: ampliaciones ajenas al hallazgo; ejecución externa sin alcance autorizado.
+- Progress: 0%
+- Reviewer: reviewer
+- Acceptance:
+  - [ ] Revisar F-12 contra fuentes primarias y registrar versiones y límites de compatibilidad.
+  - [ ] Corregir los ejemplos afectados y verificar el comportamiento o dejar explícita la validación pendiente.
 
 ## Archive
 ### BC-035 | P2 Semantic Verification slice (StackVerifier + regression gatekeeper)

@@ -1,7 +1,7 @@
 # CodeConductor Harness Spec (CCHS v1)
 
-The contract every preset target (agy, claude, codex, cursor, gemini, opencode,
-pi, and any future target) must satisfy to ship skills, slash commands, and
+The contract every preset target (agy, claude, codex, cursor, gemini, muse,
+opencode, pi, and any future target) must satisfy to ship skills, slash commands, and
 agent prompts through CodeConductor. It exists so a new target can be added by
 declaring how it differs from this baseline, instead of re-deriving frontmatter
 and invocation conventions from scratch.
@@ -18,6 +18,13 @@ BC-026 consolidates 14 additional stack/workflow skills under `skills/` and
 independently maintained. This is source consolidation, not the addition of
 14 new workflows. The [post-v1.6.1 guide](post-v1.6.1.md) lists the skills and
 documents the unreleased installation, hook, and evidence changes.
+
+BC-038 extends shared-skill synchronization and drift checking to auxiliary
+resources. The canonical directory includes the referenced `references/`,
+`scripts/`, and `examples/` files; copying only `SKILL.md` is insufficient.
+Targets excluded from the manifest retain their variants. Synchronization does
+not prune user-owned files. `testing-strategy` is a compatibility alias for
+`spring-boot-testing-strategy`; both public names remain resolvable.
 
 Consumer skill/command/hook guidance uses `npx cc-codeconductor`. Development
 of this repository uses `bun run dev`. Generated skills must preserve that
@@ -43,10 +50,13 @@ Two frontmatter shapes currently coexist and both validate:
 
 - **Bare** — `{name, description}`. Used by most `cc-*` and `security-*`
   skills, where `name` is the kebab-case identifier.
-- **Extended** — `{id, name, description, version, license, metadata, ...}`.
+- **Extended** — `{id, name, description, license, metadata, ...}`.
   Used by language/stack skills, where `name` is a human-readable title and
   `id` is the kebab-case identifier (`skillIdentifier()` returns `id` when
   present, `name` otherwise).
+
+Versions are centralized in `skills-registry.json`; do not add a top-level
+`version` to a skill's frontmatter.
 
 Extra fields are accepted (the schema is `.passthrough()`) but not required —
 normalizing every skill onto one shape is a larger migration than this schema
@@ -82,10 +92,9 @@ schema does not force.
 
 Argument placeholder: `$ARGUMENTS` in the canonical Markdown source
 (claude/cursor/opencode/agy). The generator (`scripts/render-agent-commands.ts`)
-translates it to `{{args}}` for Gemini's TOML `prompt` field. Codex and Gemini
-don't have their own YAML frontmatter fence — Codex commands ship as
-`SKILL.md` (validated by the skill schema above) and Gemini commands ship as
-`.toml` with a bare `description = "..."` key.
+translates it to `{{args}}` for Gemini's TOML `prompt` field. Codex workflow
+entries ship as `SKILL.md` with YAML frontmatter validated by the skill schema
+above. Gemini commands ship as `.toml` with a `description = "..."` key.
 
 ## 3. Cross-target invocation syntax
 
@@ -131,13 +140,23 @@ for that target, not the underlying tool's full native feature set — Cursor
 supports MCP natively, for instance, but CodeConductor's cursor preset ships
 no MCP config, so `mcp: false` here.
 
-`subagentInvocationStyle` is the one field actually driving generation today:
-`scripts/render-agent-commands.ts`'s `rewriteTaskToolInvocation()` uses it to
-rewrite cursor's "Invoke the `X` subagent via the Task tool" phrasing —
-accurate for Cursor and Claude Code, both of which have a Task tool — into
-"Adopt the `X` role as defined in `<contextFile>`" for Gemini and Codex, which
-don't. Left unrewritten, both derived targets told the model to use a tool
-that doesn't exist for them (34 occurrences across 21 commands).
+`subagentInvocationStyle` drives invocation generation in
+`scripts/render-agent-commands.ts`. Cursor and Claude retain their Task tool
+spelling. Gemini adopts a role with its context file. Codex uses native
+`cc-<role>` subagents, generated as TOML files under `.codex/agents`, with the
+role model resolved from the canonical table. Pass only the compiled phase
+prompt, relevant paths, acceptance criteria, and preceding phase handoff.
+Dependent phases wait for their prerequisite deliverables; tester precedes
+implementer wherever both apply.
+
+Codex public `$cc-*` skill entries install in `.agents/skills`. The ten names
+shared with Antigravity use a runner dispatcher; runner-specific bodies remain
+in `.codex/workflows` or `.agents/workflows`, outside skill discovery. A common
+root `AGENTS.md` managed block conditionally loads `.codex/AGENTS.md`,
+`.pi/AGENTS.md`, or `.muse/AGENTS.md`; detailed role contracts live in their agent
+files. The shared bootstrap must not change with install order. Legacy migration
+requires installer ownership and an unchanged recorded hash; modified files are
+preserved and reported. Codex hooks are not installed by this modernization.
 
 **What this matrix does not do**: drive a full single-source rewrite of
 command *prose* across cursor/claude/opencode/agy. Diffing all 21 commands

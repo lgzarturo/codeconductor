@@ -81,6 +81,8 @@ Adopt the **Task Coach** role as defined in `CLAUDE.md`.
 
 Produce a Task Card that includes:
 
+- A unique Task Card ID in the form `<project>-YYYYMMDD-NNN`. Reuse an assigned
+  ID if one exists. Carry the same ID through both test captures and RDD.
 - A clear statement of actual vs. expected behavior
 - Reproduction steps (or a note that they are unknown)
 - Risk classification: `low`, `medium`, or `high`
@@ -100,28 +102,21 @@ Task Card. Summarize stack traces; do not paste env files.
 
 ## Step 2.5 — Red loop gate
 
-Before hypothesizing about the root cause, produce a reproduction command:
-one deterministic, tight command that exercises the real bug path and asserts
-the exact symptom the user reported (not a proxy or a related error).
+Create or select the implementation worktree now. Use its root for the RED and
+GREEN runs, implementation, and RDD.
 
-Requirements:
+Use one deterministic test command that exercises the real bug path and asserts
+the exact symptom from the Task Card. Add a reproducing test in this worktree
+if needed. Run the command and inspect its output to confirm the target
+assertion failed. A setup error or unrelated failure does not count. Keep the
+command runnable against both candidates.
 
-- The command must be **deterministic** — running it twice produces the same
-  result.
-- The command's assertion must match the exact user-reported symptom (actual
-  vs. expected from the Task Card), not a generic failure.
-- Run it at least once before continuing. Do not proceed to Step 3 until you
-  have run it and it reproduces the bug (RED).
-
-Record the run as evidence so `cc verify` can see it: write a JSON file to
-`.codeconductor/evidence/` matching `EvidenceSchema` with `type: 'test'` and a
-`data` payload shaped like `ImplementerTestsSchema` (`runner`, `result`,
-`failedTests`), e.g. `{ "runner": "<reproduction command>", "result": "failed" }`
-for this red run. After the fix (Step 3/4a/4b), re-run the same command and
-update the evidence to `"result": "passed"` — `cc verify --task <id>` reads
-this evidence directly, no code changes required.
-
-**Do not proceed to Step 2 without a reproduction command that has been run.**
+Run `npx cc-codeconductor tdd capture --task <id> --phase red --command "<reproduction command>" --output json`
+with the Task Card ID. Record the returned `evidenceId` in the Test Report.
+Use a command the runner can launch directly. If it is outside the test
+allowlist, use `--allow-compile-check` only for a trusted project test command.
+Do not proceed to Step 3 until the runner reports success and the command is
+confirmed to reproduce the target failure. Evidence files are runner-owned.
 
 ---
 
@@ -136,7 +131,7 @@ the affected code, and no public API or shared state is involved.
 
 Route: Task Coach → Tester → Implementer
 
-Proceed directly to Step 3 (tests), then Step 4a.
+Proceed to Step 4 (tests), then Step 5a.
 
 ### Medium or high-risk route
 
@@ -161,8 +156,8 @@ before continuing.**
 
 Adopt the **Tester** role as defined in `CLAUDE.md`. Apply for all risk levels.
 
-1. Write a regression test that reproduces the original bug and confirm it fails
-   before any fix (RED).
+1. Use the reproducer from Step 2.5 as the regression test if suitable.
+   Otherwise, write a regression test and confirm it fails before any fix (RED).
 2. Verify that existing tests still pass.
 3. Produce a Test Report: test added, case covered.
 
@@ -170,8 +165,8 @@ Adopt the **Tester** role as defined in `CLAUDE.md`. Apply for all risk levels.
 
 ## Step 5a — Implementation, low-risk (Implementer role)
 
-Adopt the **Implementer** role as defined in `CLAUDE.md`. Use the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Adopt the **Implementer** role as defined in `CLAUDE.md`. Use the Task Card
+and the worktree selected in Step 2.5.
 
 1. Locate the defect using the reproduction steps.
 2. Apply the minimal fix — no unrelated changes.
@@ -183,11 +178,19 @@ Implementer creates a Git Worktree before touching any file; all edits happen in
 ## Step 5b — Implementation, medium/high-risk (Implementer role)
 
 Adopt the **Implementer** role as defined in `CLAUDE.md`. Use the approved
-Technical Plan and the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Technical Plan, Task Card, and worktree selected in Step 2.5.
 
 Follow the plan exactly. Any deviation requires a new Technical Plan approval.
 After implementation, run the full test suite.
+
+---
+
+## Step 5c — Green loop gate
+
+Run `npx cc-codeconductor tdd capture --task <id> --phase green --command "<reproduction command>" --output json`
+with the same Task Card ID and command from Step 2.5. Require success and
+record the new `evidenceId` alongside RED in the Test Report. Use the same
+runner options as RED.
 
 ---
 
@@ -209,7 +212,12 @@ Report: Task Card, Implementation Summary, regression test added, Review Report
 The fix is complete only when: the regression test passes, the full suite
 passes, and no CRITICAL review findings remain.
 
-Skills: `testing-tdd`, `evaluation`. Record `scorecard create --from-diff`.
+After the final verification, run `npx cc-codeconductor rdd capture --task <id> --output json`
+with the same Task Card ID. Run `npx cc-codeconductor rdd verify --receipt <receiptId> --output json`
+with the returned receipt ID and include the verified receipt in the report.
+Repeat verification and capture if the candidate changes.
+
+Skills: `testing-tdd`, `evaluation`. Record `scorecard create --task <id> --from-diff`.
 A small fix still needs a Task Card and a failing regression test first.
 
 ## Next

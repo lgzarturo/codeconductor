@@ -620,15 +620,18 @@ size limit.
 ```bash
 npx cc-codeconductor migrate               # ./.claude/settings.json
 npx cc-codeconductor migrate --global      # ~/.claude/settings.json
+npx cc-codeconductor migrate --global --dry-run
 npx cc-codeconductor migrate --dry-run     # preview without writing
 npx cc-codeconductor migrate --file .claude/settings.local.json
 ```
 
-Rewrites every `Write(path)` permission rule to `Edit(path)` — Claude Code
-only applies file-scoped rules written the second way, so a `Write(path)`
-rule silently never matches — and dedupes the result. A reinstall can't
-remove a bad rule already on disk (permission arrays merge by union), so this
-is a standalone repair pass, not something `update` fixes on its own.
+Converts `Write(path)` permission rules to Claude Code's `Edit(path)` syntax
+and deduplicates the result. It replaces the legacy blanket `.codeconductor/**`
+deny with rules for runner-owned state and evidence, so `/cc:plan` and
+`/cc:handoff` can write their memos. Use `migrate` to replace the old rule
+in existing settings. Install and update merge permission arrays by union.
+Update the Claude preset to receive the revised `/cc:fix` workflow, which uses
+`tdd capture` and one Task Card ID for RED, GREEN, and RDD.
 
 #### `help` / `cc-help` — distinct help contracts
 

@@ -42,10 +42,14 @@ denyWrite:
   - ".git/**"
   - ".claude/**"
   - ".opencode/**"
-  # Session handoffs belong in .codeconductor/sessions/ (gitignored). The
-  # compiler does not exist yet; gitignore + workflow redaction are the
-  # compensating controls for /cc:handoff.
-  - ".codeconductor/**"
+  # Runner-owned state and evidence. Plan and handoff memos are agent-authored.
+  - ".codeconductor/evidence/**"
+  - ".codeconductor/rdd-receipts/**"
+  - ".codeconductor/tdd-validations/**"
+  - ".codeconductor/evaluation/**"
+  - ".codeconductor/queue/**"
+  - ".codeconductor/telemetry/**"
+  - ".codeconductor/openspec-state.json"
   - ".code-conductor/policy.yml"
   - "/etc/**"
   - "/var/**"

@@ -21,6 +21,16 @@ export interface MigrateOptions {
 
 const PERMISSION_LISTS = ['allow', 'deny', 'ask'] as const;
 const WRITE_RULE = /^Write\((.+)\)$/;
+const LEGACY_WORKSPACE_DENY = '.codeconductor/**';
+const PROTECTED_WORKSPACE_PATHS = [
+  '.codeconductor/evidence/**',
+  '.codeconductor/rdd-receipts/**',
+  '.codeconductor/tdd-validations/**',
+  '.codeconductor/evaluation/**',
+  '.codeconductor/queue/**',
+  '.codeconductor/telemetry/**',
+  '.codeconductor/openspec-state.json',
+];
 
 interface RuleChange {
   readonly list: (typeof PERMISSION_LISTS)[number];
@@ -35,6 +45,8 @@ interface RuleChange {
  * `Edit(...)` entry, then dedupes: `mergeDeep`'s array-union merge strategy
  * means a broken `Write()` rule and a working `Edit()` rule for the same
  * path can already both be present from repeated installs.
+ * Replace the old workspace-wide deny, including its already-normalized form,
+ * with the current runner-owned paths.
  */
 export function migratePermissionRules(settings: Record<string, unknown>): {
   readonly settings: Record<string, unknown>;
@@ -54,13 +66,19 @@ export function migratePermissionRules(settings: Record<string, unknown>): {
     const rules = nextPermissions[list];
     if (!Array.isArray(rules)) continue;
 
-    const rewritten = rules.map((rule) => {
-      if (typeof rule !== 'string') return rule;
+    const rewritten = rules.flatMap((rule): unknown[] => {
+      if (typeof rule !== 'string') return [rule];
       const match = rule.match(WRITE_RULE);
-      if (!match) return rule;
-      const to = `Edit(${match[1]})`;
-      changes.push({ list, from: rule, to });
-      return to;
+      const editRule = match ? `Edit(${match[1]})` : rule;
+      const replacements = list === 'deny' && editRule === `Edit(${LEGACY_WORKSPACE_DENY})`
+        ? PROTECTED_WORKSPACE_PATHS.map(path => `Edit(${path})`)
+        : [editRule];
+      for (const replacement of replacements) {
+        if (replacement !== rule) {
+          changes.push({ list, from: rule, to: replacement });
+        }
+      }
+      return replacements;
     });
 
     const seen = new Set<string>();
@@ -145,7 +163,8 @@ export async function findOrphanedPromptVersions(
  *
  * 1. A Claude Code settings.json left over from before A6/the `Write()` ->
  *    `Edit()` fix (install-time merges can't remove a bad rule already on
- *    disk — `mergeDeep`'s array-union merge only adds).
+ *    disk — `mergeDeep`'s array-union merge only adds). This also narrows the
+ *    old blanket workspace deny to runner-owned artifacts.
  * 2. Orphaned `.{target}/prompts/v{old}/` directories from before a
  *    project's manifest pointed at the current prompts version
  *    (`copyFromManifest` only adds/overwrites the current version's files,
@@ -246,7 +265,7 @@ export async function migrateCommand(
     message =
       raw === null
         ? 'No settings.json found and no orphaned prompt version directories found — nothing to migrate.'
-        : 'No Write(path) permission rules, no relative global hook paths, and no orphaned prompt version directories found — nothing to migrate.';
+        : 'No legacy permission rules, relative global hook paths, or orphaned prompt version directories found — nothing to migrate.';
   }
 
   return {

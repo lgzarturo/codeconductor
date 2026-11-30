@@ -57,8 +57,13 @@
       "Edit(~/.aws/**)",
       "Read(~/.gnupg/**)",
       "Edit(~/.gnupg/**)",
-      "Edit(.codeconductor/**)",
-      "Write(.codeconductor/**)"
+      "Edit(.codeconductor/evidence/**)",
+      "Edit(.codeconductor/rdd-receipts/**)",
+      "Edit(.codeconductor/tdd-validations/**)",
+      "Edit(.codeconductor/evaluation/**)",
+      "Edit(.codeconductor/queue/**)",
+      "Edit(.codeconductor/telemetry/**)",
+      "Edit(.codeconductor/openspec-state.json)"
     ],
     "defaultMode": "default",
     "disableBypassPermissionsMode": "disable"

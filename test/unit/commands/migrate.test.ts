@@ -67,6 +67,42 @@ describe('migratePermissionRules', () => {
 });
 
 describe('migrateCommand', () => {
+  test('replaces legacy Claude workspace denies with exactly the current preset rules', async () => {
+    const legacy = ['Edit(.codeconductor/**)', 'Write(.codeconductor/**)'];
+    const custom = 'Edit(.codeconductor/custom/**)';
+    const preset = await Bun.file(
+      new URL('../../../presets/claude/settings.json', import.meta.url),
+    ).json() as { permissions: { deny: string[] } };
+    const protectedRules = preset.permissions.deny.filter(rule => rule.startsWith('Edit(.codeconductor/'));
+    expect(protectedRules).toEqual([
+      'Edit(.codeconductor/evidence/**)',
+      'Edit(.codeconductor/rdd-receipts/**)',
+      'Edit(.codeconductor/tdd-validations/**)',
+      'Edit(.codeconductor/evaluation/**)',
+      'Edit(.codeconductor/queue/**)',
+      'Edit(.codeconductor/telemetry/**)',
+      'Edit(.codeconductor/openspec-state.json)',
+    ]);
+    expect(preset.permissions.deny).not.toContain(legacy[1]);
+
+    for (const [index, rules] of [legacy, legacy.slice(0, 1), legacy.slice(1)].entries()) {
+      const projectRoot = join(base, `workspace-deny-${index}`);
+      const original = { model: 'personal', permissions: { deny: [custom, ...rules, protectedRules[0]] } };
+      const settingsPath = await writeSettings(`workspace-deny-${index}`, original);
+      const options = { projectRoot, global: false, output: 'json' as const };
+      const preview = await migrateCommand({ ...options, dryRun: true });
+      expect(preview.data).toMatchObject({ changed: false, rewritten: expect.any(Array) });
+      expect(await Bun.file(settingsPath).json()).toEqual(original);
+
+      const migrated = await migrateCommand({ ...options, dryRun: false });
+      expect(migrated.data).toMatchObject({ changed: true });
+      expect(await Bun.file(settingsPath).json()).toEqual({
+        model: 'personal', permissions: { deny: [custom, ...protectedRules] },
+      });
+      expect((await migrateCommand({ ...options, dryRun: false })).data).toMatchObject({ changed: false });
+    }
+  });
+
   test('happy path: rewrites and writes the file back', async () => {
     const settingsPath = await writeSettings('happy', {
       permissions: { allow: ['Write(./src/**)'] },

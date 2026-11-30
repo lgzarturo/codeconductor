@@ -2,7 +2,7 @@
 
 This file is the canonical shipped/planned matrix for the repository.
 
-**Published package version:** `1.10.0` — current stable line: `1.10.x` (from
+**Published package version:** `1.10.1` — current stable line: `1.10.x` (from
 `package.json`)
 
 Code present in the repository but assigned to a later release is

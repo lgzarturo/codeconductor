@@ -228,6 +228,17 @@ Capture runner-verified RED/GREEN TDD evidence.
 cc-codeconductor tdd capture --task <cardId> --phase red|green --command "<test command>"
 ```
 
+## build
+
+Build a markdown plan into verified tasks.
+
+```text
+cc-codeconductor build plan --file <plan.md>
+cc-codeconductor build next
+cc-codeconductor build done --task <id>
+cc-codeconductor build status
+```
+
 ## rdd
 
 Capture and validate Receipt-Driven Development evidence.

@@ -40,6 +40,7 @@ const COMMAND_DEFAULTS: Record<
   security: { outputFormat: 'taskcard', needConfirmation: true, riskThreshold: 'high' },
   'code-secure': { outputFormat: 'verdict', needConfirmation: false, riskThreshold: 'low' },
   odd: { outputFormat: 'taskcard', needConfirmation: true, riskThreshold: 'medium' },
+  build: { outputFormat: 'taskcard', needConfirmation: true, riskThreshold: 'medium' },
 };
 
 function readProjectId(projectRoot: string): string {

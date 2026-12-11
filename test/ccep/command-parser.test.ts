@@ -11,8 +11,8 @@ import {
 const PROJECT_ROOT = resolve(import.meta.dir, '../..');
 
 describe('ccep command-parser', () => {
-  test('exports all 24 supported workflow commands', () => {
-    expect(CCEP_COMMANDS).toHaveLength(24);
+  test('exports all 25 supported workflow commands', () => {
+    expect(CCEP_COMMANDS).toHaveLength(25);
     expect(CCEP_COMMANDS).toContain('feature');
     expect(CCEP_COMMANDS).toContain('fix');
     expect(CCEP_COMMANDS).toContain('council');
@@ -25,6 +25,7 @@ describe('ccep command-parser', () => {
     expect(CCEP_COMMANDS).toContain('pagespeed');
     expect(CCEP_COMMANDS).toContain('security');
     expect(CCEP_COMMANDS).toContain('code-secure');
+    expect(CCEP_COMMANDS).toContain('build');
   });
 
   test('uses explicit command from slash — not inferred from user text', () => {

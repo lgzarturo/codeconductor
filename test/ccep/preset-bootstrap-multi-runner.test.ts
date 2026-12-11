@@ -44,6 +44,7 @@ const TDD_COMMANDS = new Set([
   'openspec',
   'iterative',
   'security',
+  'build',
 ]);
 
 const TDD_ORDER_LINE =

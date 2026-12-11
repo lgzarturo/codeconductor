@@ -50,6 +50,7 @@ const TDD_COMMANDS = new Set([
   'openspec',
   'iterative',
   'security',
+  'build',
 ]);
 
 function bootstrap(cmd: string): string {

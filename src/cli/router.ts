@@ -617,6 +617,24 @@ export async function routeCommand(
       } as VerifyOptions);
     }
 
+    case 'build': {
+      const validSubs = ['plan', 'next', 'done', 'status'] as const;
+      if (!subcommand || !validSubs.includes(subcommand as (typeof validSubs)[number])) {
+        return unknownSubcommand('build', subcommand ?? '', [...validSubs]);
+      }
+      const { buildCommand } = await import('../commands/build.command');
+      return buildCommand({
+        subcommand: subcommand as 'plan' | 'next' | 'done' | 'status',
+        projectRoot,
+        output: flags.output,
+        file: options.file as string | undefined,
+        taskId: (options.task as string | undefined) ?? args.rest?.[0],
+        allowCompileCheck:
+          options['allow-compile-check'] === true || options['allow-compile-check'] === 'true',
+        dispatch: options.dispatch as string | undefined,
+      });
+    }
+
     case 'tdd': {
       const { tddCommand } = await import('../commands/tdd.command');
       return tddCommand({

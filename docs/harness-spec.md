@@ -160,7 +160,7 @@ requires installer ownership and an unchanged recorded hash; modified files are
 preserved and reported. Codex hooks are not installed by this modernization.
 
 **What this matrix does not do**: drive a full single-source rewrite of
-command *prose* across cursor/claude/opencode/agy. Diffing all 24 commands
+command *prose* across cursor/claude/opencode/agy. Diffing all 25 commands
 across those 4 targets found real, deliberate content differences beyond
 invocation style — Claude's `refactor` command has an entire extra
 Blast Radius Assessment step (~135 lines) Cursor's doesn't; OpenCode's

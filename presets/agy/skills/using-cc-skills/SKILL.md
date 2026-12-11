@@ -29,6 +29,7 @@ a parallel process.
 | Secure a diff before review | `/cc-code-secure` | `cc-code-secure` |
 | TDD cycle only | `/cc-tdd-cycle` | `testing-tdd` |
 | Scorecard / suites | `/cc-scorecard` | `evaluation` |
+| Build a plan file end to end | `/cc-build` | `testing-tdd` |
 
 Then run the matching CLI (`openspec validate`, `code-secure scan`,
 `scorecard create --from-diff`, `hook pre-tool`, `scorecard suite-run`).

@@ -24,6 +24,7 @@ export const WORKFLOW_COMMANDS = [
   'security',
   'code-secure',
   'odd',
+  'build',
 ] as const;
 
 export type WorkflowCommandName = (typeof WORKFLOW_COMMANDS)[number];
@@ -38,6 +39,7 @@ export const SDD_DELIVERY_COMMANDS = new Set<WorkflowCommandName>([
   'openspec',
   'iterative',
   'api-contract',
+  'build',
 ]);
 
 export const SDD_GATE_HEADING = '## Step 0b — OpenSpec quality gates';

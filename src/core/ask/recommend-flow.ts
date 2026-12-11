@@ -65,6 +65,11 @@ export const ASK_FLOW_CATALOG: readonly AskFlow[] = [
     slash: '/cc:plan',
     blurb: 'investigate a change and write a consultable plan; do not implement',
   },
+  {
+    command: 'build',
+    slash: '/cc:build',
+    blurb: 'build a markdown plan file into verified tasks end to end',
+  },
 ];
 
 export interface AskRecommendation {
@@ -253,6 +258,24 @@ export function recommendAskFlow(problem: string): AskRecommendation {
     return pick(
       'fix',
       'The request describes a failure or regression, so /cc:fix is the repair workflow.',
+    );
+  }
+
+  if (
+    !includesAny(text, ['write a plan', 'create a plan', 'draft a plan', 'escribe un plan']) &&
+    includesAny(text, [
+      'plan.md',
+      'plan file',
+      'build from',
+      'implement this plan',
+      'execute the plan',
+      'ejecutar el plan',
+      'implementa este plan',
+    ])
+  ) {
+    return pick(
+      'build',
+      'The request is to build a markdown plan file end to end, so /cc:build is the fit.',
     );
   }
 

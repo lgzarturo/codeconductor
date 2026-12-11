@@ -59,6 +59,7 @@ export const COMMANDS: readonly CommandDefinition[] = [
   { name: 'impact', group: 'workflow', summary: 'Analyze change impact.', usage: ['cc-codeconductor impact [--files <paths>]'] },
   { name: 'verify', group: 'workflow', summary: 'Verify task completion with evidence.', usage: ['cc-codeconductor verify --task <id>'] },
   { name: 'tdd', group: 'workflow', summary: 'Capture runner-verified RED/GREEN TDD evidence.', usage: ['cc-codeconductor tdd capture --task <cardId> --phase red|green --command "<test command>"'] },
+  { name: 'build', group: 'workflow', summary: 'Build a markdown plan into verified tasks.', usage: ['cc-codeconductor build plan --file <plan.md>', 'cc-codeconductor build next', 'cc-codeconductor build done --task <id>', 'cc-codeconductor build status'] },
   { name: 'rdd', group: 'workflow', summary: 'Capture and validate Receipt-Driven Development evidence.', usage: ['cc-codeconductor rdd capture --task <id> [--phase red|green|review]', 'cc-codeconductor rdd verify --receipt <id>', 'cc-codeconductor rdd status [--task <id>]', 'cc-codeconductor rdd git-check', 'cc-codeconductor rdd install-hooks'] },
   { name: 'code-secure', group: 'workflow', summary: 'Advisory scan of a diff for dangerous patterns. Does not block.', usage: ['cc-codeconductor code-secure scan [--json]'], subcommands: [
     { name: 'scan', group: 'workflow', summary: 'Scan the working diff. Exit code stays 0 when hits exist.', usage: ['cc-codeconductor code-secure scan [--json]'] },

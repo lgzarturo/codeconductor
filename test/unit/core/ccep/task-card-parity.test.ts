@@ -8,8 +8,8 @@ describe('taskCard YAML ↔ WORKFLOW_PROFILES parity', () => {
     (command) => WORKFLOW_PROFILES[command].taskCard !== undefined,
   );
 
-  test('fourteen profiles declare taskCard', () => {
-    expect(commands).toHaveLength(14);
+  test('fifteen profiles declare taskCard', () => {
+    expect(commands).toHaveLength(15);
   });
 
   for (const command of commands) {

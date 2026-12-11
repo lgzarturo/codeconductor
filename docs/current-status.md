@@ -22,6 +22,7 @@ entry does not by itself mean that version was published.
 | OpenSpec loop (`validate/scan/plan/status/next/start/done/block/archive` + `/cc-backlog` + `/cc-openspec`) | shipped                               | yes                       |
 | Product graph, impact, orchestrate, verify                                                                 | shipped                               | yes                       |
 | Goal DAG planning/runtime                                                                                  | shipped                               | yes                       |
+| Markdown build loop (`build plan/next/done` + `/cc-build`)                                                 | implemented, unreleased               | no                         |
 | 8-phase `runWorkflowPipeline`                                                                              | experimental library API              | no CLI runtime            |
 | Stack-specific skill selection                                                                             | shipped                               | yes                       |
 | Full stack-specific asset pruning/replacement                                                              | planned                               | no                        |

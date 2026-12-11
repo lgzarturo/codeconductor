@@ -27,7 +27,7 @@ afterAll(async () => {
 });
 
 describe('core/ccep/command-parser', () => {
-  test('CCEP_COMMANDS lists all twenty-four workflow commands', () => {
+  test('CCEP_COMMANDS lists all twenty-five workflow commands', () => {
     expect(CCEP_COMMANDS).toContain('feature');
     expect(CCEP_COMMANDS).toContain('council');
     expect(CCEP_COMMANDS).toContain('iterative');
@@ -35,7 +35,8 @@ describe('core/ccep/command-parser', () => {
     expect(CCEP_COMMANDS).toContain('security');
     expect(CCEP_COMMANDS).toContain('code-secure');
     expect(CCEP_COMMANDS).toContain('plan');
-    expect(CCEP_COMMANDS).toHaveLength(24);
+    expect(CCEP_COMMANDS).toContain('build');
+    expect(CCEP_COMMANDS).toHaveLength(25);
   });
 
   describe('parseCommand', () => {

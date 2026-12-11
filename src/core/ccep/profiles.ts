@@ -420,4 +420,24 @@ export const WORKFLOW_PROFILES: Record<WorkflowCommandInput, WorkflowProfileInpu
     routing: { default: ['patterns', 'diff-review', 'flow-tests'] },
     confirmationGate: { stopOnHighRisk: false, stopOnQuestions: false },
   },
+  build: {
+    id: 'build',
+    version: 1,
+    command: 'build',
+    taskCard: {
+      type: 'feature',
+      requiredFields: ['title', 'type', 'risk', 'scope', 'context', 'acceptanceCriteria'],
+    },
+    phases: [
+      { id: 'wayfinding', agent: 'repo-explorer', outputSchema: 'agent-output' },
+      { id: 'intake', agent: 'task-coach', outputSchema: 'planner-output', stopGate: 'confirmation' },
+      { id: 'decompose', agent: 'orchestrator', type: 'cli-gate' },
+      { id: 'test', agent: 'tester', dependsOn: ['intake'] },
+      { id: 'implement', agent: 'implementer', dependsOn: ['test'] },
+      { id: 'verify', agent: 'orchestrator', type: 'cli-gate', dependsOn: ['implement'] },
+      { id: 'review', agent: 'reviewer' },
+    ],
+    routing: { default: ['wayfinding', 'intake', 'decompose', 'test', 'implement', 'verify', 'review'] },
+    confirmationGate: baseGate,
+  },
 };

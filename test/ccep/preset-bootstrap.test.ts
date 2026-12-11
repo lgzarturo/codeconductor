@@ -30,6 +30,7 @@ const CURSOR_COMMAND_FILES: Record<string, string> = {
   security: 'security.md',
   'code-secure': 'code-secure.md',
   odd: 'odd.md',
+  build: 'build.md',
 };
 
 describe('ccep preset bootstrap — cursor commands', () => {

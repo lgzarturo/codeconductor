@@ -932,6 +932,7 @@ export const WorkflowCommandSchema = z.enum([
   'security',
   'code-secure',
   'odd',
+  'build',
 ]);
 
 export const CcepOutputFormatSchema = z.enum(['taskcard', 'plan', 'verdict']);

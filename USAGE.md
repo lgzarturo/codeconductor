@@ -85,7 +85,7 @@ npx cc-codeconductor ccep evaluate --command <name> --input <planner.json> --out
 ### Step 0b — OpenSpec quality gates (SDD delivery commands)
 
 Applies to: `feature`, `fix`, `tdd-cycle`, `api-contract`, `db-migration`,
-`iterative`, `spec-mutation`, `openspec` (the `SDD_DELIVERY_COMMANDS` set).
+`iterative`, `spec-mutation`, `openspec`, `build` (the `SDD_DELIVERY_COMMANDS` set).
 If `openspec status` reports an active change folder:
 
 ```bash
@@ -145,10 +145,11 @@ Source of truth: `src/core/presets/workflow-commands.ts` (names/schemas) and
 | `cc-security`    | Authorized defensive security workflow         | authorization, plan approval      |
 | `cc-code-secure` | Advisory diff scan for dangerous patterns      | none (advisory, never blocks)     |
 | `cc-odd`         | Opt-in delivery loop with Delivery Ledger      | intake, ledger                    |
+| `cc-build`       | Build a markdown plan into verified tasks      | intake, coverage, per-task verify |
 | `cc-ask`         | Recommend one `/cc:` command from natural text | none (never executes)             |
 | `cc-pipeline`    | 8-phase multi-agent loop (see below)           | SDD spec gate, verdict/merge gate |
 
-24 CCEP rows: everything except `cc-ask` (CLI-backed recommender,
+25 CCEP rows: everything except `cc-ask` (CLI-backed recommender,
 never executes a workflow) and `cc-pipeline` (experimental
 `runWorkflowPipeline`, library-only). `cc-code-secure` is also available
 as the `code-secure` CLI command (advisory scan, always exit 0).
@@ -192,6 +193,17 @@ hand-written. Invoke skill `testing-tdd`.
    mutations, unconditional rollback, exit code **2** on any surviving
    mutant. Survivors route back to the tester with `specs/handover.md`;
    circuit breaker after 3 loops (rollback + escalate to human).
+
+**`/cc-build`** — Builds a markdown plan file end to end:
+`repo-explorer` (wayfinding) → `task-coach` (intake, STOP) →
+`orchestrator` runs `build plan --file` (decompose, CLI gate: show the
+coverage report, stop on gaps) → per task: `build next` claims it,
+`tester` writes failing tests, `implementer` implements in a worktree,
+`tdd capture --phase green` records the suite, `rdd capture` binds the
+receipt, `build done --task` gates on evidence + receipt + scope
+(3 strikes block) →
+`reviewer` reviews the full diff. Accepts `BACKLOG.md` or free plans
+(`#` objective, `##` tasks, `Test:`/`### Scope` lines).
 
 ### OpenSpec loop
 
@@ -305,6 +317,7 @@ orchestrator-run CLI step; the `council` entry is a **skill**, not an agent.
 | `security`        | repo-explorer → task-coach(gate) → architect(approval, med/high) → tester → implementer → reviewer(med/high)                  |
 | `code-secure`     | repo-explorer(patterns) → security-reviewer(diff-review) → tester(flow-tests)                                                  |
 | `odd`             | repo-explorer → task-coach(gate) → orchestrator(ledger, cli-gate) → tester → implementer → reviewer                           |
+| `build`           | repo-explorer → task-coach(gate) → orchestrator(decompose, cli-gate) → tester → implementer → orchestrator(verify, cli-gate) → reviewer |
 | `pipeline`        | task-coach → prompt-structurer → architect(gate) → adversarial-tester → implementer → tester → council skill → compaction-hook |
 
 **Agents at a glance** (full contracts in `.agents/AGENTS.md`):
@@ -437,7 +450,7 @@ Three binding mechanisms, all explicit:
 | Category | Skills | Used by |
 | -------- | ------ | ------- |
 | Workflow/process | `using-cc-skills`, `openspec`, `backlog`, `evaluation`, `testing-tdd`, `council`, `commit`, `find-skills` | All `/cc-*` workflows |
-| Command mirrors (`cc-*`) | 10 shared: `cc-feature`, `cc-fix`, `cc-refactor`, `cc-review`, `cc-test-plan`, `cc-tdd-cycle`, `cc-spec-mutation`, `cc-api-contract`, `cc-db-migration`, `cc-pagespeed` | Codex/Antigravity shared dispatcher (`SHARED_WORKFLOW_COMMANDS`); other runners ship all 24 commands + `ask` as command files |
+| Command mirrors (`cc-*`) | 10 shared: `cc-feature`, `cc-fix`, `cc-refactor`, `cc-review`, `cc-test-plan`, `cc-tdd-cycle`, `cc-spec-mutation`, `cc-api-contract`, `cc-db-migration`, `cc-pagespeed` | Codex/Antigravity shared dispatcher (`SHARED_WORKFLOW_COMMANDS`); other runners ship all 25 commands + `ask` as command files |
 | App security | `security` (OWASP) | `cc-security`, `cc-review` |
 | Security domains (`security-*`) | 19 skills: `recon`, `vuln-assessment`, `web`, `cloud`, `network`, `mobile`, `crypto`, `ai-llm`, `blue-team`, `red-team`, `exploit-dev`, `malware-analysis`, `reverse-engineering`, `incident-response`, `threat-hunting`, `log-analysis`, `soc-automation`, `grc`, `ot-ics` | `cc-security` (domain in `$ARGUMENTS`) |
 | Orchestration | `multi-agent-orchestration`, `workflow-orchestration-patterns`, `conductor-setup` | Council/pipeline design |
@@ -521,6 +534,7 @@ Install/refresh a preset target with `bun run dev install preset --target
 | TDD cycle only | `/cc-tdd-cycle` | `testing-tdd` |
 | Scorecard / suites | `/cc-scorecard` | `evaluation` |
 | Performance audit | `/cc-pagespeed` | `pagespeed-perf` |
+| Build a plan file end to end | `/cc-build` | `testing-tdd` |
 | Security review/hardening | `/cc-security` | `security` + matching `security-*` |
 
 Then run the matching CLI gate (`openspec validate`, `scorecard create

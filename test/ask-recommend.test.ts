@@ -83,6 +83,12 @@ describe('recommendAskFlow', () => {
   });
 
 
+  test('routes plan files to /cc:build', () => {
+    const rec = recommendAskFlow('implement this plan file end to end');
+    expect(rec.command).toBe('build');
+    expect(rec.slash).toBe('/cc:build');
+  });
+
   test('does not execute a workflow — only returns a recommendation', () => {
     const rec = recommendAskFlow('the build is broken');
     expect(rec).not.toHaveProperty('executed');
@@ -104,6 +110,7 @@ describe('ASK_FLOW_CATALOG stays aligned with shipped slash commands', () => {
       'security',
       'code-secure',
       'plan',
+      'build',
     ]);
     for (const flow of ASK_FLOW_CATALOG) {
       expect(

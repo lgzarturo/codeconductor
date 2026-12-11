@@ -285,7 +285,7 @@ common issues.
 7. **Security matrix** — `security-<target>` per runner plus
    `security-matrix-coverage`
 8. **Workflow integrity** — `specialized-output-schemas`,
-   `workflow-referential` (24 profiles), `workflow-output-schemas`
+   `workflow-referential` (25 profiles), `workflow-output-schemas`
 
 **Options:**
 
@@ -308,7 +308,7 @@ npx cc-codeconductor doctor
 # ✓ target-capabilities: All 8 target capability files are valid
 # ✓ skills-registry: Skills registry is valid (35 skills)
 # ✓ model-config-parity: All 14 agent roles are defined for every target
-# ✓ workflow-referential: Workflow referential integrity ok (24 profiles)
+# ✓ workflow-referential: Workflow referential integrity ok (25 profiles)
 ```
 
 ---
@@ -603,6 +603,37 @@ remains `pending`.
 
 ---
 
+### `npx cc-codeconductor build <subcommand>`
+
+Builds a markdown plan file into verified tasks. `plan` decomposes a
+`BACKLOG.md` or a free plan (`#` objective, `##` tasks with acceptance
+criteria, optional `Test:` / `### Scope` lines) into the goal graph plus
+per-task verify plans (`.codeconductor/build/<slug>/`). `next` claims one
+ready task; `done` completes it only through the gates (verification
+evidence, valid RDD receipt, scope compliance), recording a strike per
+failure — 3 strikes block the task.
+
+**Subcommands:**
+
+| Subcommand | Description |
+| ---------- | ----------- |
+| `plan --file <md>` | Decompose the plan; print the coverage report |
+| `next` | Claim the next ready task with its verify plan |
+| `done --task <id>` | Gate and complete the task (or strike it) |
+| `status` | Show the build task graph |
+
+**Examples:**
+
+```bash
+npx cc-codeconductor build plan --file docs/plan.md
+npx cc-codeconductor build next --output json
+npx cc-codeconductor tdd capture --task build-01-login --phase green --command "bun test"
+npx cc-codeconductor rdd capture --task build-01-login
+npx cc-codeconductor build done --task build-01-login
+```
+
+---
+
 ### `npx cc-codeconductor openspec <subcommand>`
 
 OpenSpec is a **delivery loop** (validate-backlog → discover → design → test →
@@ -717,7 +748,7 @@ See [hooks.md](hooks.md).
 
 ## Agent Commands (all command targets)
 
-Agent commands are the 24 CCEP slash commands plus `ask`, installed as files
+Agent commands are the 25 CCEP slash commands plus `ask`, installed as files
 for every command target — Claude Code, Cursor, Gemini, OpenCode,
 Antigravity, Codex, Pi (see spellings in
 [USAGE.md](../USAGE.md#runner-spellings)) — as part of the preset (see
@@ -762,6 +793,7 @@ Other installed commands:
 | `/cc-clarify` / `/cc:clarify` | Re-explain last deliverable |
 | `/cc-odd` / `/cc:odd` | Opt-in delivery loop with Delivery Ledger |
 | `/cc-code-secure` / `/cc:code-secure` | Advisory diff scan (never blocks) |
+| `/cc-build` / `/cc:build` | Build a markdown plan into verified tasks |
 
 Use `/multitask` before parallel steps (e.g. review + docs) for concurrent
 subagent execution.

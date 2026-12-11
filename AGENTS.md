@@ -134,6 +134,7 @@ Measure repeated fix themes with `bun run rework:rate` (not a CI gate).
 | Codebase exploration | any         | `repo-explorer`                                     |
 | Code review          | any         | `reviewer`                                          |
 | DDD→SDD→TDD pipeline | any         | `contract-builder` → `architect` → `tester` → `implementer` |
+| Complexity audit only | any        | `complexity-auditor` |
 
 Each arrow represents a handoff. The next agent starts only after the previous
 agent's deliverable is available.

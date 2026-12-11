@@ -30,19 +30,20 @@ entry does not by itself mean that version was published.
 
 ## November modernization (BC-029, BC-036–BC-039)
 
-These changes are implemented for the next release; the published version above
-does not imply they have shipped. Verification and remaining findings are recorded
-per delivery rather than inferred from this inventory.
+These changes landed before the 1.10.x bumps and are in the 1.10.x tree.
+CHANGELOG sections for 1.9.0–1.10.1 are still pending, so release history
+lives in git history until those are written. Verification and remaining
+findings are recorded per delivery rather than inferred from this inventory.
 
-| Capability | Repository status | Published in 1.9.1 |
+| Capability | Repository status | In 1.10.x tree |
 | --- | --- | --- |
-| Router tests close their own stdin; inherited-pipe regression preserves hook EOF payload handling | implemented, unreleased | no |
-| Canonical model assignments for eight runners, with dated source/access record | implemented, unreleased | no |
-| Codex `.agents/skills` discovery and 14 native `.codex/agents/cc-*.toml` roles | implemented, unreleased | no |
-| Conditional Codex/Pi/Muse root bootstrap and Codex/Antigravity workflow dispatch | implemented, unreleased | no |
-| Legacy Codex migration conditioned on ownership and hash; user edits reported as conflicts | implemented, unreleased | no |
-| Canonical auxiliary skill resources, resource drift checks, and testing-strategy compatibility alias | implemented, unreleased | no |
-| Semantic guidance review of 97 public skill names, with explicit followup findings | documented; runtime certification excluded | no |
+| Router tests close their own stdin; inherited-pipe regression preserves hook EOF payload handling | shipped | yes |
+| Canonical model assignments for eight runners, with dated source/access record | shipped | yes |
+| Codex `.agents/skills` discovery and 14 native `.codex/agents/cc-*.toml` roles | shipped | yes |
+| Conditional Codex/Pi/Muse root bootstrap and Codex/Antigravity workflow dispatch | shipped | yes |
+| Legacy Codex migration conditioned on ownership and hash; user edits reported as conflicts | shipped | yes |
+| Canonical auxiliary skill resources, resource drift checks, and testing-strategy compatibility alias | shipped | yes |
+| Semantic guidance review of 97 public skill names, with explicit followup findings | documented; runtime certification excluded | yes |
 
 See the [Codex guide](guides/manual-install-codex.md),
 [model sources](reports/2026-11-model-sources.md), and
@@ -73,7 +74,7 @@ Those additions shipped in **1.7.0** (npm `cc-codeconductor@1.7.0`).
 ## Changes after v1.8.0
 
 The [post-v1.8.0 guide](post-v1.8.0.md) covers `v1.8.0..e3a2950` (Merge #24).
-These additions are **implemented, unreleased** on `main`.
+These additions landed on `main` after v1.8.0 and are in the 1.10.x tree.
 
 | Capability or adjustment | Repository status | Available in published 1.8.0 |
 | --- | --- | --- |
@@ -107,7 +108,7 @@ removes an older version's directory).
 
 ## Release documentation
 
-The package version is **v1.9.1**, as declared at the top of this file. The
+The package version is **v1.10.1**, as declared at the top of this file. The
 [post-v1.8.0 guide](post-v1.8.0.md) records the earlier development interval;
 it is historical evidence, not the current release status. Historical release
 notes remain alongside the [CHANGELOG.md](../CHANGELOG.md) release history.

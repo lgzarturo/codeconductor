@@ -54,7 +54,7 @@ contracts, task cards, and risk-based routing.
 > - `npx cc-codeconductor goal` / `ingest` / `product` / `orchestrate` /
 >   `impact` / `verify` — Product OS (see
 >   [docs/product-os.md](docs/product-os.md))
-> - Slash commands after `install preset` — 22 CCEP workflows plus `/cc-ask`;
+> - Slash commands after `install preset` — 24 CCEP workflows plus `/cc-ask`;
 >   prefer `/cc-iterative`, `/cc-triage`, `/cc-handoff` for wayfinding;
 >   `/cc-backlog` authors `BACKLOG.md`; `/cc-openspec` and `/cc-tdd-cycle`
 >   for delivery and TDD
@@ -67,7 +67,7 @@ contracts, task cards, and risk-based routing.
 >   `laravel-tall`, `python-data-api`)
 > - Council consensus: quorum, required confidence, `criticalFindingsPolicy`,
 >   plus `securityVeto` / `complianceVeto`
-> - 15 Conductor Agents, including `reviewer`, `security-reviewer`, and
+> - 14 Conductor Agents, including `reviewer`, `security-reviewer`, and
 >   `complexity-auditor`
 >
 > Experimental (library only, not a CLI runtime):
@@ -161,7 +161,7 @@ engineering skill. Re-install presets after upgrading.
 
 ### Slash commands
 
-After `install preset`, 23 CCEP workflows plus `/cc-ask` (24 total), tiered by
+After `install preset`, 24 CCEP workflows plus `/cc-ask` (25 total), tiered by
 what they do rather than which subsystem they touch:
 
 | Tier          | Commands                                                                                                    | Purpose                                        |
@@ -306,7 +306,7 @@ Task Card → Risk Classification → Routing Policy → Conductor Agent → Del
 - Python / Django workflow guidance
 - **14 bundled workflow roles** — including `architect`, `tester`,
   `implementer`, `reviewer`, `security-reviewer`, and `complexity-auditor`
-- 22 CCEP slash-command workflows plus `/cc-ask` after `install preset`
+- 24 CCEP slash-command workflows plus `/cc-ask` after `install preset`
 - OpenSpec delivery loop (`validate` … `archive`) with test-before-implement
 - Deterministic CCEP validation (Zod schemas per agent role)
 - Task Card template
@@ -499,7 +499,7 @@ Files installed per target:
 
 With `--global`, files are written under `~/` instead of `./`.
 
-The Codex layout above is implemented for the next release. Public invocations
+The Codex layout above ships in the 1.10.x line. Public invocations
 remain `$cc-feature`, `$cc-review`, and the other `$cc-*` names. Codex discovers
 skills in `.agents/skills` and 14 native role agents in `.codex/agents`; the
 `cc-<role>` agent names are distinct from the workflow skill names. Runner-specific
@@ -878,34 +878,40 @@ codeconductor/
 │   │   ├── compaction/     ← TDD history compaction hook (Phase 5)
 │   │   ├── messages/       ← concise inter-agent formatter (Phase 5)
 │   │   └── loop/           ← compile-fix loop controller (Phase 5)
-│   ├── adapters/           ← opencode, claude, codex generators
+│   ├── adapters/           ← per-target generators (opencode, claude, codex,
+│   │                         cursor, gemini, agy, pi)
 │   ├── domain/council/     ← council spec, agent, contract
 │   ├── domain/loop/        ← loop state machine
 │   ├── validation/         ← Zod schemas
 │   ├── utils/              ← Result type, logger, invariant
 │   └── presets/council/    ← bundled council.yml preset
 │
-├── test/
-│   ├── cli.test.ts         ← integration tests
+├── test/                     ← bun test suite
+│   ├── cli.test.ts
+│   ├── presets/              ← parity tests (frontmatter, slash, drift)
 │   └── fixtures/           ← bun, node, django, spring projects
 │
 ├── docs/
-│   ├── architecture.md
-│   ├── security-model.md
-│   ├── cli-contract.md
-│   ├── policy-schema.md
-│   ├── routing-policy.md
-│   ├── task-card-template.md
-│   ├── agent-scorecard.md
-│   └── guides/
+│   ├── cc-commands.md        ← CLI reference
+│   ├── CCEP.md / SDD.md      ← protocol + delivery loop
+│   ├── harness-spec.md       ← CCHS v1 target contract
+│   ├── current-status.md     ← shipped/planned matrix
+│   ├── architecture.md / security-model.md / cli-contract.md
+│   ├── policy-schema.md / routing-policy.md / agent-scorecard.md
+│   ├── concepts/ / cli/ / guides/ / stacks/
 │
 ├── presets/                ← runner presets (agents, commands, skills)
-│   ├── opencode/
-│   ├── claude/
-│   └── cursor/
+│   ├── opencode/ / claude/ / codex/ / cursor/
+│   ├── gemini/ / agy/ / pi/ / muse/
+│   ├── ts-next-drizzle/ / spring-kotlin-jpa /
+│   ├── laravel-tall/ / python-data-api/ / seo-hotel/
+│   └── shared/ / templates/
+│
+├── skills/                 ← canonical skill sources (synced per target)
 │
 └── examples/
-    └── spring-boot-kotlin/
+    ├── spring-boot-kotlin/
+    └── python-django-postgresql/
 ```
 
 ---

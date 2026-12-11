@@ -5,6 +5,11 @@ current stable release in the **1.10.x** line. Product OS commands (`goal`,
 `ingest`, `product`, `orchestrate`, `impact`, `verify`) are included in the
 published package.
 
+This file documents the most-used commands in depth. The complete command
+list is generated in [docs/generated/cli.md](generated/cli.md) (`bun run
+generate:cli-docs`); run `npx cc-codeconductor help <command>` for
+per-command details.
+
 For the recommended lifecycle, start with [`setup`](cli/setup.md), then use
 [`status`](cli/status.md), [`version`](concepts/versioning.md), and
 `doctor` to inspect the installation. Use [`update`](cli/update.md) to
@@ -117,7 +122,7 @@ suitable presets.
 - Detection confidence level (`low`, `medium`, `high`)
 - Recommended presets based on detected stack
 
-**Recommended presets by stack:**
+**Recommended presets by stack (JSON output only):**
 
 | Detected Stack | Recommended Presets                |
 | -------------- | ---------------------------------- |
@@ -141,11 +146,15 @@ suitable presets.
 ```bash
 npx cc-codeconductor detect
 # Output:
-# Detected: node, typescript
-# Frameworks: none
-# Confidence: high
-# Recommended: council, node-best-practices
+# Detected:
+#   - languages: javascript, typescript
+#   - runtimes: node, bun
+#   - packageManagers: npm, bun
+#   - signals: package.json, node_modules/, bun.lock
+#   - confidence: high
 ```
+
+`recommendedPresets` appears only with `--output json`.
 
 ---
 
@@ -156,20 +165,22 @@ commands for the specified runner.
 
 **Targets:**
 
-| Target     | Installs to     | Description                       |
-| ---------- | --------------- | --------------------------------- |
-| `opencode` | `.opencode/`    | OpenCode agent configuration      |
-| `claude`   | `.claude/`      | Claude (Anthropic) agent config   |
-| `codex`    | `.codex/`       | Codex (OpenAI) agent config       |
-| `cursor`   | `.cursor/`      | Cursor IDE agent configuration    |
-| `gemini`   | `.gemini/`      | Gemini agent configuration        |
-| `agy`      | `.agents/`      | Antigravity CLI configuration     |
-| `all`      | All above       | Install for all supported runners |
+| Target     | Installs to        | Description                       |
+| ---------- | ------------------ | --------------------------------- |
+| `opencode` | `.opencode/`       | OpenCode agent configuration      |
+| `claude`   | `.claude/`         | Claude (Anthropic) agent config   |
+| `codex`    | `.codex/`          | Codex (OpenAI) agent config       |
+| `cursor`   | `.cursor/`         | Cursor IDE agent configuration    |
+| `gemini`   | `.gemini/`         | Gemini agent configuration        |
+| `agy`      | `.agents/`         | Antigravity CLI configuration     |
+| `pi`       | `.pi/`, `.agents/` | Pi agent configuration            |
+| `muse`     | `.muse/`, `.agents/` | Muse configuration (skills, no commands) |
+| `all`      | All above          | Install for all supported runners |
 
 **Options:**
 
-- `--target <target>` — Target runner(s): `opencode`, `claude`, `codex`, or
-  `all`
+- `--target <target>` — Target runner(s): `opencode`, `claude`, `codex`,
+  `gemini`, `cursor`, `agy`, `pi`, `muse`, or `all`
 - `--global` — Install to home directory instead of project
 - `--dry-run` — Preview installation without writing files
 - `--force` — Overwrite existing files
@@ -216,13 +227,18 @@ the council structure.
 
 **Targets:**
 
-| Target     | Installs to     | Content                         |
-| ---------- | --------------- | ------------------------------- |
-| `opencode` | `.opencode/`    | OpenCode-formatted council spec |
-| `claude`   | `.claude/`      | Claude-formatted council spec   |
-| `codex`    | `.codex/`       | Codex-formatted council spec    |
-| `agy`      | `.agents/`      | Antigravity-formatted council spec |
-| `all`      | All four above  | All four formats                |
+| Target     | Installs to  | Content                            |
+| ---------- | ------------ | ---------------------------------- |
+| `opencode` | `.opencode/` | OpenCode-formatted council spec    |
+| `claude`   | `.claude/`   | Claude-formatted council spec      |
+| `codex`    | `.codex/`    | Codex-formatted council spec       |
+| `gemini`   | `.gemini/`   | Gemini-formatted council spec      |
+| `cursor`   | `.cursor/`   | Cursor-formatted council spec      |
+| `agy`      | `.agents/`   | Antigravity-formatted council spec |
+| `pi`       | `.pi/`       | Pi-formatted council spec          |
+| `all`      | All seven above | All seven formats               |
+
+Council is not available for `muse`.
 
 **Options:**
 
@@ -257,12 +273,19 @@ common issues.
 
 **Checks performed:**
 
-1. **Config exists** — `.codeconductor/config.yml` must be present
-2. **Config valid** — Configuration passes schema validation
-3. **Runner directories** — Check for `.opencode/`, `.claude/`, `.codex/`
-   directories
-4. **Council enabled** — Verifies council preset is enabled
-5. **Security compatibility** — Checks if target can enforce the policy model
+1. **Config** — `config-exists`, `config-valid` (`.codeconductor/config.yml`)
+2. **Hook runner** — `hook-runner` (installed package vs `CC_DEV=1`),
+   `global-hook-paths`
+3. **Runner directories** — `dir-<target>` for installed targets
+4. **Council + updates** — `council-enabled`, `updates-available`
+5. **Agent files** — `agent-file-sizes` (40KB limit), `agent-file-markers`
+6. **Harness integrity** — `manifest-schema`, `target-capabilities` (8
+   targets), `skills-registry`, `model-config-parity` (14 roles × every
+   target), `skill-frontmatter`, `codex-discovery`
+7. **Security matrix** — `security-<target>` per runner plus
+   `security-matrix-coverage`
+8. **Workflow integrity** — `specialized-output-schemas`,
+   `workflow-referential` (24 profiles), `workflow-output-schemas`
 
 **Options:**
 
@@ -278,14 +301,14 @@ common issues.
 
 ```bash
 npx cc-codeconductor doctor
-# Output:
+# Output (trimmed):
 # ✓ config-exists: .codeconductor/config.yml exists
 # ✓ config-valid: Config is valid
-# ✓ dir-.opencode: .opencode/ exists
-# ✓ dir-.claude: .claude/ not found (optional)
-# ✓ dir-.codex: .codex/ not found (optional)
-# ✓ council-enabled: Council preset enabled (v1.0.0)
-# ✓ security-opencode: opencode can represent the canonical policy model
+# ✓ manifest-schema: All 8 target manifests are valid
+# ✓ target-capabilities: All 8 target capability files are valid
+# ✓ skills-registry: Skills registry is valid (35 skills)
+# ✓ model-config-parity: All 14 agent roles are defined for every target
+# ✓ workflow-referential: Workflow referential integrity ok (24 profiles)
 ```
 
 ---
@@ -598,7 +621,10 @@ and return the next executable card.
 | `analyze` | Read-only FR/SC → tasks → tests coverage; exit 1 on CRITICAL |
 | `status` | Active item, next READY item, task card counts, artifact presence, checkbox progress, next steps |
 | `next` | JSON for the next pending TaskCard (respects dependencies) |
+| `start` | Begin a card; writes `BACKLOG.md` and state atomically |
 | `done` | Mark a card done; test/implement require verification-runner evidence when TDD is on |
+| `block` | Mark a card blocked with `--reason` |
+| `unblock` | Clear a blocked card |
 | `sync [BC-id]` | Merge delta specs into `openspec/specs/` without closing the item |
 | `verify [BC-id]` | Advisory pre-archive checklist (`archiveReady`, Completeness/Correctness/Coherence); always exit 0 |
 | `archive` | Cards done + PASS scorecard when review is required; re-checks artifacts and analyze CRITICALs |
@@ -689,12 +715,15 @@ See [hooks.md](hooks.md).
 
 ---
 
-## Agent Commands (Claude / OpenCode / Cursor)
+## Agent Commands (all command targets)
 
-Agent commands are slash commands available inside Claude Code, OpenCode, and
-Cursor. They are installed as part of the preset (see `install preset`). Unlike
-CLI commands, they do not require `npx cc-codeconductor` — they are invoked
-directly in the conversation.
+Agent commands are the 24 CCEP slash commands plus `ask`, installed as files
+for every command target — Claude Code, Cursor, Gemini, OpenCode,
+Antigravity, Codex, Pi (see spellings in
+[USAGE.md](../USAGE.md#runner-spellings)) — as part of the preset (see
+`install preset`). Unlike CLI commands, they do not require
+`npx cc-codeconductor` — they are invoked directly in the conversation. The
+muse preset ships skills but no command files.
 
 ### Cursor slash commands
 
@@ -731,7 +760,8 @@ Other installed commands:
 | `/cc-plan` / `/cc:plan` | Investigate the code and write a gitignored `.codeconductor/plans/<slug>.md` memo. No Task Card, no implementation |
 | `/cc-prototype` / `/cc:prototype` | Disposable spike (isolated worktree) |
 | `/cc-clarify` / `/cc:clarify` | Re-explain last deliverable |
-| `/cc-security` / `/cc:security` | Authorized defensive security review |
+| `/cc-odd` / `/cc:odd` | Opt-in delivery loop with Delivery Ledger |
+| `/cc-code-secure` / `/cc:code-secure` | Advisory diff scan (never blocks) |
 
 Use `/multitask` before parallel steps (e.g. review + docs) for concurrent
 subagent execution.
@@ -747,8 +777,8 @@ implement; Reviewer on medium/high). High-risk work also uses
 
 **Does not** produce exploit payloads, malware, or attack procedures.
 
-**Available in**: Claude Code (`/cc:security`), Cursor (`/cc-security` /
-`/cc:security`), OpenCode (`/cc-security`), AGY (`/cc-security`).
+**Available in**: all command targets (Claude `/cc:security`, hyphen runners
+`/cc-security`, Codex `$cc-security`).
 
 **Task Card must include:** objective, domain, authorization, risk, scope.
 
@@ -764,8 +794,8 @@ Audits web performance using the PageSpeed Insights API (PSI v5). Applies the
 80/20 principle to produce a prioritized markdown report of Core Web Vitals with
 framework-specific code fixes.
 
-**Available in**: Claude Code (`/cc-pagespeed`), OpenCode (`cc-pagespeed`),
-Codex (trigger: `"Run a PageSpeed audit for: [url]"`).
+**Available in**: all command targets. Codex trigger: `"Run a PageSpeed
+audit for: [url]"`.
 
 **Parameters:**
 
@@ -827,8 +857,7 @@ Authors `BACKLOG.md`: wayfinding, grilling, create or append items, `openspec
 validate`, then `openspec plan` for new IDs so `/cc-openspec` can deliver.
 Does not implement.
 
-**Available in**: Claude Code (`/cc:backlog`), OpenCode (`/cc-backlog`), AGY
-(`/cc-backlog`), Cursor (`/cc-backlog` / `/cc:backlog`).
+**Available in**: all command targets.
 
 In consumer projects, `init` gitignores `BACKLOG.md`, `openspec/`, and
 `.codeconductor/openspec-state.json`. Do not commit those files.
@@ -848,8 +877,7 @@ Runs the OpenSpec backlog delivery workflow: validate `BACKLOG.md`, scan, plan
 TaskCards, orchestrate agents by phase (discover → design → test → implement →
 review), reviewer gate, and backlog updates.
 
-**Available in**: Claude Code (`/cc:openspec`), OpenCode (`/cc-openspec`), AGY
-(`/cc-openspec`).
+**Available in**: all command targets.
 
 **CLI gate (mandatory):** `npx cc-codeconductor openspec validate` must pass before
 processing.
@@ -867,7 +895,7 @@ processing.
 
 Runs scorecard evaluation: create with auto-signals, regression checklist, record outcome, aggregate stats.
 
-**Available in**: Claude Code (`/cc:scorecard`), OpenCode (`/cc-scorecard`), AGY (`/cc-scorecard`).
+**Available in**: all command targets.
 
 ```bash
 /cc:scorecard BC-001
@@ -877,18 +905,19 @@ Runs scorecard evaluation: create with auto-signals, regression checklist, recor
 
 ## Target Resolution
 
-The `--target` option accepts these values:
+The `--target` option accepts these values (`INDIVIDUAL_TARGETS` in
+`src/core/runner/runner-target.ts`, plus `all`):
 
 ```typescript
-type RunnerTarget = 'opencode' | 'claude' | 'codex' | 'all'
+type RunnerTarget = 'opencode' | 'claude' | 'codex' | 'gemini' | 'cursor' | 'agy' | 'pi' | 'muse' | 'all'
 ```
 
-When `--target all` is specified, the command applies to all three runners
-sequentially.
+When `--target all` is specified, the command applies to all eight runners
+sequentially. `install council` supports all targets except `muse`.
 
 When `--global` is combined with `--target`, installation goes to:
 
-- Unix: `~/.opencode/`, `~/.claude/`, `~/.codex/`
+- Unix: `~/.opencode/`, `~/.claude/`, `~/.codex/`, etc.
 - Windows: `%USERPROFILE%\.opencode\`, etc.
 
 ## Exit Code Reference

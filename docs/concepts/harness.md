@@ -19,5 +19,5 @@ enabled. Configuration is documented in [hooks](../hooks.md).
 Verification artifacts bind delivery evidence to the candidate observed by the
 runner. Keep `.codeconductor/evidence/`, `rdd-receipts/`, and `tdd-validations/`
 together when transferring a delivery. The persisted RED record is historical;
-GREEN remains current-candidate evidence. These changes are implemented,
-unreleased; see [changes after v1.6.1](../post-v1.6.1.md).
+GREEN remains current-candidate evidence. Runner-captured TDD evidence shipped
+in 1.7.0; see [changes after v1.6.1](../post-v1.6.1.md) for the original range.

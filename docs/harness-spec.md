@@ -71,9 +71,10 @@ skills predate the rule) but new skills should follow it.
 ## 2. Command frontmatter
 
 Enforced by `CommandFrontmatterSchema` and `parseCommandFrontmatter`
-(same two files as above). Validated for the 4 Markdown-based targets
-(cursor, claude, opencode, agy) across every `WORKFLOW_COMMAND` by
-`test/presets/slash-parity.test.ts`.
+(same two files as above). Validated across every `WORKFLOW_COMMAND` by
+`test/presets/slash-parity.test.ts` for 6 targets: the 4 Markdown-based
+ones (cursor, claude, opencode, agy) plus gemini (TOML) and codex
+(skills/workflows).
 
 ```yaml
 ---
@@ -105,7 +106,7 @@ mapping:
 
 | Family | Spelling | Targets |
 | --- | --- | --- |
-| Colon | `/cc:feature` | claude, cursor, gemini |
+| Colon | `/cc:feature` | claude, cursor, gemini, muse |
 | Hyphen | `/cc-feature` | opencode, agy, pi |
 | Dollar | `$cc-feature` | codex |
 
@@ -159,7 +160,7 @@ requires installer ownership and an unchanged recorded hash; modified files are
 preserved and reported. Codex hooks are not installed by this modernization.
 
 **What this matrix does not do**: drive a full single-source rewrite of
-command *prose* across cursor/claude/opencode/agy. Diffing all 21 commands
+command *prose* across cursor/claude/opencode/agy. Diffing all 24 commands
 across those 4 targets found real, deliberate content differences beyond
 invocation style — Claude's `refactor` command has an entire extra
 Blast Radius Assessment step (~135 lines) Cursor's doesn't; OpenCode's

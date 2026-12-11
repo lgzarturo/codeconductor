@@ -50,8 +50,9 @@ All commands ship per runner from one source
 | Cursor              | `.cursor/commands/cc/<name>.md`     | `/cc:<name>` (alias `/cc-<name>`)   |
 | Gemini CLI          | `.gemini/commands/cc/<name>.toml`   | `/cc:<name>`                        |
 | OpenCode            | `.opencode/commands/cc-<name>.md`   | `/cc-<name>`                        |
-| Codex               | `.codex/skills/cc-*/SKILL.md`       | via `AGENTS.md` routing             |
+| Codex               | `.agents/skills/cc-*/SKILL.md`, `.codex/workflows/` | `$cc-<name>`              |
 | Antigravity (agy)   | `.agents/workflows/cc-<name>.md`    | `/cc-<name>`                        |
+| Pi                  | `.pi/prompts/cc-<name>.md` (opencode copies) | `/cc-<name>`               |
 | Muse                | `.agents/skills/` (shared), `.muse/hooks.json` | via skill shortcuts      |
 
 Utility commands outside the CCEP set: `/commit` (Conventional Commits from
@@ -142,8 +143,15 @@ Source of truth: `src/core/presets/workflow-commands.ts` (names/schemas) and
 | `cc-handoff`     | Compact session into gitignored handoff file   | secret redaction                  |
 | `cc-clarify`     | Re-explain last deliverable in Task Card terms | open questions                    |
 | `cc-security`    | Authorized defensive security workflow         | authorization, plan approval      |
+| `cc-code-secure` | Advisory diff scan for dangerous patterns      | none (advisory, never blocks)     |
+| `cc-odd`         | Opt-in delivery loop with Delivery Ledger      | intake, ledger                    |
 | `cc-ask`         | Recommend one `/cc:` command from natural text | none (never executes)             |
 | `cc-pipeline`    | 8-phase multi-agent loop (see below)           | SDD spec gate, verdict/merge gate |
+
+24 CCEP rows: everything except `cc-ask` (CLI-backed recommender,
+never executes a workflow) and `cc-pipeline` (experimental
+`runWorkflowPipeline`, library-only). `cc-code-secure` is also available
+as the `code-secure` CLI command (advisory scan, always exit 0).
 
 ### Delivery workflows
 
@@ -204,6 +212,19 @@ review→`reviewer`) → review gate (reject → STOP) → `openspec archive
 `scorecard create --task <id> --from-diff` → complete criteria per
 `docs/agent-scorecard.md` → `scorecard record` / `scorecard aggregate`.
 Applies skill `evaluation`.
+
+**`/cc-odd`** — Opt-in delivery loop with a Delivery Ledger instead of
+OpenSpec state: `repo-explorer` (wayfinding) → `task-coach` (intake,
+STOP) → `orchestrator` ledger step (`odd create/read/reconcile`, CLI
+gate) → `tester` → `implementer` → `reviewer`. Use when the task was
+adopted into ODD; see the [ODD adoption guide](docs/odd-adoption.md)
+for route selection and resumption.
+
+**`/cc-code-secure`** — Advisory scan of a diff for dangerous patterns:
+`repo-explorer` (pattern sweep) → `security-reviewer` (diff review) →
+`tester` (flow tests). No confirmation gates; it reports findings and
+never blocks. The `code-secure` CLI command runs the same scan without
+a workflow.
 
 ### Meta workflows
 
@@ -282,6 +303,8 @@ orchestrator-run CLI step; the `council` entry is a **skill**, not an agent.
 | `handoff`         | docs(compact)                                                                                                                  |
 | `clarify`         | task-coach(re-explain)                                                                                                          |
 | `security`        | repo-explorer → task-coach(gate) → architect(approval, med/high) → tester → implementer → reviewer(med/high)                  |
+| `code-secure`     | repo-explorer(patterns) → security-reviewer(diff-review) → tester(flow-tests)                                                  |
+| `odd`             | repo-explorer → task-coach(gate) → orchestrator(ledger, cli-gate) → tester → implementer → reviewer                           |
 | `pipeline`        | task-coach → prompt-structurer → architect(gate) → adversarial-tester → implementer → tester → council skill → compaction-hook |
 
 **Agents at a glance** (full contracts in `.agents/AGENTS.md`):
@@ -375,7 +398,7 @@ modifying one, update **all** of them or routing silently drifts:
 1. `src/core/presets/workflow-commands.ts` — command name + Zod schema.
 2. `src/core/ccep/profiles.ts` — phases, agents, gates, risk rules.
 3. `src/core/ccep/workflows/*.yml` — profile YAML source (if present).
-4. `.agents/workflows/cc-<name>.md` — the human/agent workflow narrative.
+4. `presets/agy/workflows/cc-<name>.md` — the canonical human/agent workflow narrative (`.agents/workflows/` is the installed copy).
 5. Per-runner generated files (`presets/<runner>/commands/…`) — regenerate
    via the install command, don't hand-edit.
 
@@ -414,7 +437,7 @@ Three binding mechanisms, all explicit:
 | Category | Skills | Used by |
 | -------- | ------ | ------- |
 | Workflow/process | `using-cc-skills`, `openspec`, `backlog`, `evaluation`, `testing-tdd`, `council`, `commit`, `find-skills` | All `/cc-*` workflows |
-| Command mirrors (`cc-*`) | `cc-feature`, `cc-fix`, `cc-refactor`, `cc-review`, `cc-test-plan`, `cc-tdd-cycle`, `cc-spec-mutation`, `cc-api-contract`, `cc-db-migration`, `cc-pagespeed` | Full workflow text per command, installed per runner |
+| Command mirrors (`cc-*`) | 10 shared: `cc-feature`, `cc-fix`, `cc-refactor`, `cc-review`, `cc-test-plan`, `cc-tdd-cycle`, `cc-spec-mutation`, `cc-api-contract`, `cc-db-migration`, `cc-pagespeed` | Codex/Antigravity shared dispatcher (`SHARED_WORKFLOW_COMMANDS`); other runners ship all 24 commands + `ask` as command files |
 | App security | `security` (OWASP) | `cc-security`, `cc-review` |
 | Security domains (`security-*`) | 19 skills: `recon`, `vuln-assessment`, `web`, `cloud`, `network`, `mobile`, `crypto`, `ai-llm`, `blue-team`, `red-team`, `exploit-dev`, `malware-analysis`, `reverse-engineering`, `incident-response`, `threat-hunting`, `log-analysis`, `soc-automation`, `grc`, `ot-ics` | `cc-security` (domain in `$ARGUMENTS`) |
 | Orchestration | `multi-agent-orchestration`, `workflow-orchestration-patterns`, `conductor-setup` | Council/pipeline design |
@@ -426,7 +449,9 @@ The shared [web-design-engineering](skills/web-design-engineering/SKILL.md) skil
 adds contextual UI criteria to feature, fix, review, and OpenSpec workflows. It
 activates for web layout, component behavior, feedback, motion, or requested UI
 audits; React/Tailwind alone, backend-only tasks, and native mobile do not trigger
-it. All seven runners receive it through their existing preset installers.
+it. It ships in five preset skill libraries (agy, claude, codex, cursor,
+opencode); muse and pi consume it through the shared `.agents/skills`
+library. The gemini preset ships no skills.
 
 Reuse product components and tokens. Static pages need no invented animations;
 durations and curves are contextual choices. Example acceptance: Escape during a
@@ -447,7 +472,9 @@ specialized UX/UI guidance to feature, fix, review, and OpenSpec workflows for
 concrete Jetpack Compose phone interfaces. It covers design, implementation,
 review, and read-only audits while preserving the product visual system; Material
 3 recommendations remain advisory. Kotlin or Compose presence alone does not
-trigger it. All seven runners receive it through their existing preset installers.
+trigger it. It ships in five preset skill libraries (agy, claude, codex,
+cursor, opencode); muse and pi consume it through the shared
+`.agents/skills` library. The gemini preset ships no skills.
 
 ### 6.3 Stack presets and their skill bindings
 
@@ -526,5 +553,5 @@ References:
 - Routing policy — [`docs/routing-policy.md`](docs/routing-policy.md)
 - End-user quickstart — [`docs/usage-cc.md`](docs/usage-cc.md)
 - Agent contracts — [`AGENTS.md`](AGENTS.md), `.agents/AGENTS.md`
-- Workflow sources — `.agents/workflows/cc-*.md`,
+- Workflow sources — `presets/agy/workflows/cc-*.md`,
   `src/core/ccep/profiles.ts`, `src/core/presets/workflow-commands.ts`

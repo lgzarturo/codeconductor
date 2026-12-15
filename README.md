@@ -219,6 +219,11 @@ receipt.
 
 ### Review agents
 
+For Codex, the shared `AGENTS.md` points to `.codex/AGENTS.md`. Invoke a known
+workflow directly, for example `$cc-tdd-cycle`. When the workflow is unclear,
+consult `$using-cc-skills`. Load the selected workflow and its prerequisites
+on demand. Approval, testing, review and receipt gates still apply.
+
 14 workflow role contracts ship in the preset agent sources; Codex installs them
 as native `cc-<role>` TOML agents. Review path:
 

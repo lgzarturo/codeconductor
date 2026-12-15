@@ -4,22 +4,20 @@
 
 {{LANGUAGE_INSTRUCTIONS}}
 
-Use `$cc-*` workflows discovered from `.agents/skills/`. Start with
-`.agents/skills/using-cc-skills/SKILL.md` to select the workflow, then read its
-instructions. Native role contracts live in `.codex/agents/cc-<role>.toml`;
-Codex discovers these files automatically. Spawn the named native agent with
-only its compiled phase prompt, Task Card, scoped paths, acceptance criteria,
-and a concise handoff. Wait for prerequisite phases before delegating.
+Use the requested `$cc-*` skill directly. If unclear, consult
+`.agents/skills/using-cc-skills/SKILL.md`. Load only the selected workflow
+and required skills. Follow its scoped handoff and phase dependencies.
+Use native `.codex/agents/cc-<role>.toml` models. Report unavailable models.
 
 ## YAGNI
 
-Implement only the accepted scope; do not add speculative features or abstractions.
+Keep changes within accepted scope.
 
 ## Stdlib-First
 
 Prefer the standard library and existing dependencies.
 
-For a PageSpeed audit use `$cc-pagespeed` and its `pagespeed-perf` skill.
+For a PageSpeed audit use `$cc-pagespeed` and `pagespeed-perf`.
 
 ## Routing
 
@@ -35,25 +33,18 @@ For a PageSpeed audit use `$cc-pagespeed` and its `pagespeed-perf` skill.
 | Tests / docs / exploration | `cc-tester` / `cc-docs` / `cc-repo-explorer` |
 | DDD→SDD→TDD | `cc-contract-builder` → `cc-architect` → `cc-tester` → `cc-implementer` → `cc-reviewer` |
 
-The other available roles are `cc-orchestrator`, `cc-goal-planner`, `cc-planner`,
-`cc-security-reviewer`, and `cc-devil`. Models come from the installed agent
-files; report unavailable models instead of selecting a silent fallback.
-
 ## Delivery gates
 
-- State assumptions and success criteria; keep changes within accepted scope.
-- Require an accepted Technical Plan before implementation.
-- Preserve CCEP bootstrap and `ccep evaluate` confirmation gates.
-- For active OpenSpec changes, validate and analyze before implementation.
-- Preserve test-before-implementation order, captured TDD evidence and mutation
-  gates. Medium/high-risk changes require review.
-- Verify the current RDD receipt for implementation, testing, review, handoff,
-  and delivery decisions; refresh affected evidence when the candidate changes.
-- Prefer standard-library solutions and make only the required changes.
-- Do not store secrets in agent instructions or publish without authorization.
+- State assumptions and success criteria. Implement only with an accepted Technical Plan.
+- Preserve CCEP bootstrap and `ccep evaluate` confirmations. Validate and
+  analyze active OpenSpec changes before implementation.
+- Test first. Capture TDD evidence and preserve mutation gates. Require
+  medium/high-risk review and security review for sensitive changes.
+- Verify candidate RDD receipts for implementation, tests, review, handoff
+  and delivery. Refresh affected evidence after changes.
+- Keep secrets out of instructions. Publish only with authorization.
 
-Native agents inherit the parent session's permissions. Role instructions
-express behavior; their files do not establish a separate sandbox boundary.
-Hooks are not installed by this preset.
+Native agents inherit session permissions. Roles provide no isolation.
+This preset installs no hooks.
 
 <!-- CODECONDUCTOR:END managed -->

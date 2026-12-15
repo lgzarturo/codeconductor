@@ -19,6 +19,26 @@ async function install(root: string, target: IndividualRunnerTarget, force = fal
 }
 
 describe('modern Codex installation', () => {
+  test('Codex keeps the bootstrap compact and resolves on-demand workflows', async () => {
+    const root = await temporary();
+    await install(root, 'codex');
+    const read = (path: string) => readFile(join(root, path), 'utf8');
+    const entry = await read('AGENTS.md');
+    expect(entry).toContain('.codex/AGENTS.md');
+    const bootstrap = await read('.codex/AGENTS.md');
+    expect(Buffer.byteLength(bootstrap)).toBeLessThanOrEqual(2400);
+    const router = '.agents/skills/using-cc-skills/SKILL.md';
+    expect(bootstrap).toContain(router);
+    const index = await read(router);
+    for (const name of ['cc-feature', 'cc-tdd-cycle', 'cc-review']) {
+      expect(index).toContain(name);
+      const dispatcher = await read(`.agents/skills/${name}/SKILL.md`);
+      const workflow = `.codex/workflows/${name}.md`;
+      expect(dispatcher).toContain(workflow);
+      expect((await read(workflow)).trim().length).toBeGreaterThan(0);
+    }
+  });
+
   test('skills are discovered in .agents and runner bootstraps coexist in either order', async () => {
     const a = await temporary(); const b = await temporary();
     for (const target of ['codex', 'agy', 'pi', 'muse'] as const) await install(a, target);

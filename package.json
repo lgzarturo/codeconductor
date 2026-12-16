@@ -73,7 +73,7 @@
   },
   "dependencies": {
     "zod": "^4.6.7",
-    "typescript": "^5.5.3",
+    "typescript": "^7.0.2",
     "yaml": "^2.4.5",
     "smol-toml": "^1.9.1"
   },

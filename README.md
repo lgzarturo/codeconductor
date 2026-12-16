@@ -935,6 +935,11 @@ See [ROADMAP.md](ROADMAP.md) for historical notes.
 
 ## Contributing
 
+Install dependencies with `bun install --frozen-lockfile` to match CI.
+The portability jobs use Node.js 24. The package's supported Node.js range
+is defined separately in `package.json`. Run `bun run typecheck` and
+`bun test test/unit/validation` when changing the Zod 4 schemas.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---

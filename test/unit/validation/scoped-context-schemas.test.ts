@@ -79,6 +79,14 @@ describe('ScopedRuleFileSchema (contrato: regla = condición, acción, excepció
 });
 
 describe('VerificationRecipeSchema (argv sin shell, cwd acotado)', () => {
+  test('preserves string environment values and rejects non-string values', () => {
+    const input = recipe();
+    input.steps[0]!.environment = { CI: '1' };
+    expect(VerificationRecipeSchema.parse(input).steps[0]?.environment).toEqual({ CI: '1' });
+    input.steps[0]!.environment = { CI: 1 };
+    expect(VerificationRecipeSchema.safeParse(input).success).toBe(false);
+  });
+
   test('acepta la recipe de ejemplo', () => {
     expect(VerificationRecipeSchema.safeParse(recipe()).success).toBe(true);
   });

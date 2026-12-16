@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  ManifestEntrySchema,
   validateAgentContract,
   validateAgentOutput,
   validateBacklogDocument,
@@ -66,6 +67,22 @@ const config = {
 const modelConfig = { target: 'claude', agents: { architect: { claude: 'opus' } } };
 
 const agentContract = { council: councilSpec, targets: [{ target: 'claude' }], contractVersion: '1.0.0' };
+
+test('agent contracts preserve nested options and sparse target hints', () => {
+  const contract = {
+    ...agentContract,
+    targets: [{ target: 'codex', options: { flags: [true], limit: 2 } }],
+    renderHints: { codex: { metadata: { label: 'test' } } },
+  };
+  expect(validateAgentContract(contract)).toEqual(contract);
+  expect(() => validateAgentContract({ ...contract, renderHints: { typo: {} } })).toThrow();
+});
+
+test('manifest path errors include the rejected relative path', () => {
+  const entry = { src: '../outside', dest: 'file', strategy: 'create-only' };
+  const result = ManifestEntrySchema.safeParse(entry);
+  expect(result.error?.issues[0]?.message).toBe('Path must be relative without ".." segments: ../outside');
+});
 
 const councilVerdictInput = {
   agentId: 'a',

@@ -68,7 +68,7 @@ export const RecipeStepSchema = z
     cwd: z.union([z.literal('.'), ContainedRelPath]),
     timeoutSeconds: z.number().int().min(1).max(3600),
     expectedExitCodes: z.array(z.number().int()).min(1),
-    environment: z.record(z.string()).default({}),
+    environment: z.record(z.string(), z.string()).default({}),
   })
   .strict();
 

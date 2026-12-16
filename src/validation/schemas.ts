@@ -135,9 +135,9 @@ function isContainedRelativePath(value: string): boolean {
 
 const ContainedRelativePathSchema = z
   .string()
-  .refine(isContainedRelativePath, (value) => ({
-    message: `Path must be relative without ".." segments: ${value}`,
-  }));
+  .refine(isContainedRelativePath, {
+    error: (issue) => `Path must be relative without ".." segments: ${issue.input}`,
+  });
 
 export const ManifestEntrySchema = z.object({
   src: ContainedRelativePathSchema,
@@ -353,7 +353,7 @@ export const ContractTargetSchema = z.enum([
  */
 export const ContractFormatSchema = z.object({
   target: ContractTargetSchema,
-  options: z.record(z.unknown()).optional(),
+  options: z.record(z.string(), z.unknown()).optional(),
 });
 
 /**
@@ -364,7 +364,7 @@ export const AgentContractSchema = z.object({
   targets: z.array(ContractFormatSchema),
   contractVersion: z.string(),
   renderHints: z
-    .record(ContractTargetSchema, z.record(z.unknown()))
+    .partialRecord(ContractTargetSchema, z.record(z.string(), z.unknown()))
     .optional(),
 });
 

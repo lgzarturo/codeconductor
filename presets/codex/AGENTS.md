@@ -6,7 +6,8 @@
 
 Use the requested `$cc-*` skill directly. If unclear, consult
 `.agents/skills/using-cc-skills/SKILL.md`. Load only the selected workflow
-and required skills. Follow its scoped handoff and phase dependencies.
+and required skills. Use one orchestrator. Reuse verified evidence for the same
+candidate across workflows. Preserve all gates, handoffs and phase dependencies.
 Use native `.codex/agents/cc-<role>.toml` models. Report unavailable models.
 
 ## YAGNI

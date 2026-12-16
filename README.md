@@ -935,6 +935,17 @@ See [ROADMAP.md](ROADMAP.md) for historical notes.
 
 ## Contributing
 
+Dependabot checks GitHub Actions and Bun weekly. CI cancels superseded runs
+for the same pull request. Portability and metrics jobs have 10 minutes each,
+and the test job has 20. Manual benchmarks keep their own spending controls.
+
+CI compares `presets/codex/AGENTS.md` with the PR base in UTF-8 bytes after
+normalizing CRLF to LF. Growth above 10% requires a new `- Context-budget:`
+line in `CHANGELOG.md` explaining the need (at least 20 non-whitespace
+characters). The installed default bootstrap must still fit 2,400 bytes.
+One orchestrator coordinates the workflows and reuses verified evidence
+only while the candidate and verification requirements match.
+
 Install dependencies with `bun install --frozen-lockfile` to match CI.
 The portability jobs use Node.js 24. The package's supported Node.js range
 is defined separately in `package.json`. Run `bun run typecheck` and

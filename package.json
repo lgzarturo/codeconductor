@@ -57,6 +57,8 @@
     "test:fast": "bun run scripts/test-fast.ts",
     "typecheck": "tsc --noEmit",
     "lint": "bun run scripts/lint.ts",
+    "hooks:install": "bun run scripts/install-hooks.ts",
+    "prepare": "bun run scripts/install-hooks.ts",
     "rework:rate": "bun run scripts/rework-rate.ts",
     "bench:local": "bun run scripts/bench-local.ts",
     "check:council-redirect": "bun run scripts/check-council-redirect.ts",

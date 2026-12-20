@@ -6,6 +6,9 @@
  * - no `any` type annotations or assertions
  * - no `as unknown as` double casts
  * - no `import` statements nested inside functions
+ *
+ * Rules (root tsconfig*.json):
+ * - no `baseUrl` compilerOption (removed in TypeScript 7, error TS5102)
  */
 
 import { readdir, readFile } from 'node:fs/promises';
@@ -14,7 +17,7 @@ import { join, relative } from 'node:path';
 const ROOT = join(import.meta.dir, '..');
 const SRC_ROOT = join(ROOT, 'src');
 
-interface LintIssue {
+export interface LintIssue {
   readonly file: string;
   readonly line: number;
   readonly rule: string;
@@ -89,8 +92,100 @@ export async function lintSourceTree(root = SRC_ROOT): Promise<LintIssue[]> {
   return issues;
 }
 
+const TSCONFIG_FILENAME = /^tsconfig(\..+)?\.json$/;
+
+export function lintTsconfigContent(
+  content: string,
+  file: string,
+): LintIssue[] {
+  const issues: LintIssue[] = [];
+  const lines = content.split('\n');
+  let inBlockComment = false;
+
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex] ?? '';
+    let i = 0;
+    while (i < line.length) {
+      if (inBlockComment) {
+        const closeIndex = line.indexOf('*/', i);
+        if (closeIndex === -1) break;
+        inBlockComment = false;
+        i = closeIndex + 2;
+        continue;
+      }
+
+      const ch = line[i];
+      const next = line[i + 1];
+
+      if (ch === '/' && next === '/') {
+        break;
+      }
+      if (ch === '/' && next === '*') {
+        inBlockComment = true;
+        i += 2;
+        continue;
+      }
+
+      if (ch === '"') {
+        const start = i + 1;
+        i = start;
+        let value = '';
+        while (i < line.length) {
+          const cur = line[i];
+          if (cur === '\\') {
+            i += 2;
+            continue;
+          }
+          if (cur === '"') {
+            value = line.slice(start, i);
+            i++;
+            break;
+          }
+          i++;
+        }
+
+        let j = i;
+        while (j < line.length && /\s/.test(line[j] ?? '')) {
+          j++;
+        }
+        if (line[j] === ':' && value === 'baseUrl') {
+          issues.push({
+            file,
+            line: lineIndex + 1,
+            rule: 'no-tsconfig-baseurl',
+            excerpt: line.trim(),
+          });
+        }
+        continue;
+      }
+
+      i++;
+    }
+  }
+
+  return issues;
+}
+
+export async function lintTsconfigFiles(root = ROOT): Promise<LintIssue[]> {
+  const entries = await readdir(root, { withFileTypes: true });
+  const filenames = entries
+    .filter((entry) => entry.isFile() && TSCONFIG_FILENAME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+
+  const issues: LintIssue[] = [];
+  for (const name of filenames) {
+    const content = await readFile(join(root, name), 'utf-8');
+    issues.push(...lintTsconfigContent(content, name));
+  }
+  return issues;
+}
+
 async function main(): Promise<void> {
-  const issues = await lintSourceTree();
+  const issues = [
+    ...(await lintSourceTree()),
+    ...(await lintTsconfigFiles()),
+  ];
   if (issues.length === 0) {
     process.stdout.write('lint: ok\n');
     return;

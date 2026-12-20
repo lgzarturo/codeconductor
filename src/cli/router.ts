@@ -61,6 +61,8 @@ const BOOLEAN_OPTIONS = new Set([
   'compiled',
   'cheap',
   'dry-synthetic',
+  'reinstall',
+  'no-cli-update',
 ]);
 
 /**
@@ -378,6 +380,11 @@ export async function routeCommand(
     }
 
     case 'update': {
+      if (typeof options.target === 'string' && !(RUNNER_TARGETS as readonly string[]).includes(options.target)) {
+        return cliContractError('update', [
+          `Invalid --target: ${options.target}. Expected one of: ${RUNNER_TARGETS.join(', ')}`,
+        ]);
+      }
       const { updateCommand } = await import('../commands/update.command');
       return updateCommand({
         projectRoot,
@@ -385,6 +392,9 @@ export async function routeCommand(
         force: flags.force,
         check: options.check === true || options.check === 'true',
         global: options.global === true || options.global === 'true',
+        target: typeof options.target === 'string' ? options.target : undefined,
+        reinstall: options.reinstall === true || options.reinstall === 'true',
+        noCliUpdate: options['no-cli-update'] === true || options['no-cli-update'] === 'true',
         output: flags.output,
       } as UpdateOptions);
     }

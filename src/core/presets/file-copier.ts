@@ -1,5 +1,4 @@
-import { lstat, readdir, readFile, stat } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { lstat, mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
@@ -541,7 +540,9 @@ export async function applySingleFile(
    */
   preRendered?: string,
   /** When true, rewrite Claude hook commands to absolute paths under baseDir. */
-  isGlobal = false
+  isGlobal = false,
+  /** When true, allow updating existing `overwrite` files without forcing markerless/create-only overrides. */
+  updateManagedOverwrite = false
 ): Promise<FileCopyResult> {
   if (strategy === 'skip') {
     return { src: srcPath, dest: destPath, action: 'skipped', dryRun };
@@ -566,7 +567,10 @@ export async function applySingleFile(
     }
   }
 
-  if ((strategy === 'overwrite' && !force || strategy === 'create-only') && (await fileExists(destPath))) {
+  if (
+    ((strategy === 'overwrite' && !force && !updateManagedOverwrite) || strategy === 'create-only')
+    && (await fileExists(destPath))
+  ) {
     return { src: srcPath, dest: destPath, action: 'skipped', dryRun };
   }
 
@@ -711,8 +715,15 @@ export async function copyFromManifest(
    * Pre-rendered incoming content keyed by absolute destination, as produced
    * by checkUpdates. Entries present here skip the source read and render.
    */
-  preRendered?: Readonly<Record<string, string>>
+  preRendered?: Readonly<Record<string, string>>,
+  options: {
+    /** Refresh existing `overwrite` files during incremental updates. */
+    readonly updateManagedOverwrite?: boolean;
+    /** User consent to overwrite unowned Codex files during a reinstall. */
+    readonly allowUnownedCodexOverwrite?: boolean;
+  } = {}
 ): Promise<FileCopyResult[]> {
+  const { updateManagedOverwrite = false, allowUnownedCodexOverwrite = force } = options;
   const results: FileCopyResult[] = [];
   if (manifest.entries.some(entry => entry.src === 'shared/AGENTS.md' && (!isGlobal || entry.globalStrategy !== 'skip'))) {
     const conflict = await legacyRootConflict(baseDir);
@@ -731,10 +742,16 @@ export async function copyFromManifest(
         isGlobal && entry.globalStrategy ? entry.globalStrategy : entry.strategy;
       if (strategy === 'skip') continue;
       for (const { src, dest } of await resolveEntryFiles(entry, presetsDir, baseDir)) {
-        if ((strategy === 'overwrite' && !force || strategy === 'create-only') && await fileExists(dest)) {
+        if (
+          ((strategy === 'overwrite' && !force && !updateManagedOverwrite) || strategy === 'create-only')
+          && await fileExists(dest)
+        ) {
           continue;
         }
-        const conflict = await codexDestinationConflict(baseDir, dest, { strategy, force });
+        const conflict = await codexDestinationConflict(baseDir, dest, {
+          strategy,
+          force: allowUnownedCodexOverwrite,
+        });
         if (conflict) {
           let incoming = preRendered?.[dest];
           if (incoming === undefined) {
@@ -755,9 +772,12 @@ export async function copyFromManifest(
     let resolvedBaseDir = baseDir;
     let resolvedEntry = entry;
     if (manifest.target === 'agy' && isGlobal) {
-      const resolved = resolveAgyGlobalEntry(entry, homedir());
+      const resolved = resolveAgyGlobalEntry(entry, baseDir);
       resolvedBaseDir = resolved.baseDir;
       resolvedEntry = resolved.entry;
+      if (!dryRun) {
+        await mkdir(resolvedBaseDir, { recursive: true });
+      }
     }
 
     const files = await resolveEntryFiles(resolvedEntry, presetsDir, resolvedBaseDir);
@@ -776,7 +796,8 @@ export async function copyFromManifest(
           locale,
           resolvedBaseDir,
           preRendered?.[dest],
-          isGlobal
+          isGlobal,
+          updateManagedOverwrite
         )
       );
     }

@@ -68,10 +68,10 @@ cc-codeconductor doctor --static --output json
 
 ## update
 
-Safely reconcile managed harness files.
+Upgrade the CLI and safely reconcile or reinstall managed harness files.
 
 ```text
-cc-codeconductor update [--dry-run] [--force]
+cc-codeconductor update [--global] [--target <target>] [--check] [--dry-run] [--force] [--reinstall] [--no-cli-update]
 ```
 
 ## migrate

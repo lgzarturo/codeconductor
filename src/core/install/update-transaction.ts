@@ -27,7 +27,7 @@ function assertInsideBase(basePath: string, destination: string): string {
  */
 export class UpdateTransaction {
   private readonly snapshots: Snapshot[];
-  private readonly backupDir: string;
+  readonly backupDir: string;
   private readonly basePath: string;
 
   private constructor(snapshots: Snapshot[], backupDir: string, basePath: string) {
@@ -81,7 +81,9 @@ export class UpdateTransaction {
     await rm(this.backupDir, { recursive: true, force: true });
   }
 
-  async commit(): Promise<void> {
-    await rm(this.backupDir, { recursive: true, force: true });
+  async commit(options?: { readonly keepBackup?: boolean }): Promise<void> {
+    if (!options?.keepBackup) {
+      await rm(this.backupDir, { recursive: true, force: true });
+    }
   }
 }

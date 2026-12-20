@@ -33,6 +33,8 @@ export interface InstallOptions {
   readonly global: boolean;
   readonly output: OutputMode;
   readonly projectRoot: string;
+  /** Override home directory for global install (tests). */
+  readonly homeDir?: string;
 }
 
 export interface InstallPresetOptions {
@@ -44,6 +46,10 @@ export interface InstallPresetOptions {
   readonly projectRoot: string;
   /** Locale override. If omitted, read from .codeconductor/config.yml (default 'en'). */
   readonly locale?: 'en' | 'es';
+  /** User consent to replace unowned Codex files, independent of reinstall writes. */
+  readonly allowUnownedCodexOverwrite?: boolean;
+  /** Override home directory for global install (tests). */
+  readonly homeDir?: string;
 }
 
 /**
@@ -55,7 +61,7 @@ export async function installCommand(
 ): Promise<{ code: number; data?: unknown }> {
   const { target, dryRun, force, global: isGlobal, output, projectRoot } = options;
 
-  const baseDir = isGlobal ? homedir() : projectRoot;
+  const baseDir = isGlobal ? (options.homeDir ?? homedir()) : projectRoot;
 
   try {
     const runnerTarget = parseRunnerTarget(target);
@@ -118,7 +124,7 @@ export async function installCommand(
       // paths are already native to that target (`.gemini/...`,
       // `.cursor/...`) and resolve correctly straight under $HOME.
       const isAgyGlobal = t === 'agy' && isGlobal;
-      const targetBase = isAgyGlobal ? resolve(homedir(), '.gemini', 'config') : baseDir;
+      const targetBase = isAgyGlobal ? resolve(baseDir, '.gemini', 'config') : baseDir;
 
       // Anchor relative paths to baseDir
       const resolvedFiles = generatedFiles.map((f) => ({
@@ -262,7 +268,7 @@ export async function installPresetCommand(
   options: InstallPresetOptions
 ): Promise<{ code: number; data?: unknown }> {
   const { target, dryRun, force, global: isGlobal, projectRoot } = options;
-  const baseDir = isGlobal ? homedir() : projectRoot;
+  const baseDir = isGlobal ? (options.homeDir ?? homedir()) : projectRoot;
 
   try {
     const runnerTarget = parseRunnerTarget(target);
@@ -302,7 +308,9 @@ export async function installPresetCommand(
         dryRun,
         force,
         modelConfig,
-        locale
+        locale,
+        undefined,
+        { allowUnownedCodexOverwrite: options.allowUnownedCodexOverwrite }
       );
       for (const r of results) {
         allFileResults.push({ target: t, ...r });

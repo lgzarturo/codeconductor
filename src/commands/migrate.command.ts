@@ -17,6 +17,8 @@ export interface MigrateOptions {
   readonly output: OutputMode;
   /** Explicit settings.json path, overrides the project/global default. */
   readonly file?: string;
+  /** Override home directory for global migrations (tests). */
+  readonly homeDir?: string;
 }
 
 const PERMISSION_LISTS = ['allow', 'deny', 'ask'] as const;
@@ -105,7 +107,7 @@ export function migratePermissionRules(settings: Record<string, unknown>): {
 
 function resolveSettingsPath(options: MigrateOptions): string {
   if (options.file) return resolve(options.projectRoot, options.file);
-  const base = options.global ? homedir() : options.projectRoot;
+  const base = options.global ? (options.homeDir ?? homedir()) : options.projectRoot;
   return join(base, '.claude', 'settings.json');
 }
 
@@ -232,7 +234,7 @@ export async function migrateCommand(
       // the parent of `.claude` when `--file` points at a non-default path.
       const hookBaseDir = options.file
         ? resolve(dirname(settingsPath), '..')
-        : homedir();
+        : (options.homeDir ?? homedir());
       const hookRewrite = rewriteClaudeHookCommandsForGlobal(nextSettings, hookBaseDir);
       hookPathRewrites = hookRewrite.changes;
       nextSettings = hookRewrite.settings;
@@ -248,7 +250,7 @@ export async function migrateCommand(
     }
   }
 
-  const basePath = options.global ? homedir() : options.projectRoot;
+  const basePath = options.global ? (options.homeDir ?? homedir()) : options.projectRoot;
   const orphanedPromptVersions = await findOrphanedPromptVersions(basePath, options.global);
   let orphanedPromptVersionsRemoved = false;
   if (orphanedPromptVersions.length > 0 && !options.dryRun) {

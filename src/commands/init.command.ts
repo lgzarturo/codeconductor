@@ -18,6 +18,8 @@ export interface InitOptions {
   readonly output: OutputMode;
   readonly projectRoot: string;
   readonly locale: 'en' | 'es';
+  /** Override home directory for global init (tests). */
+  readonly homeDir?: string;
 }
 
 /**
@@ -26,7 +28,7 @@ export interface InitOptions {
 export async function initCommand(options: InitOptions): Promise<{ code: number; data?: unknown }> {
   const { projectRoot, dryRun, force, global: isGlobal, output, locale } = options;
 
-  const baseDir = isGlobal ? homedir() : projectRoot;
+  const baseDir = isGlobal ? (options.homeDir ?? homedir()) : projectRoot;
 
   try {
     // Detect project (skip for global init)
@@ -114,9 +116,9 @@ export async function initCommand(options: InitOptions): Promise<{ code: number;
     }
 
     const copiedPresets = await copyPresets(baseDir, presetsToCopy, force);
-    const openspecCreated = await initOpenspecArtifacts(baseDir, force);
+    const openspecCreated = await initOpenspecArtifacts(baseDir, force, isGlobal);
     const gitignoreCreated = await ensureOpenspecGitignore(baseDir);
-    const evalCreated = await initEvaluationArtifacts(baseDir, force);
+    const evalCreated = await initEvaluationArtifacts(baseDir, force, isGlobal);
     const workflowsCreated = await initWorkflowArtifacts(baseDir, force);
     await recordManagedFiles(
       baseDir,
@@ -230,8 +232,8 @@ async function fileExists(path: string): Promise<boolean> {
 /**
  * Create BACKLOG.md template and openspec state stub for project init.
  */
-async function initOpenspecArtifacts(baseDir: string, force: boolean): Promise<string[]> {
-  if (baseDir === homedir()) return [];
+async function initOpenspecArtifacts(baseDir: string, force: boolean, isGlobal: boolean): Promise<string[]> {
+  if (isGlobal) return [];
 
   const created: string[] = [];
   const backlogDest = resolve(baseDir, 'BACKLOG.md');
@@ -269,8 +271,8 @@ async function initOpenspecArtifacts(baseDir: string, force: boolean): Promise<s
 /**
  * Create evaluation directory stubs for scorecard / outcome tracking.
  */
-async function initEvaluationArtifacts(baseDir: string, force: boolean): Promise<string[]> {
-  if (baseDir === homedir()) return [];
+async function initEvaluationArtifacts(baseDir: string, force: boolean, isGlobal: boolean): Promise<string[]> {
+  if (isGlobal) return [];
 
   const created: string[] = [];
   const evalDir = resolve(baseDir, '.codeconductor', 'evaluation');

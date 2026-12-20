@@ -146,6 +146,13 @@ describe('modern Codex installation', () => {
     expect(nonForced.filter(r => r.action === 'error')).toEqual([]);
     expect(await readFile(dispatcher, 'utf8')).toBe('old unowned dispatcher');
 
+    const incremental = await copyFromManifest(
+      await loadManifest('codex'), PRESETS_DIR, root, false, false, false,
+      await loadModelConfig('codex'), 'en', undefined, { updateManagedOverwrite: true }
+    );
+    expect(incremental.some(r => r.action === 'error' && r.dest === dispatcher)).toBe(true);
+    expect(await readFile(dispatcher, 'utf8')).toBe('old unowned dispatcher');
+
     const forced = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, true, await loadModelConfig('codex'));
     expect(forced.filter(r => r.action === 'error')).toEqual([]);
     expect(await readFile(dispatcher, 'utf8')).not.toBe('old unowned dispatcher');

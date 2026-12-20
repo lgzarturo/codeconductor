@@ -1,17 +1,39 @@
 import { stat, readFile } from 'node:fs/promises';
 import { resolve, join, basename, dirname } from 'node:path';
-import { homedir } from 'node:os';
 import { loadManifest, loadModelConfig, PRESETS_DIR } from './manifest-loader';
-import { renderTemplate, resolveEntryFiles, mergePresetSettings } from './file-copier';
+import { renderTemplate, resolveEntryFiles, mergePresetSettings, resolveAgyGlobalEntry } from './file-copier';
 import { rewriteClaudeHookCommandsForGlobal } from './hook-command-paths';
 import { parseSkillFrontmatter, skillIdentifier } from './skill-frontmatter';
+import { loadCouncilPreset } from './preset-loader';
+import { createOpenCodeInstaller } from '../../adapters/opencode/opencode-installer';
+import { createClaudeInstaller } from '../../adapters/claude/claude-installer';
+import { createCodexInstaller } from '../../adapters/codex/codex-installer';
+import { createGeminiInstaller } from '../../adapters/gemini/gemini-installer';
+import { createAgyInstaller } from '../../adapters/agy/agy-installer';
+import { createCursorInstaller } from '../../adapters/cursor/cursor-installer';
+import { createPiInstaller } from '../../adapters/pi/pi-installer';
 import { loadConfig } from '../config/config-loader';
 import { mergeManagedBlock, MANAGED_BEGIN_MARKER, MANAGED_END_MARKER } from '../filesystem/safe-merger';
-import { ROOT_PRESETS_DIR, SRC_PRESETS_DIR, POLICY_PATH, SKILLS_REGISTRY_PATH } from './package-paths';
+import { SRC_PRESETS_DIR, POLICY_PATH, SKILLS_REGISTRY_PATH } from './package-paths';
 import type { InstallStrategy, SkillsRegistry } from '../../validation/schemas';
 import { SkillsRegistrySchema } from '../../validation/schemas';
-import { INDIVIDUAL_TARGETS, type IndividualRunnerTarget } from '../runner/runner-target';
+import { INDIVIDUAL_TARGETS, isRunnerTarget, type IndividualRunnerTarget } from '../runner/runner-target';
 import { getManagedFileStatus, readInstallationState } from '../install/installation-state';
+
+export interface CheckUpdatesOptions {
+  readonly targets?: readonly IndividualRunnerTarget[];
+  readonly smartTargetDetection?: boolean;
+}
+
+const COUNCIL_TARGETS: ReadonlySet<IndividualRunnerTarget> = new Set([
+  'opencode',
+  'claude',
+  'codex',
+  'gemini',
+  'agy',
+  'cursor',
+  'pi',
+]);
 
 export interface UpdateCheckResults {
   readonly hasUpdates: boolean;
@@ -101,21 +123,142 @@ export async function validateAgentFileSizes(
   return largeFiles;
 }
 
+async function fileContains(path: string, needle: string): Promise<boolean> {
+  try {
+    const content = await readFile(path, 'utf-8');
+    return content.toLowerCase().includes(needle.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+async function hasCodeConductorSentinel(
+  target: IndividualRunnerTarget,
+  basePath: string,
+  isGlobal: boolean
+): Promise<boolean> {
+  const dir = getTargetInstallationPath(target, basePath, isGlobal);
+  switch (target) {
+    case 'claude':
+      return (
+        (await fileContains(join(dir, 'CLAUDE.md'), MANAGED_BEGIN_MARKER))
+        || (await fileExists(join(dir, 'hooks', 'invoke-hook.cjs')))
+        || (await fileExists(join(dir, 'commands', 'cc-feature.md')))
+        || (await fileExists(join(dir, 'commands', 'cc', 'feature.md')))
+        || (await fileExists(join(dir, 'prompts', 'v1.0.0')))
+        || (await fileExists(join(dir, 'agents', 'orchestrator.md')))
+        || (await fileExists(join(dir, 'agents', 'council-architect.md')))
+      );
+    case 'opencode':
+      return (
+        (await fileExists(join(dir, 'agents', 'orchestrator.md')))
+        || (await fileExists(join(dir, 'agents', 'council-architect.md')))
+        || (await fileExists(join(dir, 'commands', 'cc-feature.md')))
+        || (await fileExists(join(dir, 'commands', 'cc', 'feature.md')))
+        || (await fileExists(join(dir, 'prompts', 'v1.0.0')))
+        || (await fileContains(join(dir, 'opencode.jsonc'), 'codeconductor'))
+      );
+    case 'codex':
+      return (
+        (await fileContains(join(dir, 'AGENTS.md'), MANAGED_BEGIN_MARKER))
+        || (await fileExists(join(dir, 'agents', 'cc-architect.toml')))
+        || (await fileExists(join(dir, 'prompts', 'v1.0.0')))
+        || (await fileExists(join(dir, 'workflows', 'cc-feature.md')))
+      );
+    case 'gemini':
+      return (
+        (await fileExists(join(dir, 'commands', 'cc', 'feature.toml')))
+        || (await fileExists(join(dir, 'agents', 'orchestrator.md')))
+        || (await fileExists(join(dir, 'agents', 'council-architect.md')))
+        || (await fileExists(join(dir, 'prompts', 'v1.0.0')))
+      );
+    case 'cursor':
+      return (
+        (await fileExists(join(dir, 'commands', 'cc-feature.md')))
+        || (await fileExists(join(dir, 'commands', 'cc', 'feature.md')))
+        || (await fileExists(join(dir, 'agents', 'orchestrator.md')))
+        || (await fileExists(join(dir, 'prompts', 'v1.0.0')))
+      );
+    case 'agy':
+      return (
+        (await fileContains(join(dir, 'AGENTS.md'), MANAGED_BEGIN_MARKER))
+        || (await fileExists(join(dir, 'workflows', 'cc-feature.md')))
+        || (await fileExists(join(dir, 'agents', 'orchestrator.md')))
+        || (await fileExists(join(dir, 'agents', 'council-architect.md')))
+        || (await fileExists(join(dir, 'prompts', 'v1.0.0')))
+      );
+    case 'pi':
+      return (
+        (await fileContains(join(dir, 'AGENTS.md'), MANAGED_BEGIN_MARKER))
+        || (await fileExists(join(dir, 'prompts', 'cc-feature.md')))
+        || (await fileExists(join(dir, 'prompts', 'cc', 'feature.md')))
+      );
+    case 'muse':
+      if (isGlobal) return false;
+      return (
+        (await fileContains(join(dir, 'AGENTS.md'), MANAGED_BEGIN_MARKER))
+        || (await fileExists(join(dir, 'hooks', 'invoke-hook.cjs')))
+      );
+  }
+}
+
+/**
+ * Detect targets where CodeConductor itself is installed (via install-state.json,
+ * CodeConductor-specific sentinels/markers, or the configured defaults.target when
+ * its directory exists). Avoids touching unrelated user tool directories.
+ */
+export async function detectInstalledCodeConductorTargets(
+  basePath: string,
+  isGlobal: boolean,
+  options?: { readonly configTarget?: string }
+): Promise<IndividualRunnerTarget[]> {
+  const found = new Set<IndividualRunnerTarget>();
+  const state = await readInstallationState(basePath);
+  if (state?.targets) {
+    for (const target of Object.keys(state.targets)) {
+      if (isRunnerTarget(target) && target !== 'all') {
+        found.add(target);
+      }
+    }
+  }
+
+  if (options?.configTarget && isRunnerTarget(options.configTarget) && options.configTarget !== 'all') {
+    if (await isTargetInstalled(options.configTarget, basePath, isGlobal)) {
+      found.add(options.configTarget);
+    }
+  }
+
+  const probeResults = await Promise.all(
+    INDIVIDUAL_TARGETS.map(async (target) => ({
+      target,
+      installed: await hasCodeConductorSentinel(target, basePath, isGlobal),
+    }))
+  );
+  for (const result of probeResults) {
+    if (result.installed) found.add(result.target);
+  }
+
+  return INDIVIDUAL_TARGETS.filter((target) => found.has(target));
+}
+
 /**
  * Check if installed agent files that use merge-managed strategy have valid markers
  */
 export async function validateAgentMarkers(
   basePath: string,
-  isGlobal: boolean
+  isGlobal: boolean,
+  targets?: readonly IndividualRunnerTarget[]
 ): Promise<Array<{ path: string; error: string }>> {
-  const targetsToCheck: readonly IndividualRunnerTarget[] = INDIVIDUAL_TARGETS;
+  const targetsToCheck: readonly IndividualRunnerTarget[] = targets ?? INDIVIDUAL_TARGETS;
 
   const results: Array<{ path: string; error: string }> = [];
 
   for (const target of targetsToCheck) {
-    const isInstalled = await isTargetInstalled(target, basePath, isGlobal);
-    if (!isInstalled) {
-      continue;
+    if (!targets) {
+      const isInstalled = await isTargetInstalled(target, basePath, isGlobal);
+      if (!isInstalled) {
+        continue;
+      }
     }
 
     let manifest;
@@ -134,11 +277,9 @@ export async function validateAgentMarkers(
       let resolvedEntry = entry;
       let targetBaseDir = basePath;
       if (target === 'agy' && isGlobal) {
-        targetBaseDir = join(homedir(), '.gemini', 'config');
-        resolvedEntry = {
-          ...entry,
-          dest: entry.dest.replace(/^\.agents\/?/, ''),
-        };
+        const resolved = resolveAgyGlobalEntry(entry, basePath);
+        targetBaseDir = resolved.baseDir;
+        resolvedEntry = resolved.entry;
       }
 
       const files = await resolveEntryFiles(resolvedEntry, PRESETS_DIR, targetBaseDir);
@@ -183,15 +324,18 @@ export async function validateAgentMarkers(
  */
 export async function validateSkillFrontmatterFiles(
   basePath: string,
-  isGlobal: boolean
+  isGlobal: boolean,
+  targets?: readonly IndividualRunnerTarget[]
 ): Promise<Array<{ path: string; error: string }>> {
-  const targetsToCheck: readonly IndividualRunnerTarget[] = INDIVIDUAL_TARGETS;
+  const targetsToCheck: readonly IndividualRunnerTarget[] = targets ?? INDIVIDUAL_TARGETS;
 
   const results: Array<{ path: string; error: string }> = [];
 
   for (const target of targetsToCheck) {
-    const isInstalled = await isTargetInstalled(target, basePath, isGlobal);
-    if (!isInstalled) continue;
+    if (!targets) {
+      const isInstalled = await isTargetInstalled(target, basePath, isGlobal);
+      if (!isInstalled) continue;
+    }
 
     let manifest;
     try {
@@ -206,11 +350,9 @@ export async function validateSkillFrontmatterFiles(
       let resolvedEntry = entry;
       let targetBaseDir = basePath;
       if (target === 'agy' && isGlobal) {
-        targetBaseDir = join(homedir(), '.gemini', 'config');
-        resolvedEntry = {
-          ...entry,
-          dest: entry.dest.replace(/^\.agents\/?/, ''),
-        };
+        const resolved = resolveAgyGlobalEntry(entry, basePath);
+        targetBaseDir = resolved.baseDir;
+        resolvedEntry = resolved.entry;
       }
 
       const files = await resolveEntryFiles(resolvedEntry, PRESETS_DIR, targetBaseDir);
@@ -336,30 +478,62 @@ async function getLatestSkillVersion(skillId: string): Promise<string | null> {
 }
 
 /**
+ * Create a council installer for targets that support generated council files.
+ */
+function createCouncilInstallerForTarget(
+  target: IndividualRunnerTarget,
+  spec: Parameters<typeof createOpenCodeInstaller>[0]
+) {
+  switch (target) {
+    case 'opencode':
+      return createOpenCodeInstaller(spec);
+    case 'claude':
+      return createClaudeInstaller(spec);
+    case 'codex':
+      return createCodexInstaller(spec);
+    case 'gemini':
+      return createGeminiInstaller(spec);
+    case 'agy':
+      return createAgyInstaller(spec);
+    case 'cursor':
+      return createCursorInstaller(spec);
+    case 'pi':
+      return createPiInstaller(spec);
+    default:
+      return null;
+  }
+}
+
+/**
  * Check for updates for council presets, targets and skills
  */
 export async function checkUpdates(
   basePath: string,
   isGlobal: boolean,
   includeConflicts = false,
+  options?: CheckUpdatesOptions
 ): Promise<UpdateCheckResults> {
   // 1. Check council preset and policy
   const localCouncil = resolve(basePath, '.codeconductor', 'presets', 'council.yml');
   const bundledCouncil = resolve(SRC_PRESETS_DIR, 'council', 'council.yml');
-  const localCouncilDiffers = await fileContentDiffers(localCouncil, bundledCouncil);
-
   const localPolicy = resolve(basePath, '.codeconductor', 'presets', 'policy.yml');
-  const localPolicyDiffers = await fileContentDiffers(localPolicy, POLICY_PATH);
+  const localConfigPath = resolve(basePath, '.codeconductor', 'config.yml');
   const installationState = await readInstallationState(basePath);
-  const conflicts: string[] = [];
-  const [councilExists, policyExists] = await Promise.all([
+  const [councilExists, policyExists, hasConfigFile] = await Promise.all([
     fileExists(localCouncil),
     fileExists(localPolicy),
+    fileExists(localConfigPath),
   ]);
-  const councilModified = installationState
+  // In global preset-only installs (~/.codeconductor/config.yml absent and no
+  // local preset files), don't flag missing council/policy as pending updates.
+  const shouldCheckPresets = !isGlobal || hasConfigFile || councilExists || policyExists;
+  const localCouncilDiffers = shouldCheckPresets ? await fileContentDiffers(localCouncil, bundledCouncil) : false;
+  const localPolicyDiffers = shouldCheckPresets ? await fileContentDiffers(localPolicy, POLICY_PATH) : false;
+  const conflicts: string[] = [];
+  const councilModified = shouldCheckPresets && installationState
     ? await getManagedFileStatus(basePath, localCouncil, installationState) === 'modified'
     : false;
-  const policyModified = installationState
+  const policyModified = shouldCheckPresets && installationState
     ? await getManagedFileStatus(basePath, localPolicy, installationState) === 'modified'
     : false;
   const councilUntracked = localCouncilDiffers && councilExists && !installationState;
@@ -369,30 +543,38 @@ export async function checkUpdates(
   const councilHasUpdate = localCouncilDiffers && (!(councilModified || councilUntracked) || includeConflicts);
   const policyHasUpdate = localPolicyDiffers && (!(policyModified || policyUntracked) || includeConflicts);
 
-  // 2. Check installed targets
-  const targetsToCheck: readonly IndividualRunnerTarget[] = INDIVIDUAL_TARGETS;
-
-  const targetResults: Array<{ target: string; hasUpdate: boolean; files: string[] }> = [];
-
-  // Load config if available for locale
+  // 2. Load config if available for locale / default target
   let locale = 'en';
+  let configTarget: string | undefined;
   try {
     const configResult = await loadConfig(basePath);
     if (configResult.success) {
       locale = configResult.data.defaults.locale ?? 'en';
+      configTarget = configResult.data.defaults.target;
     }
   } catch {
     // Ignore config load error
   }
 
+  // 3. Check installed targets
+  const explicitTargets = options?.targets;
+  const targetsToCheck: readonly IndividualRunnerTarget[] = explicitTargets
+    ? explicitTargets
+    : options?.smartTargetDetection
+      ? await detectInstalledCodeConductorTargets(basePath, isGlobal, { configTarget })
+      : INDIVIDUAL_TARGETS;
+
+  const targetResults: Array<{ target: string; hasUpdate: boolean; files: string[] }> = [];
   const rendered: Record<string, string> = {};
 
   const checkTarget = async (
     target: IndividualRunnerTarget
   ): Promise<{ target: string; hasUpdate: boolean; files: string[] } | null> => {
-    const isInstalled = await isTargetInstalled(target, basePath, isGlobal);
-    if (!isInstalled) {
-      return null;
+    if (!explicitTargets && !options?.smartTargetDetection) {
+      const isInstalled = await isTargetInstalled(target, basePath, isGlobal);
+      if (!isInstalled) {
+        return null;
+      }
     }
 
     let manifest;
@@ -412,11 +594,9 @@ export async function checkUpdates(
       let resolvedEntry = entry;
       let targetBaseDir = basePath;
       if (target === 'agy' && isGlobal) {
-        targetBaseDir = join(homedir(), '.gemini', 'config');
-        resolvedEntry = {
-          ...entry,
-          dest: entry.dest.replace(/^\.agents\/?/, ''),
-        };
+        const resolved = resolveAgyGlobalEntry(entry, basePath);
+        targetBaseDir = resolved.baseDir;
+        resolvedEntry = resolved.entry;
       }
 
       const files = await resolveEntryFiles(resolvedEntry, PRESETS_DIR, targetBaseDir);
@@ -489,33 +669,10 @@ export async function checkUpdates(
     }
 
     // Check generated council files if supported
-    if (['opencode', 'claude', 'codex', 'gemini', 'agy'].includes(target)) {
-      const { loadCouncilPreset } = await import('./preset-loader');
-      const { createOpenCodeInstaller } = await import('../../adapters/opencode/opencode-installer');
-      const { createClaudeInstaller } = await import('../../adapters/claude/claude-installer');
-      const { createCodexInstaller } = await import('../../adapters/codex/codex-installer');
-      const { createAgyInstaller } = await import('../../adapters/agy/agy-installer');
-
+    if (COUNCIL_TARGETS.has(target)) {
       const presetResult = await loadCouncilPreset(basePath);
       if (presetResult.success) {
-        const spec = presetResult.data;
-        let installer;
-        switch (target) {
-          case 'opencode':
-            installer = createOpenCodeInstaller(spec);
-            break;
-          case 'claude':
-            installer = createClaudeInstaller(spec);
-            break;
-          case 'codex':
-            installer = createCodexInstaller(spec);
-            break;
-          case 'gemini':
-          case 'agy':
-            installer = createAgyInstaller(spec);
-            break;
-        }
-
+        const installer = createCouncilInstallerForTarget(target, presetResult.data);
         if (installer) {
           try {
             const generatedFiles = await installer.generate();
@@ -523,8 +680,8 @@ export async function checkUpdates(
               let targetPath = f.path;
               let targetBase = basePath;
 
-              if ((target === 'agy' || target === 'gemini') && isGlobal) {
-                targetBase = join(homedir(), '.gemini', 'config');
+              if (target === 'agy' && isGlobal) {
+                targetBase = resolve(basePath, '.gemini', 'config');
                 targetPath = targetPath.replace(/^\.agents\/?/, '');
               }
 

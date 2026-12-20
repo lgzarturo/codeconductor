@@ -28,6 +28,8 @@ export interface DoctorOptions {
    * deterministic static harness checks.
    */
   readonly staticMode?: boolean;
+  /** When true, diagnose a global installation (config.yml is optional). */
+  readonly global?: boolean;
 }
 
 /**
@@ -39,17 +41,50 @@ export async function doctorCommand(
   const { projectRoot, output } = options;
   const home = options.homeDir ?? homedir();
   const staticMode = options.staticMode === true;
+  const isGlobal = options.global === true;
 
   const checks: { name: string; status: 'pass' | 'fail' | 'warn' | 'info'; message: string }[] = [];
 
   try {
     // Check 1: Config exists
     const hasConfig = await configExists(projectRoot);
+    let configResult: Awaited<ReturnType<typeof loadConfig>> | null = null;
     if (hasConfig) {
       checks.push({
         name: 'config-exists',
         status: 'pass',
         message: '.codeconductor/config.yml exists',
+      });
+
+      // Check 2: Config is valid
+      configResult = await loadConfig(projectRoot);
+      if (configResult.success) {
+        checks.push({
+          name: 'config-valid',
+          status: 'pass',
+          message: 'Config is valid',
+        });
+      } else {
+        checks.push({
+          name: 'config-valid',
+          status: 'fail',
+          message: `Config validation failed: ${configResult.error.message}`,
+        });
+        return {
+          code: 1,
+          data: {
+            success: false,
+            command: 'doctor',
+            checks,
+            staticMode,
+          },
+        };
+      }
+    } else if (isGlobal) {
+      checks.push({
+        name: 'config-exists',
+        status: 'info',
+        message: 'Global installation without ~/.codeconductor/config.yml (preset-only)',
       });
     } else {
       checks.push({
@@ -68,37 +103,14 @@ export async function doctorCommand(
       };
     }
 
-    // Check 2: Config is valid
-    const configResult = await loadConfig(projectRoot);
-    if (configResult.success) {
-      checks.push({
-        name: 'config-valid',
-        status: 'pass',
-        message: 'Config is valid',
-      });
-    } else {
-      checks.push({
-        name: 'config-valid',
-        status: 'fail',
-        message: `Config validation failed: ${configResult.error.message}`,
-      });
-      return {
-        code: 1,
-        data: {
-          success: false,
-          command: 'doctor',
-          checks,
-          staticMode,
-        },
-      };
-    }
-
-    // Check 3: Runner directories (skipped under --static)
-    if (staticMode) {
+    // Check 3: Runner directories (skipped under --static or --global)
+    if (staticMode || isGlobal) {
       checks.push({
         name: 'hook-runner',
         status: 'info',
-        message: 'Skipped under --static (no live process probe)',
+        message: isGlobal
+          ? 'Skipped for global diagnostic (project-scoped probe)'
+          : 'Skipped under --static (no live process probe)',
       });
     } else {
       const hookProbe = spawnSync(process.execPath, [join(ROOT_PRESETS_DIR, 'shared', 'invoke-hook.cjs'), '--check'], {
@@ -188,21 +200,20 @@ export async function doctorCommand(
     }
 
     // Check 4: Preset version
-    const config = configResult.data;
-    if (config.presets.council.enabled) {
+    if (configResult?.success && configResult.data.presets.council.enabled) {
       checks.push({
         name: 'council-enabled',
         status: 'pass',
-        message: `Council preset enabled (v${config.presets.council.version})`,
+        message: `Council preset enabled (v${configResult.data.presets.council.version})`,
       });
     }
 
     // Check updates availability
-    const localUpdates = await checkUpdates(projectRoot, false);
-    const globalUpdates = await checkUpdates(homedir(), true);
+    const localUpdates = isGlobal ? null : await checkUpdates(projectRoot, false);
+    const globalUpdates = await checkUpdates(home, true);
 
     const updateDetails: string[] = [];
-    if (localUpdates.hasUpdates) {
+    if (localUpdates?.hasUpdates) {
       if (localUpdates.council) updateDetails.push('local council preset');
       if (localUpdates.policy) updateDetails.push('local policy');
       const updatedLocalTargets = localUpdates.targets.filter(t => t.hasUpdate).map(t => t.target);
@@ -242,8 +253,8 @@ export async function doctorCommand(
     }
 
     // Check agent file sizes
-    const largeFilesLocal = await validateAgentFileSizes(projectRoot, false);
-    const largeFilesGlobal = await validateAgentFileSizes(homedir(), true);
+    const largeFilesLocal = isGlobal ? [] : await validateAgentFileSizes(projectRoot, false);
+    const largeFilesGlobal = await validateAgentFileSizes(home, true);
     const allLargeFiles = [...largeFilesLocal, ...largeFilesGlobal];
 
     if (allLargeFiles.length > 0) {
@@ -261,8 +272,8 @@ export async function doctorCommand(
     }
 
     // Check agent file markers
-    const missingMarkersLocal = await validateAgentMarkers(projectRoot, false);
-    const missingMarkersGlobal = await validateAgentMarkers(homedir(), true);
+    const missingMarkersLocal = isGlobal ? [] : await validateAgentMarkers(projectRoot, false);
+    const missingMarkersGlobal = await validateAgentMarkers(home, true);
     const allMissingMarkers = [...missingMarkersLocal, ...missingMarkersGlobal];
 
     if (allMissingMarkers.length > 0) {
@@ -399,8 +410,8 @@ export async function doctorCommand(
     // Installed skill frontmatter — same rule the frontmatter-parity test
     // enforces on the preset sources, applied here to what actually landed
     // in this project after install.
-    const skillFrontmatterLocal = await validateSkillFrontmatterFiles(projectRoot, false);
-    const skillFrontmatterGlobal = await validateSkillFrontmatterFiles(homedir(), true);
+    const skillFrontmatterLocal = isGlobal ? [] : await validateSkillFrontmatterFiles(projectRoot, false);
+    const skillFrontmatterGlobal = await validateSkillFrontmatterFiles(home, true);
     const allSkillFrontmatterErrors = [...skillFrontmatterLocal, ...skillFrontmatterGlobal];
     if (allSkillFrontmatterErrors.length > 0) {
       checks.push({

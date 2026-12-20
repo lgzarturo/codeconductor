@@ -31,4 +31,15 @@ describe('UpdateTransaction', () => {
     expect(await Bun.file(created).exists()).toBe(false);
     expect(await Bun.file(join(root, '.codeconductor', 'backups')).exists()).toBe(false);
   });
+
+  test('commit({ keepBackup: true }) preserves backup directory on disk', async () => {
+    const existing = join(root, 'existing.yml');
+    await writeFile(existing, 'before\n');
+
+    const transaction = await UpdateTransaction.begin(root, [existing]);
+    await writeFile(existing, 'after\n');
+    await transaction.commit({ keepBackup: true });
+
+    expect(await readFile(join(transaction.backupDir, 'existing.yml'), 'utf-8')).toBe('before\n');
+  });
 });

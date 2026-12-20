@@ -2,7 +2,7 @@
 
 The canonical shipped/planned matrix is
 [current-status.md](current-status.md). The published package version is
-`1.11.2`, the current stable release in the `1.11.x` line.
+`1.11.3`, the current stable release in the `1.11.x` line.
 
 ## Workflow Runtime
 

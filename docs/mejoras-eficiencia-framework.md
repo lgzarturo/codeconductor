@@ -164,12 +164,14 @@ invoca council ni security-reviewer por defecto.
 ### P1 — Contratos de contexto y handoff (después de P0)
 
 **M5. Portar handoff al preset muse y hacerlo el contrato entre
-fases.** Copiar `cc-handoff` a `.agents/skills/` y a
-`skills/` canónicos; registrar en presets muse. Cada fase escribe su
-deliverable en `.codeconductor/<task>/` y la siguiente recibe solo:
-slice relevante + rutas + hashes, nunca el transcript. Prohibir
-re-emitir artefactos completos en Completion: citar ruta + hash corto.
-Aceptación: `cc-handoff` disponible en muse; Completion de feature no
+fases.** Nuevo skill compartido `handoff` en `skills/` canónicos,
+sincronizado a claude, cursor, opencode y agy (muse lo recibe vía
+`opencode/skills`; se llama `handoff` y no `cc-handoff` porque codex ya
+ocupa esa ruta instalada). Cada fase escribe su deliverable en
+`.codeconductor/<task>/` y la siguiente recibe solo: slice relevante +
+rutas + hashes, nunca el transcript. Prohibir re-emitir artefactos
+completos en Completion: citar ruta + hash corto.
+Aceptación: `handoff` disponible en muse; Completion de feature no
 pega artefactos completos.
 
 **M6. CCEP single-shot y caché por sesión.** Nuevo comando

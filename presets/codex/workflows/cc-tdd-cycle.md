@@ -27,6 +27,14 @@ Describe what behavior you want to implement. Include:
 - Any known constraints or edge cases
 - Relevant files or modules (if known)
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
 ## Step 0 — CCEP Bootstrap
@@ -34,7 +42,7 @@ Describe what behavior you want to implement. Include:
 Command: `tdd-cycle` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile tdd-cycle --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command tdd-cycle --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command tdd-cycle "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command tdd-cycle --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -139,8 +147,7 @@ before continuing.
 **Existing tests**: [all passing | N failing — list]
 ```
 
-**STOP. Show the RED Phase Report. Do not proceed to GREEN without
-confirmation.**
+Record the RED Phase Report and continue to GREEN — a single combined report closes the cycle.
 
 ---
 
@@ -186,8 +193,7 @@ before continuing.
 **Regressions**: [none | list failing tests]
 ```
 
-**STOP. Show the GREEN Phase Report. Do not proceed to REFACTOR without
-confirmation.**
+Record the GREEN Phase Report and continue to REFACTOR — a single combined report closes the cycle.
 
 ---
 

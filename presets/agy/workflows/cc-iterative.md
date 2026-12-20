@@ -9,12 +9,21 @@ description:
 
 Iterative request: $ARGUMENTS
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
+
 ## Step 0 — CCEP Bootstrap
 
 Command: `iterative` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile iterative --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command iterative --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command iterative "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command iterative --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -59,11 +68,7 @@ behind it has survived one grilling question.
 If any field is missing or ambiguous, ask one clarifying question at a time and
 wait for the answer. Do not proceed with an incomplete Task Card.
 
-**STOP here.** Unresolved grilling questions or missing fields populate
-`questionsForUser` in the CCEP-1 `planner-output`; the `ConfirmationGate`
-(`ccep evaluate`) reads that field and halts the workflow until a human
-answers. Show the completed Task Card and wait for that confirmation before
-continuing.
+Show the completed Task Card and continue: low/medium-risk uses a single approval gate after the Technical Plan (the ConfirmationGate still halts on unresolved grilling questions). High-risk stops here.
 
 ---
 
@@ -93,8 +98,7 @@ Invoke `tester` with the Task Card and Technical Plan.
 ## Step 5 — Implementation (implementer)
 
 Invoke `implementer` with the approved Technical Plan, contracts, and failing
-tests. Implementer creates a Git Worktree before touching any file; all edits
-happen inside it.
+tests. Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 1. Read the Technical Plan before touching any file.
 2. Apply the minimal diff — only what the plan specifies.
@@ -109,8 +113,7 @@ happen inside it.
 
 Invoke the `council` skill on the generated diff (`council-review` phase).
 
-The council evaluates Architecture, Security, Product, Delivery, DataOps, and
-Devil. `security-reviewer` may set `securityVeto: true`; that REJECTED verdict
+The council evaluates Security, Architecture, and Devil only (Product, Delivery, and DataOps join for high-risk changes). `security-reviewer` may set `securityVeto: true`; that REJECTED verdict
 overrides majority consensus.
 
 If ANY agent votes CRITICAL:

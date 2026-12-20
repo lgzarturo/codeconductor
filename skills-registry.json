@@ -105,6 +105,9 @@
     },
     "web-design-engineering": {
       "version": "1.0.0"
+    },
+    "handoff": {
+      "version": "1.0.0"
     }
   }
 }

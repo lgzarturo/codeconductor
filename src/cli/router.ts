@@ -698,7 +698,7 @@ export async function routeCommand(
     }
 
     case 'ccep': {
-      const validSubs = ['parse', 'profile', 'resolve', 'compile', 'validate', 'evaluate', 'consensus', 'taskcard', 'ballot', 'context', 'structure'];
+      const validSubs = ['parse', 'profile', 'resolve', 'compile', 'bundle', 'validate', 'evaluate', 'consensus', 'taskcard', 'ballot', 'context', 'structure'];
       if (subcommand && !validSubs.includes(subcommand)) {
         return unknownSubcommand('ccep', subcommand, validSubs);
       }

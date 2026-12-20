@@ -25,6 +25,14 @@ $ARGUMENTS must be a path to a markdown plan: either a `BACKLOG.md`
 acceptance criteria, optional `Test:` / `### Scope` lines). The CLI
 decomposes it deterministically — the model never invents tasks.
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
 ## Step 0 — CCEP Bootstrap
@@ -32,7 +40,7 @@ decomposes it deterministically — the model never invents tasks.
 Command: `build` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile build --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command build --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command build "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command build --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -90,8 +98,7 @@ Repeat until `build status` shows no pending task:
    `test` prompt: write failing tests for the task's acceptance
    criteria first (RED).
 3. Spawn the native `cc-implementer` agent with the compiled prompt for this phase with the compiled
-   `implement` prompt. Implementer creates a Git Worktree before
-   touching any file; all edits happen inside it. Minimal diff, inside
+   `implement` prompt. Implementer works directly on the branch (Git worktree only for high-risk work or when requested). Minimal diff, inside
    the task scope.
 4. Run the task's test command through the runner:
    `npx cc-codeconductor tdd capture --task <id> --phase green --command "<test-command>"`

@@ -19,6 +19,14 @@ Provide the following information in $ARGUMENTS:
 - Risk classification (`low`, `medium`, or `high`), if known
 - Scope: which files, modules, repos, or environments are in and out of bounds
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
 ## Scope and authorization
@@ -52,7 +60,7 @@ clear. Do not produce exploit payloads, malware, or attack procedures.
 Command: `security` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile security --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command security --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command security "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command security --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -147,7 +155,7 @@ tester must:
 ## Step 5a — Implementation, low-risk (implementer)
 
 Invoke `implementer` with the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must:
 
@@ -160,7 +168,7 @@ implementer must:
 ## Step 5b — Implementation, medium/high-risk (implementer)
 
 Invoke `implementer` with the approved Technical Plan and the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must follow the plan exactly. Any deviation requires a new Technical
 Plan approval. After implementation, run the full test suite. No exploit code.

@@ -70,7 +70,7 @@ describe('slash command parity (6 targets × workflows)', () => {
           expect(content).toContain('## Step 0 — CCEP Bootstrap');
           expect(content).toContain(`--command ${cmd}`);
           expect(content).toContain(`ccep profile ${cmd}`);
-          expect(content).toContain(`ccep compile --command ${cmd}`);
+          expect(content).toContain(`ccep bundle --command ${cmd}`);
           expect(content).not.toContain('ccep parse');
         });
 

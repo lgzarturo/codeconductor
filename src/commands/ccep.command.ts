@@ -1,4 +1,5 @@
 import { readFileWithinRoot } from '../core/filesystem/path-containment';
+import { ITERATION_BUDGETS } from '../core/ccep/iteration-budgets';
 import { evaluateConfirmationGate } from '../core/ccep/confirmation-gate';
 import { compilePrompt } from '../core/ccep/prompt-compiler';
 import { appendEvent } from '../core/memory/episodic-store';
@@ -470,6 +471,73 @@ export async function ccepCommand(
           outputSchema: compiled.outputSchema,
           promptVersion,
           ...representation,
+        },
+      };
+    }
+
+    case 'bundle': {
+      const parsed = parseWorkflowCommand(command);
+      if (!parsed.ok) {
+        return {
+          code: 1,
+          data: { success: false, command: 'ccep bundle', errors: [parsed.error] },
+        };
+      }
+
+      const profile = loadWorkflowProfile(parsed.command, projectRoot);
+      if (profile.phases.length === 0) {
+        return {
+          code: 1,
+          data: { success: false, command: 'ccep bundle', errors: ['Workflow has no phases'] },
+        };
+      }
+
+      const envelope = parseCommand(parsed.command, userRequest ?? '', projectRoot);
+      const scopeFiles = files?.split(',').map((f) => f.trim()).filter(Boolean) ?? [];
+      const baseContext = await resolveContext(envelope, profile, projectRoot, { files: scopeFiles, role: role ?? 'orchestrator' });
+
+      const blockedRules = baseContext.scopedContext?.manifest.diagnostics.filter((d) => d.severity === 'blocking') ?? [];
+      if (blockedRules.length > 0) {
+        return {
+          code: 1,
+          data: {
+            success: false,
+            command: 'ccep bundle',
+            errors: blockedRules.map((d) => `${d.code}: ${d.message}`),
+          },
+        };
+      }
+
+      const phases = profile.phases.map((phase) => {
+        const resolved = resolveWorkflowPhase(profile, phase.id);
+        const agentRole = role ?? resolved?.role ?? 'orchestrator';
+        const compiled = compilePrompt({
+          role: agentRole,
+          phase: phase.id,
+          context: {
+            ...baseContext,
+            currentPhase: phase.id,
+            outputSchema: resolved?.outputSchema ?? 'agent-output',
+          },
+          promptVersion,
+        });
+        return {
+          id: phase.id,
+          role: agentRole,
+          outputSchema: compiled.outputSchema,
+          prompt: compiled.prompt,
+        };
+      });
+
+      return {
+        code: 0,
+        data: {
+          success: true,
+          command: 'ccep bundle',
+          profile,
+          promptVersion,
+          budgets: ITERATION_BUDGETS,
+          phases,
         },
       };
     }

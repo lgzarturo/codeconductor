@@ -35,7 +35,7 @@ const FIVE_TARGETS = [
 ] as const;
 
 /** Full manual Step-0 body marker: present in every pre-D3 copy. */
-const STEP0_BODY_MARKER = 'ccep compile --command council --phase';
+const STEP0_BODY_MARKER = 'ccep bundle --command council "$ARGUMENTS"';
 
 const STUB_MAX_BYTES = 400;
 

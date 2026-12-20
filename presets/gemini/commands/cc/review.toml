@@ -12,28 +12,21 @@ Specify what to review. Accepted formats:
 - A pull request reference: `PR #42`
 - Empty — defaults to the current working diff (`git diff`)
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in {{args}} runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
-## Web interface scope
+## UI scope
 
-When the task concerns web layout, component states, feedback, motion, or a
-requested UI audit, apply skill `web-design-engineering` from the installed skill
-library. Use it during intake/discovery, design, test/implement, and review as
-applicable; keep this workflow’s gates and TDD order. Framework presence alone
-does not activate it; backend-only and native mobile work are excluded. Record
-required visual checks as pending when unavailable. Keep findings in the existing
-Review Report: contract failures in Spec Axis, technical issues in existing
-subchecks, and aesthetic preferences as suggestions; do not add an axis.
-
-## Android phone interface scope
-
-When the task concerns concrete Jetpack Compose phone layout, component states,
-interaction, accessibility, visual behavior, or a requested UI audit, apply skill
-`android-ui-design`. Use it during design, test/implementation, and review as
-applicable while keeping this workflow's gates and TDD order. Kotlin, Compose,
-framework, or dependency presence alone does not activate it; non-UI Android work
-stays with the general `android` skill. Audit-only requests remain read-only, and
-unavailable visual or emulator checks remain pending rather than claimed complete.
+Web UI work: apply skill `web-design-engineering`. Android Compose phone UI:
+apply skill `android-ui-design` (non-UI Android stays with `android`). Full
+rules in §UI-Scope of `using-cc-skills`. Backend-only work skips both.
 
 
 ## Step 0 — CCEP Bootstrap
@@ -41,7 +34,7 @@ unavailable visual or emulator checks remain pending rather than claimed complet
 Command: `review` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile review --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command review --phase <phase-id> "{{args}}" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command review "{{args}}" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command review --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `{{args}}` to planners.
 
@@ -76,6 +69,8 @@ Show the diff summary (files changed, lines added/removed) before proceeding.
 Adopt the `reviewer` role as defined in `.gemini/agents/reviewer.md`.
 
 Evaluate the diff against the following checklist:
+
+Low-risk: a 5-point checklist (intent match, edge cases, tests present, no secrets, scope) replaces the full pass below.
 
 **Correctness**
 
@@ -171,7 +166,7 @@ If any CRITICAL findings exist:
 - The Review Report status is **BLOCKED**.
 - Report all CRITICAL findings.
 - Do not proceed until each CRITICAL finding is resolved.
-- After resolution, run `/review` again on the same target.
+- After resolution, review only the delta since the last Review Report — never re-run the full review.
 
 If no CRITICAL findings exist:
 

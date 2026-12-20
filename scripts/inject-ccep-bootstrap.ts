@@ -63,7 +63,7 @@ function bootstrap(cmd: string): string {
 Command: \`${cmd}\` (fixed for this workflow — do not infer from user text)${councilLine}
 
 1. Run: \`npx cc-codeconductor ccep profile ${cmd} --output json\` to get the phases and their roles.
-2. For each delegated phase, run: \`npx cc-codeconductor ccep compile --command ${cmd} --phase <phase-id> "$ARGUMENTS" --view prompt --output json\`
+2. Run once: \`npx cc-codeconductor ccep bundle --command ${cmd} "$ARGUMENTS" --output json\` (profile + every phase prompt in one call). Use per-phase \`ccep compile\` only to recompile a single phase.
 3. After planner/intake JSON is available, run: \`npx cc-codeconductor ccep evaluate --command ${cmd} --input <planner.json> --output json\`. If \`stop\` is true, show questions or risks and wait for human input.
 ${DELEGATE_LINE}${orderLine}
 
@@ -161,7 +161,7 @@ const COUNCIL_CANONICAL = 'presets/agy/workflows/cc-council.md';
  */
 const COUNCIL_REDIRECT_BANNER = `<!-- GENERATED redirect to ${COUNCIL_CANONICAL} by scripts/inject-ccep-bootstrap.ts — DO NOT EDIT. -->`;
 
-const COUNCIL_REDIRECT_POINTER = `command: council. Read \`${COUNCIL_CANONICAL}\`, then \`ccep profile council\` + \`ccep compile --command council --view prompt\`.`;
+const COUNCIL_REDIRECT_POINTER = `command: council. Read \`${COUNCIL_CANONICAL}\`, then \`ccep bundle --command council\` (replaces \`ccep profile council\` + \`ccep compile\`).`;
 
 /**
  * Rewrite the backtick-wrapped `/cc:x` cross-references the template carries

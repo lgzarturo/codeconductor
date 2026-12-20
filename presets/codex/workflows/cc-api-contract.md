@@ -20,12 +20,21 @@ Technical Plan, test-before-implement order, receipt and review gates below.
 
 API contract request: $ARGUMENTS
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
+
 ## Step 0 — CCEP Bootstrap
 
 Command: `api-contract` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile api-contract --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command api-contract --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command api-contract "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command api-contract --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
 
@@ -54,7 +63,7 @@ affected public interface, request/response examples, compatibility notes,
 versioning impact, consumer impact, contract tests, and docs acceptance
 criteria.
 
-**STOP here. Show the completed Task Card and wait for human confirmation.**
+Show the completed Task Card and continue: low/medium-risk uses a single approval gate after the Technical Plan. High-risk still stops here for confirmation.
 
 ---
 

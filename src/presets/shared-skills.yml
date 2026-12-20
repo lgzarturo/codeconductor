@@ -140,3 +140,5 @@ skills:
     targets: [claude, codex, cursor, opencode, agy]
   - name: database-migrations
     targets: [claude, codex, cursor, opencode, agy]
+  - name: handoff
+    targets: [claude, cursor, opencode, agy]

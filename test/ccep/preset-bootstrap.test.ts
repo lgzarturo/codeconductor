@@ -52,7 +52,7 @@ describe('ccep preset bootstrap — cursor commands', () => {
       expect(content).toContain(`--command ${command}`);
       expect(content).toContain('ccep profile');
       expect(content).toContain('ccep compile');
-      expect(content).toContain('--view prompt');
+      expect(content).toContain('ccep bundle');
       expect(content).not.toContain('ccep parse');
       expect(content).not.toContain('ccep resolve');
     });

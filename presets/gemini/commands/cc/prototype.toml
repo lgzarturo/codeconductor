@@ -5,12 +5,21 @@ prompt = """
 
 Prototype request: {{args}}
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in {{args}} runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
+
 ## Step 0 — CCEP Bootstrap
 
 Command: `prototype` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile prototype --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command prototype --phase <phase-id> "{{args}}" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command prototype "{{args}}" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command prototype --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `{{args}}` to planners.
 

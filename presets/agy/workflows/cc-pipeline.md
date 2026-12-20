@@ -9,6 +9,14 @@ Scope: $ARGUMENTS
 
 This workflow orchestrates the complete 8-phase development loop, combining Ponytail minimalism, DDD→SDD→TDD pipeline, and autonomous governance.
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
 ## Phase 1 — Intake (task-coach)

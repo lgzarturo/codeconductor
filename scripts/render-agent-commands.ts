@@ -24,11 +24,11 @@ const COUNCIL_FALLBACK_YAML = 'src/core/ccep/workflows/council.yml';
 const COUNCIL_FALLBACK_GENERATED = 'src/core/ccep/council-fallback.generated.ts';
 
 /** Full manual Step-0 body marker: present in a full copy, absent in a redirect stub. */
-const COUNCIL_FULL_BODY_MARKER = 'ccep compile --command council --phase';
+const COUNCIL_FULL_BODY_MARKER = 'ccep bundle --command council "$ARGUMENTS"';
 
 const COUNCIL_REDIRECT_BANNER = `<!-- GENERATED redirect to ${COUNCIL_CANONICAL} by scripts/render-agent-commands.ts — DO NOT EDIT. -->`;
 
-const COUNCIL_REDIRECT_POINTER = `command: council. Read \`${COUNCIL_CANONICAL}\`, then \`ccep profile council\` + \`ccep compile --command council --view prompt\`.`;
+const COUNCIL_REDIRECT_POINTER = `command: council. Read \`${COUNCIL_CANONICAL}\`, then \`ccep bundle --command council\` (replaces \`ccep profile council\` + \`ccep compile\`).`;
 
 export function descriptionFrom(md: string, cmd: string): string {
   const fm = md.match(/^---\n([\s\S]*?)\n---/);

@@ -17,28 +17,21 @@ Provide the following information in $ARGUMENTS:
 - Environment or version where the bug occurs (if known)
 - Any relevant error messages or stack traces
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
-## Web interface scope
+## UI scope
 
-When the task concerns web layout, component states, feedback, motion, or a
-requested UI audit, apply skill `web-design-engineering` from the installed skill
-library. Use it during intake/discovery, design, test/implement, and review as
-applicable; keep this workflow’s gates and TDD order. Framework presence alone
-does not activate it; backend-only and native mobile work are excluded. Record
-required visual checks as pending when unavailable. Keep findings in the existing
-Review Report: contract failures in Spec Axis, technical issues in existing
-subchecks, and aesthetic preferences as suggestions; do not add an axis.
-
-## Android phone interface scope
-
-When the task concerns concrete Jetpack Compose phone layout, component states,
-interaction, accessibility, visual behavior, or a requested UI audit, apply skill
-`android-ui-design`. Use it during design, test/implementation, and review as
-applicable while keeping this workflow's gates and TDD order. Kotlin, Compose,
-framework, or dependency presence alone does not activate it; non-UI Android work
-stays with the general `android` skill. Audit-only requests remain read-only, and
-unavailable visual or emulator checks remain pending rather than claimed complete.
+Web UI work: apply skill `web-design-engineering`. Android Compose phone UI:
+apply skill `android-ui-design` (non-UI Android stays with `android`). Full
+rules in §UI-Scope of `using-cc-skills`. Backend-only work skips both.
 
 
 ## Step 0 — CCEP Bootstrap
@@ -46,7 +39,7 @@ unavailable visual or emulator checks remain pending rather than claimed complet
 Command: `fix` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile fix --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command fix --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command fix "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command fix --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -96,7 +89,7 @@ falsifiable hypothesis of the root cause. Do not patch without that evidence.
 Redact secrets, tokens, and credential dumps from logs before they enter the
 Task Card. Summarize stack traces; do not paste env files.
 
-**STOP here. Show the Task Card and wait for human confirmation.**
+Show the Task Card briefly and continue: low-risk runs gateless to completion, medium-risk gates only at review, high-risk stops here for approval.
 
 ---
 
@@ -148,7 +141,7 @@ tester must:
 ## Step 5a — Implementation, low-risk (implementer)
 
 Invoke `implementer` with the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must:
 
@@ -162,7 +155,7 @@ implementer must:
 ## Step 5b — Implementation, medium/high-risk (implementer)
 
 Invoke `implementer` with the approved Technical Plan and the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must follow the plan exactly. Any deviation requires a new Technical
 Plan approval. After implementation, run the full test suite.

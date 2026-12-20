@@ -43,7 +43,7 @@ const SIX_TARGETS = [
 ] as const;
 
 /** Full manual Step-0 body marker: present in every pre-D2 copy. */
-const STEP0_BODY_MARKER = 'ccep compile --command council --phase';
+const STEP0_BODY_MARKER = 'ccep bundle --command council "$ARGUMENTS"';
 
 function planner(overrides: Partial<PlannerOutputInput> = {}): PlannerOutputInput {
   return {

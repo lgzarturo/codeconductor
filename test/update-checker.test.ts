@@ -50,7 +50,7 @@ describe('Update Checker & Smart Updates', () => {
     expect(installedAfter).toBe(true);
   });
 
-  test('validateAgentFileSizes warns on > 40KB files', async () => {
+  test('validateAgentFileSizes reports the limit for each oversized runner file', async () => {
     const claudeDir = join(TEST_DIR, '.claude');
     await mkdir(claudeDir, { recursive: true });
 
@@ -65,9 +65,15 @@ describe('Update Checker & Smart Updates', () => {
     const largeContent = 'a'.repeat(40 * 1024 + 100);
     await writeFile(claudeFile, largeContent, 'utf-8');
     largeFiles = await validateAgentFileSizes(TEST_DIR, false);
-    expect(largeFiles.length).toBe(1);
-    expect(largeFiles[0].path).toBe(claudeFile);
-    expect(largeFiles[0].size).toBeGreaterThan(40 * 1024);
+    const codexFile = join(TEST_DIR, '.codex', 'AGENTS.md');
+    await mkdir(join(TEST_DIR, '.codex'));
+    await writeFile(codexFile, 'a'.repeat(35 * 1024));
+
+    largeFiles = await validateAgentFileSizes(TEST_DIR, false);
+    expect(largeFiles).toEqual([
+      { path: claudeFile, size: largeContent.length, limitKiB: 40 },
+      { path: codexFile, size: 35 * 1024, limitKiB: 32 },
+    ]);
   });
 
   test('loadSkillsLock', async () => {

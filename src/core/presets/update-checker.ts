@@ -1,5 +1,5 @@
-import { stat, readFile } from 'node:fs/promises';
-import { resolve, join, basename, dirname } from 'node:path';
+import { lstat, stat, readFile } from 'node:fs/promises';
+import { resolve, join, basename, dirname, relative } from 'node:path';
 import { loadManifest, loadModelConfig, PRESETS_DIR } from './manifest-loader';
 import { renderTemplate, resolveEntryFiles, mergePresetSettings, resolveAgyGlobalEntry } from './file-copier';
 import { rewriteClaudeHookCommandsForGlobal } from './hook-command-paths';
@@ -19,6 +19,7 @@ import type { InstallStrategy, SkillsRegistry } from '../../validation/schemas';
 import { SkillsRegistrySchema } from '../../validation/schemas';
 import { INDIVIDUAL_TARGETS, isRunnerTarget, type IndividualRunnerTarget } from '../runner/runner-target';
 import { getManagedFileStatus, readInstallationState } from '../install/installation-state';
+import { isSharedCodexSkill } from './codex-migration';
 
 export interface CheckUpdatesOptions {
   readonly targets?: readonly IndividualRunnerTarget[];
@@ -38,6 +39,7 @@ const COUNCIL_TARGETS: ReadonlySet<IndividualRunnerTarget> = new Set([
 export interface UpdateCheckResults {
   readonly hasUpdates: boolean;
   readonly conflicts: string[];
+  readonly preserved: readonly string[];
   readonly council: boolean;
   readonly policy: boolean;
   readonly targets: Array<{ target: string; hasUpdate: boolean; files: string[] }>;
@@ -84,13 +86,11 @@ export async function isTargetInstalled(
   }
 }
 
-/**
- * Check if AGENTS.md or CLAUDE.md files exceed 40KB
- */
+/** Check agent instruction files against their size limits. */
 export async function validateAgentFileSizes(
   basePath: string,
   isGlobal: boolean
-): Promise<Array<{ path: string; size: number }>> {
+): Promise<Array<{ path: string; size: number; limitKiB: number }>> {
   const filesToCheck: string[] = [];
 
   // Claude: .claude/CLAUDE.md
@@ -108,12 +108,13 @@ export async function validateAgentFileSizes(
     filesToCheck.push(resolve(basePath, '.agents', 'AGENTS.md'));
   }
 
-  const largeFiles: Array<{ path: string; size: number }> = [];
+  const largeFiles: Array<{ path: string; size: number; limitKiB: number }> = [];
   for (const filePath of filesToCheck) {
     try {
       const s = await stat(filePath);
-      if (s.isFile() && s.size > (filePath === resolve(basePath, 'AGENTS.md') || filePath === resolve(basePath, '.codex/AGENTS.md') ? 32 : 40) * 1024) {
-        largeFiles.push({ path: filePath, size: s.size });
+      const limitKiB = filePath === resolve(basePath, 'AGENTS.md') || filePath === resolve(basePath, '.codex/AGENTS.md') ? 32 : 40;
+      if (s.isFile() && s.size > limitKiB * 1024) {
+        largeFiles.push({ path: filePath, size: s.size, limitKiB });
       }
     } catch {
       // File doesn't exist, ignore
@@ -325,7 +326,8 @@ export async function validateAgentMarkers(
 export async function validateSkillFrontmatterFiles(
   basePath: string,
   isGlobal: boolean,
-  targets?: readonly IndividualRunnerTarget[]
+  targets?: readonly IndividualRunnerTarget[],
+  preservedPaths?: ReadonlySet<string>
 ): Promise<Array<{ path: string; error: string }>> {
   const targetsToCheck: readonly IndividualRunnerTarget[] = targets ?? INDIVIDUAL_TARGETS;
 
@@ -357,7 +359,7 @@ export async function validateSkillFrontmatterFiles(
 
       const files = await resolveEntryFiles(resolvedEntry, PRESETS_DIR, targetBaseDir);
       for (const { dest } of files) {
-        if (basename(dest) !== 'SKILL.md') continue;
+        if (basename(dest) !== 'SKILL.md' || preservedPaths?.has(dest)) continue;
 
         let content: string;
         try {
@@ -565,6 +567,7 @@ export async function checkUpdates(
       : INDIVIDUAL_TARGETS;
 
   const targetResults: Array<{ target: string; hasUpdate: boolean; files: string[] }> = [];
+  const preserved = new Set<string>();
   const rendered: Record<string, string> = {};
 
   const checkTarget = async (
@@ -619,6 +622,15 @@ export async function checkUpdates(
           // Destination file doesn't exist, needs update
           changedFiles.push(dest);
           continue;
+        }
+
+        if (
+          !includeConflicts && strategy === 'overwrite'
+          && destContent !== expectedContent && isSharedCodexSkill(relative(basePath, dest))
+          && (!installationState || await getManagedFileStatus(basePath, dest, installationState) === 'unknown')
+          && (await lstat(dest).catch(() => undefined))?.isFile()
+        ) {
+          preserved.add(dest);
         }
 
         let fileHasUpdate = false;
@@ -705,16 +717,15 @@ export async function checkUpdates(
       }
     }
 
-    return {
-      target,
-      hasUpdate: changedFiles.length > 0,
-      files: changedFiles,
-    };
+    return { target, hasUpdate: changedFiles.length > 0, files: changedFiles };
   };
 
   const perTargetResults = await Promise.all(targetsToCheck.map(checkTarget));
   for (const r of perTargetResults) {
-    if (r) targetResults.push(r);
+    if (r) {
+      const files = r.files.filter((file) => !preserved.has(file));
+      targetResults.push({ target: r.target, hasUpdate: files.length > 0, files });
+    }
   }
 
   // 3. Check skills
@@ -748,6 +759,7 @@ export async function checkUpdates(
   return {
     hasUpdates: hasPresetUpdates || hasTargetUpdates || hasSkillUpdates,
     conflicts,
+    preserved: [...preserved].sort(),
     council: councilHasUpdate,
     policy: policyHasUpdate,
     targets: targetResults,

@@ -229,7 +229,8 @@ async function verifyPostUpdate(
   isGlobal: boolean,
   effectiveHome: string,
   targets: readonly IndividualRunnerTarget[],
-  output: OutputMode
+  output: OutputMode,
+  preservedPaths: ReadonlySet<string>
 ): Promise<void> {
   const doctor = await doctorCommand({
     projectRoot: basePath,
@@ -248,7 +249,7 @@ async function verifyPostUpdate(
     throw new Error(`Post-update marker validation failed: ${malformedMarkers.map((m) => m.path).join(', ')}`);
   }
 
-  const skillIssues = await validateSkillFrontmatterFiles(basePath, isGlobal, targets);
+  const skillIssues = await validateSkillFrontmatterFiles(basePath, isGlobal, targets, preservedPaths);
   if (skillIssues.length > 0) {
     throw new Error(`Post-update skill frontmatter validation failed: ${skillIssues.map((s) => s.path).join(', ')}`);
   }
@@ -423,14 +424,17 @@ export async function updateCommand(
       }));
 
     const versionAssessment = assessInstallationVersion(state, resolvedTargets, packageJson.version);
+    const defaultTarget: IndividualRunnerTarget = config?.defaults.target ?? 'opencode';
+    const targetsToReinstall = resolvedTargets.length > 0 ? resolvedTargets : [defaultTarget];
 
     // 2. --check mode
     if (check) {
       const getLatest = deps.getLatestVersion ?? getLatestCliVersion;
+      const checkTargets = config && versionAssessment.requiresReinstall ? targetsToReinstall : resolvedTargets;
       const [latest, updateResults] = await Promise.all([
         getLatest(packageJson.name),
         checkUpdates(basePath, isGlobal, force, {
-          targets: resolvedTargets.length > 0 ? resolvedTargets : undefined,
+          targets: checkTargets.length > 0 ? checkTargets : undefined,
           smartTargetDetection: true,
         }),
       ]);
@@ -448,12 +452,13 @@ export async function updateCommand(
           check: true,
           scope,
           initialized: configResult.success,
-          targets: resolvedTargets,
+          targets: checkTargets,
           reinstallRequired: versionAssessment.requiresReinstall,
           reinstallReason: versionAssessment.reason ?? null,
           cli: { current: packageJson.version, latest, updateAvailable },
           harness: { installed: state?.harnessVersion ?? null, latest },
           sync: { available: updateResults.hasUpdates, conflicts: updateResults.conflicts },
+          preserved: updateResults.preserved,
           message: updateAvailable
             ? `CLI update available: ${packageJson.version} → ${latest}`
             : 'Checked for updates',
@@ -544,9 +549,11 @@ export async function updateCommand(
 
     // 6. Check updates and local customization conflicts
     const updateResults = await checkUpdates(basePath, isGlobal, force, {
-      targets: resolvedTargets,
+      targets: reinstallReason ? targetsToReinstall : resolvedTargets,
       smartTargetDetection: true,
     });
+    const preserved = updateResults.preserved;
+    const preservedPaths = new Set(preserved);
 
     // When install-state is missing or corrupt (unknown-installed-version /
     // corrupt-install-state), we have no trustworthy SHA-256 baseline — allow
@@ -571,7 +578,7 @@ export async function updateCommand(
     const largeFiles = await validateAgentFileSizes(basePath, isGlobal);
     if (largeFiles.length > 0) {
       largeFiles.forEach((file) => {
-        console.warn(`[WARNING] File exceeds 40KB: ${file.path} (${(file.size / 1024).toFixed(1)} KB)`);
+        console.warn(`[WARNING] File exceeds ${file.limitKiB} KiB: ${file.path} (${(file.size / 1024).toFixed(1)} KiB)`);
       });
     }
 
@@ -605,10 +612,11 @@ export async function updateCommand(
           scope,
           mode: reinstallReason ? 'reinstall' : 'incremental',
           ...(reinstallReason ? { reinstallReason } : {}),
-          targets: resolvedTargets,
+          targets: reinstallReason ? targetsToReinstall : resolvedTargets,
           message: 'Dry run - would update',
           wouldUpdate,
           updated: [],
+          preserved,
           ...(cliUpgradeMeta ? { cliUpgrade: cliUpgradeMeta } : {}),
         },
       };
@@ -626,6 +634,7 @@ export async function updateCommand(
           message: 'Already up to date',
           wouldUpdate: [],
           updated: [],
+          preserved,
           ...(cliUpgradeMeta ? { cliUpgrade: cliUpgradeMeta } : {}),
         },
       };
@@ -653,7 +662,7 @@ export async function updateCommand(
           ...updateResults.targets.flatMap((t) => (t.hasUpdate ? t.files : [])),
         ];
 
-        transaction = await UpdateTransaction.begin(basePath, plannedDestinations);
+        transaction = await UpdateTransaction.begin(basePath, plannedDestinations.filter((path) => !preservedPaths.has(path)));
 
         // Update council preset
         if (updateResults.council) {
@@ -697,7 +706,7 @@ export async function updateCommand(
             modelConfig,
             locale,
             updateResults.rendered,
-            { updateManagedOverwrite: true }
+            { updateManagedOverwrite: true, preservedPaths }
           );
           for (const r of results) {
             if (r.action !== 'skipped' && r.action !== 'error') {
@@ -753,7 +762,7 @@ export async function updateCommand(
         }
 
         // Validate resulting harness
-        await verifyPostUpdate(basePath, isGlobal, effectiveHome, resolvedTargets, output);
+        await verifyPostUpdate(basePath, isGlobal, effectiveHome, resolvedTargets, output, preservedPaths);
 
         // Record preset files and per-target versions
         const targetFileSet = new Set(Array.from(updatedByTarget.values()).flat());
@@ -785,6 +794,7 @@ export async function updateCommand(
             message: 'Updated successfully',
             wouldUpdate: [],
             updated,
+            preserved,
             ...(cliUpgradeMeta ? { cliUpgrade: cliUpgradeMeta } : {}),
           },
         };
@@ -796,9 +806,10 @@ export async function updateCommand(
     }
 
     // 11. Full Reinstall Fallback (transactional, preserves backup on disk)
-    const defaultTarget: IndividualRunnerTarget = config?.defaults.target ?? 'opencode';
-    const targetsToReinstall: IndividualRunnerTarget[] =
-      resolvedTargets.length > 0 ? resolvedTargets : [defaultTarget];
+    if (resolvedTargets.length === 0 && updateResults.targets.length === 0) {
+      const fallbackPlan = await checkUpdates(basePath, isGlobal, force, { targets: targetsToReinstall });
+      for (const path of fallbackPlan.preserved) preservedPaths.add(path);
+    }
 
     const reinstallDestinations = [
       resolve(basePath, '.codeconductor', 'config.yml'),
@@ -810,7 +821,7 @@ export async function updateCommand(
       ...(await collectTargetDestinations(basePath, isGlobal, targetsToReinstall)),
     ];
 
-    transaction = await UpdateTransaction.begin(basePath, reinstallDestinations);
+    transaction = await UpdateTransaction.begin(basePath, reinstallDestinations.filter((path) => !preservedPaths.has(path)));
     const backupDir = transaction.backupDir;
 
     try {
@@ -949,18 +960,27 @@ export async function updateCommand(
           dryRun: false,
           force: true,
           allowUnownedCodexOverwrite: force,
+          preservedPaths,
           global: isGlobal,
           output,
           locale,
         });
+        const presetData = isRecord(presetRes.data) ? presetRes.data : {};
+        const fileResults: unknown[] = Array.isArray(presetData.fileResults) ? presetData.fileResults : [];
         if (presetRes.code !== 0) {
-          throw new Error(`Reinstall preset failed for target "${targetName}" (exit code ${presetRes.code})`);
+          const errors = fileResults.flatMap((result) =>
+            isRecord(result) && result.action === 'error' && typeof result.dest === 'string' && typeof result.error === 'string'
+              ? [`${result.dest}: ${result.error}`]
+              : []
+          );
+          if (Array.isArray(presetData.errors)) {
+            errors.push(...presetData.errors.filter((error) => typeof error === 'string'));
+          }
+          throw new Error([`Reinstall preset failed for target "${targetName}" (exit code ${presetRes.code})`, ...errors].join('\n'));
         }
-        if (isRecord(presetRes.data) && Array.isArray(presetRes.data.fileResults)) {
-          for (const fr of presetRes.data.fileResults) {
-            if (isRecord(fr) && typeof fr.dest === 'string' && fr.action !== 'skipped' && fr.action !== 'error') {
-              reinstallUpdated.push(fr.dest);
-            }
+        for (const fr of fileResults) {
+          if (isRecord(fr) && typeof fr.dest === 'string' && fr.action !== 'skipped' && fr.action !== 'error') {
+            reinstallUpdated.push(fr.dest);
           }
         }
 
@@ -992,7 +1012,7 @@ export async function updateCommand(
         reinstallUpdated.push(lockWritten);
       }
 
-      await verifyPostUpdate(basePath, isGlobal, effectiveHome, targetsToReinstall, output);
+      await verifyPostUpdate(basePath, isGlobal, effectiveHome, targetsToReinstall, output, preservedPaths);
 
       await transaction.commit({ keepBackup: true });
       transaction = undefined;
@@ -1015,6 +1035,7 @@ export async function updateCommand(
             : `Reinstalled successfully with backup at ${backupDir}`,
           wouldUpdate: [],
           updated: uniqueUpdated,
+          preserved: [...preservedPaths],
           ...(cliUpgradeMeta ? { cliUpgrade: cliUpgradeMeta } : {}),
         },
       };

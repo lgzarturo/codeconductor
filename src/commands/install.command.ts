@@ -48,6 +48,8 @@ export interface InstallPresetOptions {
   readonly locale?: 'en' | 'es';
   /** User consent to replace unowned Codex files, independent of reinstall writes. */
   readonly allowUnownedCodexOverwrite?: boolean;
+  /** Local shared skills excluded from this update across all targets. */
+  readonly preservedPaths?: ReadonlySet<string>;
   /** Override home directory for global install (tests). */
   readonly homeDir?: string;
 }
@@ -310,7 +312,10 @@ export async function installPresetCommand(
         modelConfig,
         locale,
         undefined,
-        { allowUnownedCodexOverwrite: options.allowUnownedCodexOverwrite }
+        {
+          allowUnownedCodexOverwrite: options.allowUnownedCodexOverwrite,
+          preservedPaths: options.preservedPaths,
+        }
       );
       for (const r of results) {
         allFileResults.push({ target: t, ...r });

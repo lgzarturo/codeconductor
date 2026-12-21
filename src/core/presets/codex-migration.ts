@@ -102,6 +102,10 @@ export async function retireLegacyCodexSkills(baseDir: string, paths: readonly s
   }
 }
 
+export function isSharedCodexSkill(relativePath: string): boolean {
+  return /^\.agents\/skills\/cc-[^/]+\/SKILL\.md$/.test(relativePath.replace(/\\/g, '/'));
+}
+
 /** Preserve customized Codex native roles, runner instructions and shared entrypoints. */
 export async function codexDestinationConflict(
   baseDir: string,
@@ -110,7 +114,7 @@ export async function codexDestinationConflict(
 ): Promise<string | undefined> {
   const rel = relative(baseDir, dest).replace(/\\/g, '/');
   if (!(rel.startsWith('.codex/agents/') || rel === '.codex/AGENTS.md'
-    || rel.startsWith('.codex/workflows/') || /^\.agents\/skills\/cc-[^/]+\/SKILL\.md$/.test(rel))) return;
+    || rel.startsWith('.codex/workflows/') || isSharedCodexSkill(rel))) return;
   let existing: string;
   try { existing = await readFile(dest, 'utf8'); } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;

@@ -7,6 +7,7 @@ import packageJson from '../package.json';
 import { initCommand } from '../src/commands/init.command';
 import { installPresetCommand } from '../src/commands/install.command';
 import { updateCommand } from '../src/commands/update.command';
+import { writeConfig } from '../src/core/config/config-writer';
 import { readInstallationState } from '../src/core/install/installation-state';
 import { inspectClaudeHookCommandPaths } from '../src/core/presets/hook-command-paths';
 
@@ -89,7 +90,7 @@ describe('updateCommand improvements', () => {
     expect(secondData.updated).toEqual([]);
   });
 
-  test('preserves an unowned Codex dispatcher during fallback unless the user passes --force', async () => {
+  test('preserves an unowned Codex dispatcher in previews and incremental updates unless forced', async () => {
     const dispatcher = join(projectRoot, '.agents', 'skills', 'cc-backlog', 'SKILL.md');
     const personalContent = '# Personal dispatch instructions\n';
     await mkdir(join(dispatcher, '..'), { recursive: true });
@@ -104,13 +105,97 @@ describe('updateCommand improvements', () => {
       output: 'json' as const,
       noCliUpdate: true,
     };
-    const blocked = await updateCommand({ ...options, force: false });
-    expect(blocked.code).not.toBe(0);
+    const checked = await updateCommand({ ...options, force: false, check: true }, {
+      getLatestVersion: async () => packageJson.version,
+    });
+    expect(checked.data).toMatchObject({ preserved: [dispatcher] });
+
+    const preview = await updateCommand({ ...options, force: false, dryRun: true });
+    expect(preview.data).toMatchObject({ mode: 'incremental', preserved: [dispatcher], updated: [] });
+
+    const updated = await updateCommand({ ...options, force: false });
+    expect(updated.code).toBe(0);
+    expect(updated.data).toMatchObject({ mode: 'incremental', preserved: [dispatcher] });
     expect(await readFile(dispatcher, 'utf8')).toBe(personalContent);
+    expect((await readInstallationState(projectRoot))?.managedFiles['.agents/skills/cc-backlog/SKILL.md']).toBeUndefined();
+
+    const second = await updateCommand({ ...options, force: false, dryRun: true });
+    expect(second.data).toMatchObject({ preserved: [dispatcher], wouldUpdate: [] });
 
     const forced = await updateCommand({ ...options, force: true });
     expect(forced.code).toBe(0);
     expect(await readFile(dispatcher, 'utf8')).not.toBe(personalContent);
+  });
+
+  test('protects the same local dispatcher across Codex and Antigravity during automatic reinstall', async () => {
+    const dispatcher = join(projectRoot, '.agents', 'skills', 'cc-feature', 'SKILL.md');
+    const personalContent = '# Local feature workflow\n';
+    await mkdir(join(dispatcher, '..'), { recursive: true });
+    await writeFile(dispatcher, personalContent);
+    await initAndInstallProject('codex', false);
+    await initAndInstallProject('agy', false);
+    await writeFile(join(projectRoot, '.codeconductor', 'config.yml'), 'defaults: [broken');
+
+    const repaired = await updateCommand({
+      projectRoot,
+      dryRun: false,
+      force: false,
+      global: false,
+      output: 'json',
+      noCliUpdate: true,
+    });
+    expect(repaired.code).toBe(0);
+    expect(repaired.data).toMatchObject({ mode: 'reinstall', fallbackTriggered: true, preserved: [dispatcher] });
+    expect(await readFile(dispatcher, 'utf8')).toBe(personalContent);
+    expect((await readInstallationState(projectRoot))?.managedFiles['.agents/skills/cc-feature/SKILL.md']).toBeUndefined();
+  });
+
+  test('check and dry run use the configured Codex target when install state and sentinels are absent', async () => {
+    const dispatcher = join(projectRoot, '.agents', 'skills', 'cc-backlog', 'SKILL.md');
+    await mkdir(join(dispatcher, '..'), { recursive: true });
+    await writeFile(dispatcher, '# Local workflow\n');
+    await writeConfig(projectRoot, { defaults: { target: 'codex', overwrite: false, locale: 'en' } });
+    const options = {
+      projectRoot,
+      force: false,
+      global: false,
+      output: 'json' as const,
+      noCliUpdate: true,
+    };
+
+    const checked = await updateCommand({ ...options, dryRun: false, check: true }, {
+      getLatestVersion: async () => packageJson.version,
+    });
+    const preview = await updateCommand({ ...options, dryRun: true });
+    expect(checked.data).toMatchObject({ targets: ['codex'], preserved: [dispatcher] });
+    expect(preview.data).toMatchObject({ targets: ['codex'], mode: 'reinstall', preserved: [dispatcher] });
+  });
+
+  test('reinstall reports a customized managed Codex file and rolls back', async () => {
+    await initAndInstallProject('codex');
+    const dispatcher = join(projectRoot, '.agents', 'skills', 'cc-backlog', 'SKILL.md');
+    const configPath = join(projectRoot, '.codeconductor', 'config.yml');
+    const originalConfig = await readFile(configPath, 'utf8');
+    const localContent = (await readFile(dispatcher, 'utf8')) + '\nPersonal workflow instructions.\n';
+    await writeFile(dispatcher, localContent);
+
+    const result = await updateCommand({
+      projectRoot,
+      target: 'codex',
+      reinstall: true,
+      dryRun: false,
+      force: true,
+      global: false,
+      output: 'json',
+      noCliUpdate: true,
+    });
+    expect(result.code).toBe(1);
+    expect(result.data).toMatchObject({
+      rolledBack: true,
+      errors: [expect.stringContaining(`${dispatcher}: Codex migration conflict`)],
+    });
+    expect(await readFile(configPath, 'utf8')).toBe(originalConfig);
+    expect(await readFile(dispatcher, 'utf8')).toBe(localContent);
   });
 
   test('global update succeeds without ~/.codeconductor/config.yml, ignores unrelated dirs, and normalizes hook paths', async () => {

@@ -60,6 +60,11 @@ function emitCliResult(parsed: CliArgs, result: { code: number; data?: unknown }
 
   if ('message' in data && typeof data.message === 'string') {
     console.log(data.message);
+    if (data.command === 'update' && Array.isArray(data.preserved)) {
+      for (const path of data.preserved) {
+        console.log(`Preserved local shared skill: ${path}`);
+      }
+    }
     return;
   }
 

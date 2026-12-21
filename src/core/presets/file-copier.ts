@@ -721,9 +721,11 @@ export async function copyFromManifest(
     readonly updateManagedOverwrite?: boolean;
     /** User consent to overwrite unowned Codex files during a reinstall. */
     readonly allowUnownedCodexOverwrite?: boolean;
+    /** Local shared skills excluded from this update across all targets. */
+    readonly preservedPaths?: ReadonlySet<string>;
   } = {}
 ): Promise<FileCopyResult[]> {
-  const { updateManagedOverwrite = false, allowUnownedCodexOverwrite = force } = options;
+  const { updateManagedOverwrite = false, allowUnownedCodexOverwrite = force, preservedPaths } = options;
   const results: FileCopyResult[] = [];
   if (manifest.entries.some(entry => entry.src === 'shared/AGENTS.md' && (!isGlobal || entry.globalStrategy !== 'skip'))) {
     const conflict = await legacyRootConflict(baseDir);
@@ -742,6 +744,7 @@ export async function copyFromManifest(
         isGlobal && entry.globalStrategy ? entry.globalStrategy : entry.strategy;
       if (strategy === 'skip') continue;
       for (const { src, dest } of await resolveEntryFiles(entry, presetsDir, baseDir)) {
+        if (preservedPaths?.has(dest)) continue;
         if (
           ((strategy === 'overwrite' && !force && !updateManagedOverwrite) || strategy === 'create-only')
           && await fileExists(dest)
@@ -784,6 +787,10 @@ export async function copyFromManifest(
     const isTemplate = entry.template === true;
 
     for (const { src, dest } of files) {
+      if (preservedPaths?.has(dest)) {
+        results.push({ src, dest, action: 'skipped', dryRun });
+        continue;
+      }
       results.push(
         await applySingleFile(
           src,

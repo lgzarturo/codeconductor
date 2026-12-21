@@ -261,13 +261,13 @@ export async function doctorCommand(
       checks.push({
         name: 'agent-file-sizes',
         status: 'warn',
-        message: `The following files exceed 40KB: ${allLargeFiles.map((f) => f.path).join(', ')}`,
+        message: allLargeFiles.map((f) => `${f.path} exceeds ${f.limitKiB} KiB`).join('; '),
       });
     } else {
       checks.push({
         name: 'agent-file-sizes',
         status: 'pass',
-        message: 'All agent files (AGENTS.md/CLAUDE.md) are under 40KB',
+        message: 'All agent instruction files are within their size limits',
       });
     }
 

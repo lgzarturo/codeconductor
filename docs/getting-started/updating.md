@@ -29,6 +29,10 @@ left untouched.
   are never overwritten without `--force` when a trustworthy baseline exists.
 - Incremental updates back up planned files and roll them back if application
   or post-update verification fails.
+- Check, dry run, and update list local shared skills under
+  `.agents/skills/cc-*/SKILL.md` that differ from the bundled version and lack
+  an installation baseline. Update and reinstall preserve those skills unless
+  you pass `--force`.
 - If incremental reconciliation cannot proceed or fails (installed version
   cannot be determined, installed version is too old — older major version,
   below `1.3.0`, or more than 3 minor versions behind — missing or corrupt

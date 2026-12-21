@@ -8,28 +8,21 @@ description: >-
 
 Feature request: $ARGUMENTS
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
-## Web interface scope
+## UI scope
 
-When the task concerns web layout, component states, feedback, motion, or a
-requested UI audit, apply skill `web-design-engineering` from the installed skill
-library. Use it during intake/discovery, design, test/implement, and review as
-applicable; keep this workflow’s gates and TDD order. Framework presence alone
-does not activate it; backend-only and native mobile work are excluded. Record
-required visual checks as pending when unavailable. Keep findings in the existing
-Review Report: contract failures in Spec Axis, technical issues in existing
-subchecks, and aesthetic preferences as suggestions; do not add an axis.
-
-## Android phone interface scope
-
-When the task concerns concrete Jetpack Compose phone layout, component states,
-interaction, accessibility, visual behavior, or a requested UI audit, apply skill
-`android-ui-design`. Use it during design, test/implementation, and review as
-applicable while keeping this workflow's gates and TDD order. Kotlin, Compose,
-framework, or dependency presence alone does not activate it; non-UI Android work
-stays with the general `android` skill. Audit-only requests remain read-only, and
-unavailable visual or emulator checks remain pending rather than claimed complete.
+Web UI work: apply skill `web-design-engineering`. Android Compose phone UI:
+apply skill `android-ui-design` (non-UI Android stays with `android`). Full
+rules in §UI-Scope of `using-cc-skills`. Backend-only work skips both.
 
 
 ## Step 0 — CCEP Bootstrap
@@ -37,7 +30,7 @@ unavailable visual or emulator checks remain pending rather than claimed complet
 Command: `feature` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile feature --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command feature --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command feature "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command feature --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -81,8 +74,7 @@ type, risk classification, scope, context, acceptance criteria, and constraints.
 If any field is missing or ambiguous, ask one clarifying question at a time and
 wait for the answer. Do not proceed with an incomplete Task Card.
 
-**STOP here. Show the completed Task Card and wait for human confirmation before
-continuing.**
+Show the Task Card briefly and continue: low/medium-risk uses a single approval gate after the Technical Plan. High-risk still stops here for confirmation.
 
 ---
 
@@ -122,7 +114,7 @@ Use the Implementation Summary and the Task Card.
 Invoke the `implementer` subagent via the Task tool.
 
 Use the approved Technical Plan and the Task Card from the steps above.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 1. Read the Technical Plan before touching any file.
 2. Apply the minimal diff — only what the plan specifies.
@@ -142,7 +134,7 @@ Produce a Review Report with findings categorized as CRITICAL, WARNING, or
 SUGGESTION.
 
 If any CRITICAL findings exist, **STOP and report them**. Do not proceed until
-they are resolved and the diff is re-reviewed.
+they are resolved and the delta is re-reviewed.
 
 ---
 
@@ -163,13 +155,12 @@ Update: README (if applicable), OpenAPI spec (if applicable), CHANGELOG
 
 ## Completion
 
-Report the following:
+Report paths + short hashes (never paste full artifacts):
 
-- Task Card (final)
-- Technical Plan (approved)
-- Implementation Summary
-- Test Report
-- Review Report (all findings resolved)
+- Task Card: `.codeconductor/<task>/task-card.yml`
+- Technical Plan: `.codeconductor/<task>/technical-plan.md`
+- Test Report, Implementation Summary, Review Report: same folder
+- Handoff: `.codeconductor/sessions/handoff.md` (the only cross-session doc)
 - List of documentation files updated (if any)
 
 The feature is complete only when: all tests pass, no CRITICAL review findings

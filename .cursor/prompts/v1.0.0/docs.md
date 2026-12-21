@@ -5,7 +5,7 @@ description:
   actually implemented — reads the diff first, writes only what changed.
 effort: low
 mode: subagent
-model: "claude-4.5-haiku-thinking"
+model: "claude-haiku-5-5-thinking-high"
 temperature: 0.1
 tools: read, write, edit, find, grep
 permission:
@@ -31,12 +31,12 @@ permission:
 # Model Selection
 | Provider | Model | Use Case |
 |----------|-------|----------|
-| Claude | claude-sonnet-5-5 | Fast — documentation |
+| Claude | claude-haiku-5-5 | Fast — documentation |
 | OpenCode Go | opencode-go/muse-spark-1.3-contributor | Best — efficient docs |
-| Gemini | gemini-3.7-flash | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
-| Cursor | claude-4.5-haiku-thinking | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Gemini | gemini-4-hydrogen | Alternative |
+| Codex | gpt-6-luna | Alternative |
+| Cursor | claude-haiku-5-5-thinking-high | Primary |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — docs v1.0.0
 

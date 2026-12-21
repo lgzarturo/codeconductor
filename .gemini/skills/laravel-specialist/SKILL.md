@@ -61,7 +61,9 @@ Load detailed guidance based on context:
 
 ## Code Templates
 
-Use these as starting points for every implementation.
+Use these as examples when the feature needs them. Preserve existing Laravel
+conventions; do not create models, services, resources, or jobs for a change
+whose behavior does not require them.
 
 ### Eloquent Model
 

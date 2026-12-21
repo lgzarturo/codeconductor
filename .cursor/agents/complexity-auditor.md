@@ -1,7 +1,7 @@
 ---
 name: complexity-auditor
 description: Use proactively before reviewer on refactors and API changes to detect bloat, unnecessary abstractions, and non-native solutions.
-model: "claude-sonnet-5-thinking-high"
+model: "claude-sonnet-5-5-high"
 readonly: true
 is_background: false
 ---

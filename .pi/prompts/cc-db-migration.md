@@ -8,12 +8,21 @@ description:
 
 Migration request: $ARGUMENTS
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
+
 ## Step 0 — CCEP Bootstrap
 
 Command: `db-migration` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile db-migration --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command db-migration --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command db-migration "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command db-migration --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -46,7 +55,7 @@ The Task Card must classify the task as `high` risk and include:
 - rollback or forward-fix strategy
 - lock risk, data risk, and verification commands
 
-**STOP here. Show the Task Card and wait for human confirmation.**
+Show the Task Card briefly and continue: low-risk runs gateless to completion, medium-risk gates only at review, high-risk stops here for approval.
 
 ---
 

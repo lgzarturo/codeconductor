@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
-  "harnessVersion": "1.8.0",
-  "cliVersion": "1.8.0",
+  "harnessVersion": "1.11.5",
+  "cliVersion": "1.11.5",
   "installedAt": "2026-09-16T04:28:59.412Z",
-  "updatedAt": "2026-10-31T07:00:39.240Z",
+  "updatedAt": "2026-12-21T04:16:00.458Z",
   "targets": {
     "opencode": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "claude": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "codex": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "gemini": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "cursor": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "agy": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "pi": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     },
     "muse": {
-      "version": "1.8.0"
+      "version": "1.11.5"
     }
   },
   "managedFiles": {
@@ -116,8 +116,8 @@
       "sourceVersion": "1.8.0"
     },
     ".opencode/commands/cc-council.md": {
-      "installedHash": "sha256:ac9da0516e1f60b53356b3afcc358b933e1b6ee446e3f827ceb02252d92aab17",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:45216857c1bcc34a56b85260d6d6706794486e63942eca6d3825bcd37d89f207",
+      "sourceVersion": "1.11.5"
     },
     ".opencode/commands/cc-db-migration.md": {
       "installedHash": "sha256:0f2109daf64c3afadc751ec7b51b3f56f1e0a810c240a5f461360a039f734c27",
@@ -1040,8 +1040,8 @@
       "sourceVersion": "1.8.0"
     },
     ".codex/AGENTS.md": {
-      "installedHash": "sha256:72e0f5d97337d5aaf55d234bb791695bcd055592eef10836efd35a832327ff27",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:67b8c641a0b144d1b3b43981e95dd1351c650c1cab87067cef36f86ea67da2af",
+      "sourceVersion": "1.11.5"
     },
     ".codex/skills/android-ui-design/SKILL.md": {
       "installedHash": "sha256:da2efe1df634e6aaa7456e7c254ab315d5d9dee9e71596c5c739d6e2c4283c3b",
@@ -1309,63 +1309,63 @@
     },
     ".codex/prompts/v1.0.0/README.md": {
       "installedHash": "sha256:451bee30dc10afdb4b361c266f5245bfbb32a09117088f62cd6dc10fe2b6e388",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/architect.md": {
-      "installedHash": "sha256:0f8129d22ded9836a071818ad320f41abe38ef580a079d29d403f6e8ea110a3e",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:b83ed700b53aed4162994b4c4f99a395501d0b8d6d5a040156566cc9528061e7",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/complexity-auditor.md": {
-      "installedHash": "sha256:dd9e561a3d4f883f63ded3afd13467a95f2c637600c19e702454e78adb4623ff",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:bb218bf0fc6160cc4aebabaa53fcaf3fb076e09c1720071e40f07808cc26d7fb",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/contract-builder.md": {
-      "installedHash": "sha256:6ef6eb977fe36731320d4367b9bfb30aecdd9aa6613f162b316349571d72530b",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:6377118e175a7b924abdaac32cf57553d7ae24c0e89fddcd8a653f8fc5829e7e",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/devil.md": {
-      "installedHash": "sha256:9a3c26fe439fc5c07d26939a5fa21e441b9af0ac7dc9385ee5053c23af700afd",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:4779026c59ca6ec910fd5ef9b2f549b7f6aeaff5c460ba59c41603eef41245d3",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/docs.md": {
-      "installedHash": "sha256:63988d9af55238abf48b2cc3b73dff4ea004d567069c78b6472aa412853362ae",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:68d6b4df09baa218a5a4d642afce201b0e522e35d8957d3f1cb216b1196df566",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/goal-planner.md": {
-      "installedHash": "sha256:84d8dfe91f6c5de8f51031f9d142a1b9c165eed6bcd6041108f516fd575ec80c",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:505bf2a1d9d351be8939e75948152d24bab73737a1a31c82d42303562ea9921e",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/implementer.md": {
-      "installedHash": "sha256:c2c748dbbf491459ac3367ec1474877370bb5e6921bfa9c8c4747f8e534866db",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:33245c76ca9a013f209107fa8d5a0aa51b55f2ad935c9ea9eb8cff873f88e8d5",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/orchestrator.md": {
-      "installedHash": "sha256:cb15f52f8c046c8f89874ce1bb4ac5073b04ecbad78d8407019699ca8dd4395b",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:86b234d9e83d4e0677ae9e2d7e2c232ba27290719df9b077283bbfa4ba4bd2e4",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/planner.md": {
-      "installedHash": "sha256:730b8e7c93367ae8021b049b8bf8f0a13b783e6c81b7c548576d66a0e505a6dd",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:5ad054351f230d79057f22189edc4dc111e0e1be33947d2b246b9c93829548e7",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/repo-explorer.md": {
-      "installedHash": "sha256:9f3308f47e29109c6e1df8a7a31d08e28f45a0f694fe819f8ef36357f890ef8d",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:2512bef9547f0bc842494d52d627841af6246024969e348c7cecaf16f4eaa58c",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/reviewer.md": {
-      "installedHash": "sha256:8c74f2a004d47ae3e7df9dbeaa58f2a188ae81f863c20d9ec53dc6fceabb8252",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:abc8f30ca1cb9ea1a1cfa59af09140209d0eacc67248fa80ed775ba0ee5b3f50",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/security-reviewer.md": {
-      "installedHash": "sha256:a4d3075db664142a2bc138b5d02572465a131404b34fe773673123d8d02056f2",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:ecfd02fa90206bce2b97465202ae6bd8ddffa656c303bfc9f56a1de9559c5ec8",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/task-coach.md": {
-      "installedHash": "sha256:de5bb6f8fd09052054a4e2045dd950d0af6379979bbd4eeb44cd61119c201f7f",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:5b48418cdb3c5a13327158c6be329d6bebeeeea00fb976e22927ebc6a851c342",
+      "sourceVersion": "1.11.5"
     },
     ".codex/prompts/v1.0.0/tester.md": {
-      "installedHash": "sha256:c86b2b8bf8da101cc89ddf109140dfcc171e840878f7bb27c83537ee7e3b9dce",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:1f332feaa8dd7f6dafc62b1be893af810b29109b316d95f8989ba1306cd9d2a3",
+      "sourceVersion": "1.11.5"
     },
     "GEMINI.md": {
       "installedHash": "sha256:fd4203c1894877487ad88ef44d5e8ef40e312d65f6915b05d1000e40a6cf0760",
@@ -1508,8 +1508,8 @@
       "sourceVersion": "1.8.0"
     },
     ".gemini/commands/cc/council.toml": {
-      "installedHash": "sha256:7c343efeb0c0fe2de682e81691f99d47fe7058de9f0c2b89d9460ae455bcc2bf",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:7e711ff1654bf6301ef828212a7224e9ae5e4690c7c91998caf78d5f4994dbda",
+      "sourceVersion": "1.11.5"
     },
     ".gemini/commands/cc/db-migration.toml": {
       "installedHash": "sha256:b6eb78a7f7c2717b6a82994753e5a08c4aa3cea404cd378eb87cf7407f4007e9",
@@ -1893,31 +1893,31 @@
     },
     ".agents/agents/council-architect.md": {
       "installedHash": "sha256:776aba30d0dce692ee6c63ea63576d5426e800ae8552088e2e72c26b8d7e7e1b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/agents/council-product.md": {
       "installedHash": "sha256:668bff277eb8420419464da07e41e898229e95bba17485551f1c276c1cb103fc",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/agents/council-delivery.md": {
       "installedHash": "sha256:dbaee270cc34ab527ea954b6a01cb10cf8384423c632e7cb80b5eaf95a284fe7",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/agents/council-data-ops.md": {
       "installedHash": "sha256:2e4bd12d256eee801e2e4581117c1e2d7b3fdbebf2e99c75d1c4a0eda26f08af",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/agents/council-security-reviewer.md": {
       "installedHash": "sha256:10cdf3f56e3cbf22e5ef0f1ada2062f7b17f9f9632c739c061a1e8378952a6a2",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/agents/council-devil.md": {
       "installedHash": "sha256:3f51119df46eaff62a8191cbad750f4201fd311cccf014fcf26441ea2a027ded",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     "AGENTS.md": {
-      "installedHash": "sha256:baa9d6210a9f255848afb2e2be2170d658934f616a834f5018ccadb93d4f4bf5",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:5bf7e60975d9a5df18af60a170f95ff223584b75f67f8199270379ff345c6c05",
+      "sourceVersion": "1.11.5"
     },
     ".cursorignore": {
       "installedHash": "sha256:0f5011b07ba5f6f2b27397b52740f0b0b26c5b8fa424dd072d7ee90a05b25fff",
@@ -1956,8 +1956,8 @@
       "sourceVersion": "1.8.0"
     },
     ".cursor/commands/cc/council.md": {
-      "installedHash": "sha256:ac9da0516e1f60b53356b3afcc358b933e1b6ee446e3f827ceb02252d92aab17",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:3ac0a712db5cc9d1289b1589920f1dbbbbf59a98477b4b8e3222a02c36b91b94",
+      "sourceVersion": "1.11.5"
     },
     ".cursor/commands/cc/db-migration.md": {
       "installedHash": "sha256:28f439c8eea2dcad7982567a20c49bf9387cb120f0a39f4832bd0f06cc6bc090",
@@ -2488,8 +2488,8 @@
       "sourceVersion": "1.8.0"
     },
     ".agents/workflows/cc-council.md": {
-      "installedHash": "sha256:054bcf28175f308e991ca271849fb847415d098ba74c879a790cec7797af29a5",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:a8252fabf4e15b4de7eb49dff7f8bdd987a9d58e069cfb861751b185684fc008",
+      "sourceVersion": "1.11.5"
     },
     ".agents/workflows/cc-db-migration.md": {
       "installedHash": "sha256:c51b550fae3074bfe5c6dafc0af254e743fa90c2782be4ed5f71bc99e4f3b1a6",
@@ -2581,259 +2581,259 @@
     },
     ".agents/skills/android-ui-design/SKILL.md": {
       "installedHash": "sha256:da2efe1df634e6aaa7456e7c254ab315d5d9dee9e71596c5c739d6e2c4283c3b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/android/SKILL.md": {
-      "installedHash": "sha256:7d018d45381f0637e1ba125718f4707f7604ae98347c731bb4425b4027121932",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:14b63536fee9346657c6a2111eeb95f10ea4c9aa5d6d599e84ea536a0920ad33",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/api-versioning/SKILL.md": {
       "installedHash": "sha256:a67e0d7c5984de9edf0bdb234b048a89748477de386407a1e4f9951477632528",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/astro/SKILL.md": {
-      "installedHash": "sha256:352f5d735d4ff1658f23ccc1af82771d366e878a54dfdde72adda1bb054e5919",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:f73ca3e7376d49da64f0549bd3998c876f35beabdadd0737d734151b23d6d743",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/auth-token-inspector/SKILL.md": {
-      "installedHash": "sha256:afcfebffe6ec27c6a97daf502b2ed7d702b88805a22aa966491c4063325058b5",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:823f0deb60dd14dec6e1885fa02399d3ed3d371e377494a50b5d44f7494a36a0",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/backlog/SKILL.md": {
       "installedHash": "sha256:50563ed177b03ffc93c0c14847a3ba574de922ddf9aa1539b6468a5b93c6c87d",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/code-review/SKILL.md": {
       "installedHash": "sha256:ff32123a9bee5802b4f2d4d4dacfbbb7c79ffb24231d3505defed1d4e3234766",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/conductor-setup/SKILL.md": {
       "installedHash": "sha256:dc97289668f4333ad3ad762672719867be411caf7abd74670f33efe8c6a7fc2e",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/django-orm/SKILL.md": {
       "installedHash": "sha256:e9569d688eade008919692ee2ee1341eb5da85c646d4f4b2d5b2e35a789fe10a",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/django-testing/SKILL.md": {
       "installedHash": "sha256:9712fdf72ef0f4a2a4582ff7551c8cd67994ff39e8cb547cd4fa7e64bd226904",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/django-uv/SKILL.md": {
-      "installedHash": "sha256:a3946cad42d4d21b528a3d3b5f236037665e414e3164ce1a6fbd756c43d05133",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:08d336e1752c54626394e6850bb998be530cdf00c92ff4a99eeb4924b71ca6cd",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/drizzle-schema-architect/SKILL.md": {
       "installedHash": "sha256:73bc335e4e8d118e51600397215563b3e4d9ff771a1e472042b396f121d16a60",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/evaluation/SKILL.md": {
       "installedHash": "sha256:05ca99c81e280f8624038e2c3027c8f49788d6e2b81478b72f2d5de44685b409",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/fastapi-pydantic-strict/SKILL.md": {
-      "installedHash": "sha256:44eec426c91212bf42fa3066a411a23330fc0a6b6391580450fc9c787b6aedf3",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:4f92a2c7972f7dab7d867683bb78148f484e4c8b01a47c08964ff440b011a9a2",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/find-skills/SKILL.md": {
-      "installedHash": "sha256:1e85f6f9686e145aca4a124e3b704b9bbea9aa87e08515c1e352eee70f6e6e7a",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:1629500e92bd7811093c96738e1b27cd474c8b7452f63704df94f6be498a1ef2",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/jpa-nplusone-detector/SKILL.md": {
       "installedHash": "sha256:19ce67c4f9116f1734f0af4428bdb22d70d4d1668a00337609865766e45bd3da",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/jpa-postgres/SKILL.md": {
-      "installedHash": "sha256:a77c94e1c852452522b91ada9b8372e39006803aa021c433b7b2cd47c97d5127",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:9ba5b0e0e546b135333daacf6b32ce2534c507c37eac77b377ea7c9e2fe1101d",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/laravel-specialist/SKILL.md": {
-      "installedHash": "sha256:eb3c286d02b4a314a1ffd73b796fb433e94d7628783820e9fb6a5eb2f92eda2d",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:32a0200223fbe3939bc41731472d8040679bed57ed9d5db396354578c114040c",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/laravel-specialist/references/eloquent.md": {
       "installedHash": "sha256:2b38872ceacd35e607d577dc26d58a7b8f5c740c4488c68c70b7e71e0be60b2b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/laravel-specialist/references/livewire.md": {
       "installedHash": "sha256:940d3fff5da545ed9f27027c80e1ec03109d6956dd85421d7d7b6ca50563b10c",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/laravel-specialist/references/queues.md": {
       "installedHash": "sha256:2d949cc5d3a37a8ce8582186c7defc6afa1c9288ab96eb150dc77db720cfd134",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/laravel-specialist/references/routing.md": {
       "installedHash": "sha256:108ebc7524de46262914bbfe3a754252858d5029dcc0b91be980fc15329986e1",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/laravel-specialist/references/testing.md": {
       "installedHash": "sha256:ae6bb2b11e4a44146dbaaea437eeb91a3aa28e304139ad0308d5bfcc424d32da",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/livewire-alpine-bridge/SKILL.md": {
-      "installedHash": "sha256:00ca48d60e84ecffaf0df3a83004297999799f52294687419f94ac363a07eab1",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:beb18de5ee572c44c680784ac2900de7b579ffb9bdd7598dbe7eca9058bd064e",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/README.md": {
       "installedHash": "sha256:290844aeeefdd38673d145c7d028645acdb28362598e1ce9f0c9e3928818eae0",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/SKILL.md": {
       "installedHash": "sha256:95de66280782b45552e3709b7892db822b3d6a23e0eb343bd8fc1e8289dc543d",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/examples/framework_implementations.py": {
       "installedHash": "sha256:fb9dd46d037c0900384a69f3edf3f9b13fe12f7eb76a17e21d63375af8074108",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/examples/orchestration_patterns.py": {
       "installedHash": "sha256:40ce94929b83e53665d6d489216b81f3a1b7a4a7901c625c5c6e47b19a194bab",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/scripts/agent_communication.py": {
       "installedHash": "sha256:71c7bb33a97823a42b6790310f7bdbc3dddf6d8c0b824e4a631fbd831ff8aa02",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/scripts/benchmarking.py": {
       "installedHash": "sha256:2324fa946781f81e8793aba0aad2b8ade8cbaf17a78edb33fc3daccbad2ffcda",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/multi-agent-orchestration/scripts/workflow_management.py": {
       "installedHash": "sha256:e0d6aa9eb61f07c0d4f12a8da4d04a6fd7c87f31eab6ce94e196cf729f5312e9",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/nextjs-typescript/SKILL.md": {
-      "installedHash": "sha256:10632ec891e63e736edc915367dce1a1c78fe52af1493b7827905cd6afbfd394",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:f4e5662b6fd6180fa7c1923243be0461ecb955202b78609ba67fa8b63e7a7790",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/openspec/SKILL.md": {
       "installedHash": "sha256:edeefe207753ec86d4daae846b5cf4130f7e014f2caa61441c823c84eac12a32",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/pagespeed-insights/SKILL.md": {
       "installedHash": "sha256:6a7bba6e5e59d1278ed5f515842ae6683ef0f9245c9a10e87c95d10310af3119",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/pagespeed-insights/reference.md": {
       "installedHash": "sha256:afa03220b772ea8d6393f7366bbd6d90200c0b56585ccb2bb714e622af07345f",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/pagespeed-perf/SKILL.md": {
       "installedHash": "sha256:8231d72ca2772ccddcf703a488b88233cbae242b7d613f4bf8c7805e43da66da",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/php-pro/SKILL.md": {
-      "installedHash": "sha256:6aa71a7bd4129ab0bf1921a9402bcb441cd31513ffa10406f539b8959a525d10",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:e83e2227af98b551779a86f5770dc39a2bba1b71ba9d9578084e9bb940bde68f",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/php-pro/references/async-patterns.md": {
       "installedHash": "sha256:3d75c066c70ba0fe18c7e3ccb1063953fc910ee71952a85e04d3ef62492c67a6",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/php-pro/references/laravel-patterns.md": {
       "installedHash": "sha256:39c4e9e9e564a0fcbc1d6bf34dce0fd2e3568f5fca75d40921e7f2eacf6f3a39",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/php-pro/references/modern-php-features.md": {
       "installedHash": "sha256:04a6a64dad160622eb1f8465e842681aad8c97261f39383195566aac59fae159",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/php-pro/references/symfony-patterns.md": {
       "installedHash": "sha256:fa9f01da37e3f0d1981e5ec3af3ea51edf20d4f1ea6e3f85f436ca73ee5a2ba2",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/php-pro/references/testing-quality.md": {
       "installedHash": "sha256:922245444396b5f2aebf1eda3825d616de1f879cd6413d86e9eb30f06c041de0",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/python-django-stack/SKILL.md": {
-      "installedHash": "sha256:22f0260715f8ebdfbbc31b6b4df5f4f96247399bd54dd4d0c8051feb86130ddb",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:141602352181821f175ec230790df3333e01229d60a25ea502d55b73d7d9e79d",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/python-fastapi-stack/SKILL.md": {
-      "installedHash": "sha256:d76ee7654fe74541b52c18b5055207bb4a9497ebcb75a35d9fe6e8a5dbb2a05e",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:01084c9dd961b8609b08c2e235ce4a6fb52db3719a87052a7ec514b66b1256ef",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/python/SKILL.md": {
-      "installedHash": "sha256:f480e6ca5c050bc438875fc451bae6b4382f85d5a31c9e49156fd095dbc11e16",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:d417424a1026eb36c7f156f995ba35793ccbd8589c097f53ef47a096307aa53f",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-ai-llm/SKILL.md": {
-      "installedHash": "sha256:5265a85843e9c6fd75ed698f9b7300e9d3c7321bf9df293d68e4252698099782",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:f36bb414b1fae4a2165b40d32e37e663cad5bda2f960929cfbb129229509b74b",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-blue-team/SKILL.md": {
-      "installedHash": "sha256:2ec5a37566451d7bfba7a7f2b8020b93acfc188d3280efcb1fda3ca712c8cc71",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:786bdcd436f8ffb1021c6df1950183b13f3bcd3769138435848240dda24c05cb",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-cloud/SKILL.md": {
-      "installedHash": "sha256:e323d30648ab2983e8a6bd6a2c04763a4877448a1047ae8e62fde725e08b5a1d",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:60ac1be7c873f0ab9ad1f7a640816a00052ef05dd00d2307da881687368743c6",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-crypto/SKILL.md": {
-      "installedHash": "sha256:681b33d7c973abdddbf4935448ab5d8321d980b12a6ea69209f6b411ae11f8e9",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:a5e08d2aa0bf19a3c7746bbbddb6ea96514397b2ff12dd8ef195a8099e74b9a7",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-exploit-dev/SKILL.md": {
-      "installedHash": "sha256:04cf5854faf852fd26b785624a7e9008e01a4d708ae27b615f66e85428554594",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:3dbfeccc95ad0577dee923c9c34fff6fd291962779ca41067c41f656aa88c9dd",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-grc/SKILL.md": {
-      "installedHash": "sha256:b581f54f09c2695dc103bbfd00ca2f55e33b4c2cd0455cb32b0ca8ecb217cc09",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:b2c76fb1d459497054588bff554221a7b9c957fead63d8bf52ad114706fd0df2",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-incident-response/SKILL.md": {
-      "installedHash": "sha256:b7768e63c4a583e18da98c38d0bc86f460f8a12dcf36968035f7bf478bb092cb",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:6115f02fd0bacc31bd6c8bcd39835f02ed2d25f5bab4d30599da6080b6a2ecd0",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-log-analysis/SKILL.md": {
-      "installedHash": "sha256:a7e89999e4b389eb40f136acbbd5a57403fcd3ea1f463eb3c1d64ed84a551459",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:e65a1da4b48f907e5b7b54a89edf6d3c13fdebd5a6d55defdc25bb13fd0f80d1",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-malware-analysis/SKILL.md": {
-      "installedHash": "sha256:f5d7b4ac66e1dd73721230a1c27b83ab58ecf40f3da2e2de06232448eed5871c",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:8bb31b882393a90b74d29cc1ae093aefab11963c2f1e21b3127122ef918ae164",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-mobile/SKILL.md": {
-      "installedHash": "sha256:2cbda01fffbe628fac27a0426d1dbc71fddad7f8fb52ec8d88b6c49ec7848f77",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:d2a452e47eab32791f1f77ed5bf4562968aa990039830b1ff885e7c6dfe5f292",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-network/SKILL.md": {
-      "installedHash": "sha256:f0dd1e7cb84310a0a55ac7dbef6defa4fffd621a89f2e8a671685189cce9583c",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:965a240c79f1883823cbbb2fc313249c17d07006ecf41d7fc02c94e545049f9b",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-ot-ics/SKILL.md": {
-      "installedHash": "sha256:b77c64a31fb0af79034fe4ad3194831749833f3a3f6a35b30808db13478edede",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:8d7d5d4d6aa1569915a8793da8912192f04ebc4becc6968d6b6df440097a153c",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-recon/SKILL.md": {
-      "installedHash": "sha256:07617fba79641e566ab5ee7bcb1f68145f91ac3da3e234b9bcc3ea8b9a2b9f17",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:eeba03c73f77816af143401b3d826dbdb0c8bf445f7b1b8ef625f0954f349c42",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-red-team/SKILL.md": {
-      "installedHash": "sha256:36bc9bec67f34eba4e576271b25625f640a1879de508837fed3cbe59cf5069da",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:26aadad816a58f8a4961e5cf2849849fcccbe913b1510d787e3d6af2191897a0",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-reverse-engineering/SKILL.md": {
-      "installedHash": "sha256:8cb11a8b42a957d9121fc6d89905b12ea883ae531ee1a50ed9a6697b677e7d6b",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:890b0285f5ef3622a723541ed28559f018e087c1f7bee11f963e2407dd041603",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-soc-automation/SKILL.md": {
-      "installedHash": "sha256:d3191afe648a2e575f65e696d414191e378ff09f3603ff8fc0f007d20a7fe6fc",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:3520c3f79a0e13d2dfcb63d77496789c4639ba14cd7b2f5f30e8de9bb08a7e08",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-threat-hunting/SKILL.md": {
-      "installedHash": "sha256:c518ff01e3af9ad6d8bce96efd240ff9eeb2fe44a209b272f6fa8c9a4d6b288a",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:085685029fa660681be878852d85e9f147e2b335227bf89db04c410515920783",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-vuln-assessment/SKILL.md": {
-      "installedHash": "sha256:0354a0a8648520c8a472085f33e3dd57355a4d42b9a35ecf40da57102ad61be9",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:e9457e837b2df1f3a6121afa782fc3bc9cb133b474e1575947c73cdd4e0c5d62",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security-web/SKILL.md": {
-      "installedHash": "sha256:8b5fb269d8cb7c66d84b06adef97b7d3cf32ad958bd2f93500d3bc6fd7837664",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:df3572e10bf201e12d55d151336b478ab5fb8fa53478e7707d7b01683226c727",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/security/SKILL.md": {
       "installedHash": "sha256:849a5c022eee607e291d524c676f9d0a488f195bd0455dbf04b956a97cafdf6f",
@@ -2841,95 +2841,95 @@
     },
     ".agents/skills/seo-analytics-injector/SKILL.md": {
       "installedHash": "sha256:d635e11fb7af7b634cdd73be44872607c82f39eb3212469b554907a227e085f6",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/spring-auth-auditor/SKILL.md": {
       "installedHash": "sha256:5173fcee8d19061d9c95ff309eeefd27ec45bf5826ed4915040830d7ea0d79f3",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/spring-boot-feature/SKILL.md": {
-      "installedHash": "sha256:9b930e1fa0f4449ae113b8d4603a5b59372558c1b290149a0219ece87256a248",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:45196e995739a1eb13e38ab12b4e4ef95954f25de1db5b928c995faed59213d3",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/spring-boot-kotlin/SKILL.md": {
-      "installedHash": "sha256:3b3de548748b53a8faad2253b49746cc6418bd7b31a63486e01a7c7b4630023b",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:58f2f7f69b649bd9aee624a1d432a90aeaaa8c268e65af31f9a0d6e3a50a4a55",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/spring-boot-testing-strategy/SKILL.md": {
       "installedHash": "sha256:447d3f98ee2f2f19a0ff3b91ed7d3ccd42528fbaa2ce52c55d546aa7d2700dd3",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/sqlalchemy/SKILL.md": {
       "installedHash": "sha256:01b72ec47cd8f00dcdd48cfa38b021095f6f39b416196e2cf16b4dcb233ecfb2",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/tailwind-responsive-auditor/SKILL.md": {
       "installedHash": "sha256:8d65072dc138b92680b506f339dcd5d6890c98bef6a7cba26c40464b7f938562",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/tdd-mutation-tester/SKILL.md": {
       "installedHash": "sha256:41ec0304509df921b7e5622d6407a8e3ef818303f8073d41ab3ea8e28befa111",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/testing-tdd/SKILL.md": {
       "installedHash": "sha256:7c25ac9b4f02d601e13198d5eff431d6b59f4125268bbd31ccfb5948a6e298dd",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/using-cc-skills/SKILL.md": {
-      "installedHash": "sha256:a7364e48b357137032a6ea4157d889f93101b2edddda0e3bcbdc030fe83f1058",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:7b6cc556fb4305acab6b55d3b4ccd8c64438e9a851cf827f996d0768a7d6f9f9",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/web-design-engineering/SKILL.md": {
       "installedHash": "sha256:e54a060ec7107b386beaeb381d26e2c3aa455ea2a96d35eeefff853d50e1a731",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/workflow-orchestration-patterns/SKILL.md": {
       "installedHash": "sha256:f4418f98189bd89d7b801ec65df48b53caa1c555a23f1d9684799415818f1024",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/workflow-orchestration-patterns/references/details.md": {
       "installedHash": "sha256:f904309ab60916d3e6943a2c35ffeadc48ddfa6a3defdd8da5472926ba8887cb",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-api-contract/SKILL.md": {
-      "installedHash": "sha256:d7a7dc4fa99e3c8639377fe78b5818b9329cb66514b015bde74a6d94d80149f1",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:205a5b168c9238dc423a49ed38cca9161c54c97ebe5c20bbf108468c49a046cd",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-db-migration/SKILL.md": {
-      "installedHash": "sha256:c1c4e9b324af7aab54f54c6cc983b88ad387a9af308745127b1a4474501f09ec",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:3d08dedaa5a1f8da01eba2e34fcabce5a87ffc6191dee024b825ba797986bc23",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-feature/SKILL.md": {
-      "installedHash": "sha256:f6c6abb59e45dab4bf6c6fe5a4bb466d272572acfc2d77f426f67d5c38b7dc87",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:74585061f1efc4bce44401ca8262ce0f6e7027e8ab52676afdc965fd0463e5cd",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-fix/SKILL.md": {
-      "installedHash": "sha256:f4077cd625e2bc0710f3656a21a712c1bba8b6e9230dd86e471aca927d56de5f",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:5c5fe60a134da8d441c3573db74cd9d9e244990d63b38365d346cdf1ae8ca978",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-pagespeed/SKILL.md": {
-      "installedHash": "sha256:8ed71287a1d821e98cebda6262e5d1b59d0553256225d1da8d53d07caccb25d0",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:12cfc14448dbc89cd54fa22003e2af929cb6a1c8be20bfc1eb1f7bbe637934a8",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-refactor/SKILL.md": {
-      "installedHash": "sha256:f128a11a9361569212093337ff17be1e5b9f67508f28f8ad879258ea8e0ffff9",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:7897b73a76b01ad8170b4aab3d3adbb6617f45a41dc95ca670b6aa837e3f5711",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-review/SKILL.md": {
-      "installedHash": "sha256:8f38d7c0677b8e5316954d8add0645b1ddcd1f9d0be680459876182c56cb1dd7",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:a9e303743babe23f1405ae55f8350bab74349f280af604a747e273fd68f6021d",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-spec-mutation/SKILL.md": {
-      "installedHash": "sha256:cb857e35cf9e16071de3b62377c8a171789a1744a1f8b9cfb75687206322aacb",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:a453e8da96d7bda4f8b1243059dfa238a8f9cbd0b0364665d6a08ec97bc70f6e",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-tdd-cycle/SKILL.md": {
-      "installedHash": "sha256:711af4138af693c9044d58e6114a072eaf95701c7a65157eb2318f8ca6f79fa6",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:c4cb43cbe00136fb8fb47727081d10f28ff835f021f5afb945ef58da988a7c2c",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/cc-test-plan/SKILL.md": {
-      "installedHash": "sha256:93c1d69220e251d409010b06bee36e29319424ec0cd50941ed1805bdb3f635c8",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:688bef3acb35bd33203739a8bb22cf7b1128459945ea4f18c51615e6b43d6f4c",
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/commit/SKILL.md": {
       "installedHash": "sha256:c601f779bcaa86f56d9250183e5df8bbe9faeda53d7d05473c05549e02a47604",
@@ -3072,8 +3072,8 @@
       "sourceVersion": "1.8.0"
     },
     ".pi/prompts/cc-council.md": {
-      "installedHash": "sha256:ac9da0516e1f60b53356b3afcc358b933e1b6ee446e3f827ceb02252d92aab17",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:3ac0a712db5cc9d1289b1589920f1dbbbbf59a98477b4b8e3222a02c36b91b94",
+      "sourceVersion": "1.11.5"
     },
     ".pi/prompts/cc-db-migration.md": {
       "installedHash": "sha256:0f2109daf64c3afadc751ec7b51b3f56f1e0a810c240a5f461360a039f734c27",
@@ -3361,91 +3361,91 @@
     },
     ".opencode/agents/council-lead.md": {
       "installedHash": "sha256:d04028506c839d508fa03440eacf66b8b18143d8b4d8960e29cb43b2c24a1f35",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".opencode/agents/council-architect.md": {
       "installedHash": "sha256:d807649aa65ceae74b467fa9e1f0c34e80eeb1b6c3ba3530668e40ec1993c26f",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".opencode/agents/council-product.md": {
       "installedHash": "sha256:efdf8868fbbbfe8dab2ad0ebe7fcad0daf8ef4c8468c770e450318ee94729fed",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".opencode/agents/council-delivery.md": {
       "installedHash": "sha256:278c0ecb67a1a81b096f26652ff9e9a27b263b295161d9cb7e2756722be05386",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".opencode/agents/council-data-ops.md": {
       "installedHash": "sha256:7f22c600657fe8c9c654b538ca5f463f2f06dd5eed1ca643daac5fa6df5279fc",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".opencode/agents/council-security-reviewer.md": {
       "installedHash": "sha256:664ee68be69d5bcc46f903deadb34fa2fd7c4d9f9e184afef6e69d719da94403",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".opencode/agents/council-devil.md": {
       "installedHash": "sha256:c333d8db4012ff325d81effd1e7e78dfc0b53f585f5f8041e045b9be0415480d",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/skills/council/SKILL.md": {
       "installedHash": "sha256:c7958cfd8bf51a7e256383389f13fb4e4f269ef14d5d38d34f35ee2d6ab990a7",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/agents/council-architect.md": {
       "installedHash": "sha256:776aba30d0dce692ee6c63ea63576d5426e800ae8552088e2e72c26b8d7e7e1b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/agents/council-product.md": {
       "installedHash": "sha256:668bff277eb8420419464da07e41e898229e95bba17485551f1c276c1cb103fc",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/agents/council-delivery.md": {
       "installedHash": "sha256:dbaee270cc34ab527ea954b6a01cb10cf8384423c632e7cb80b5eaf95a284fe7",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/agents/council-data-ops.md": {
       "installedHash": "sha256:2e4bd12d256eee801e2e4581117c1e2d7b3fdbebf2e99c75d1c4a0eda26f08af",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/agents/council-security-reviewer.md": {
       "installedHash": "sha256:10cdf3f56e3cbf22e5ef0f1ada2062f7b17f9f9632c739c061a1e8378952a6a2",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/agents/council-devil.md": {
       "installedHash": "sha256:3f51119df46eaff62a8191cbad750f4201fd311cccf014fcf26441ea2a027ded",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".claude/commands/cc-council.md": {
       "installedHash": "sha256:7eca89debdce4e8e39e6704d29795150f43ce54e46f07a009015b56442811706",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/config.toml": {
       "installedHash": "sha256:80099278efc75d698c6a19ddf7e01818d0efa52b9f369514eb681d62d5e71fc9",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/agents/council_architect.toml": {
       "installedHash": "sha256:596f2bef2e5a562136cdb2dcb8f1fd0de36be2970e7590834cb198b83b576466",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/agents/council_product.toml": {
       "installedHash": "sha256:c09fdd4a96ce4c6af000ad7f3e4cebcf20299a85ceaafaff5d9926e13700596a",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/agents/council_delivery.toml": {
       "installedHash": "sha256:91301424c22c3050516d5f78b29779fdab4587060deee61b59641d5ec38f83e9",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/agents/council_data-ops.toml": {
       "installedHash": "sha256:65c8363884383c03b5f3a3e99d76a623dc493fe6fd29170dd956fd3db522cc8f",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/agents/council_security-reviewer.toml": {
       "installedHash": "sha256:9ec3b41688ecd8a44fcee4517df4fba92e7b5c521dd96c73bb742004fa35d104",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/agents/council_devil.toml": {
       "installedHash": "sha256:f0f686b089be6d5405559b734e9ed3d7e959ff9bbdd390584638c6a11bbdf393",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".codex/skills/council/SKILL.md": {
       "installedHash": "sha256:75f30e2cfeedb05b2a04116d863c7405eac2347bcd87dbc1f76a011e8e4e058b",
@@ -3453,63 +3453,63 @@
     },
     ".gemini/skills/council/SKILL.md": {
       "installedHash": "sha256:619d2e60d5b1ce3a815b3de42e7ec4141ada7f3e12ca016460bc04431efffc1b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".gemini/agents/council-architect.md": {
       "installedHash": "sha256:776aba30d0dce692ee6c63ea63576d5426e800ae8552088e2e72c26b8d7e7e1b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".gemini/agents/council-product.md": {
       "installedHash": "sha256:668bff277eb8420419464da07e41e898229e95bba17485551f1c276c1cb103fc",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".gemini/agents/council-delivery.md": {
       "installedHash": "sha256:dbaee270cc34ab527ea954b6a01cb10cf8384423c632e7cb80b5eaf95a284fe7",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".gemini/agents/council-data-ops.md": {
       "installedHash": "sha256:2e4bd12d256eee801e2e4581117c1e2d7b3fdbebf2e99c75d1c4a0eda26f08af",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".gemini/agents/council-security-reviewer.md": {
       "installedHash": "sha256:10cdf3f56e3cbf22e5ef0f1ada2062f7b17f9f9632c739c061a1e8378952a6a2",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".gemini/agents/council-devil.md": {
       "installedHash": "sha256:3f51119df46eaff62a8191cbad750f4201fd311cccf014fcf26441ea2a027ded",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/skills/council/SKILL.md": {
       "installedHash": "sha256:c1a79ff3bddecdb95cb55a6f4033a282e1e042948c7ba7554da558390aece5eb",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/agents/council-architect.md": {
       "installedHash": "sha256:776aba30d0dce692ee6c63ea63576d5426e800ae8552088e2e72c26b8d7e7e1b",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/agents/council-product.md": {
       "installedHash": "sha256:668bff277eb8420419464da07e41e898229e95bba17485551f1c276c1cb103fc",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/agents/council-delivery.md": {
       "installedHash": "sha256:dbaee270cc34ab527ea954b6a01cb10cf8384423c632e7cb80b5eaf95a284fe7",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/agents/council-data-ops.md": {
       "installedHash": "sha256:2e4bd12d256eee801e2e4581117c1e2d7b3fdbebf2e99c75d1c4a0eda26f08af",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/agents/council-security-reviewer.md": {
       "installedHash": "sha256:10cdf3f56e3cbf22e5ef0f1ada2062f7b17f9f9632c739c061a1e8378952a6a2",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".cursor/agents/council-devil.md": {
       "installedHash": "sha256:3f51119df46eaff62a8191cbad750f4201fd311cccf014fcf26441ea2a027ded",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/council/SKILL.md": {
-      "installedHash": "sha256:340cd05bae3ab9becbf022f0073180d47ecd5108393d74bd5df582e5bf19b8aa",
-      "sourceVersion": "1.8.0"
+      "installedHash": "sha256:9510a3b0680f62e309bbfc57ebf32b4e61e4c1783aaabe062e7053edd2906b8e",
+      "sourceVersion": "1.11.5"
     },
     ".muse/hooks.json": {
       "installedHash": "sha256:ed1cfd73c8a1e579f7d238d770aec2b9b60c818de05c510d26d7f3effebcba15",
@@ -3601,19 +3601,183 @@
     },
     ".agents/skills/database-migrations/SKILL.md": {
       "installedHash": "sha256:57f6540c30216c6bcc3280d19c3e78bc297b5572c1b2d80679d117c44deb7c24",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/rust-async/SKILL.md": {
       "installedHash": "sha256:9b88e55c9adfbc8ee1083fd1a3d4afca3b8b5830ad590cb09edbded670cfbfe9",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/rust-engineering/SKILL.md": {
       "installedHash": "sha256:8c54ba3b987bda4bb958c3bd4c1b2a00fb450a9a7a36dc26ffdc2e07da11cd0c",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
     },
     ".agents/skills/rust-sqlx/SKILL.md": {
       "installedHash": "sha256:a10ac3615a713ae7568b2f16667d52cf9911f7ecbcc990ad1d5764f4ee194db0",
-      "sourceVersion": "1.8.0"
+      "sourceVersion": "1.11.5"
+    },
+    ".codeconductor/presets/policy.yml": {
+      "installedHash": "sha256:14d12e725c9c6ca61b43324ab5bdb861762eff6b47c7046cdb681c80c5c784b5",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-backlog/SKILL.md": {
+      "installedHash": "sha256:b62f5e015ba8388179779d2bac29792385b7f06d6f3fd7b8e26d0f1f89ea7483",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-build/SKILL.md": {
+      "installedHash": "sha256:a28e55362f801e9d2ef72d9136b94ce7ce6af6871e39350da47457bb4f81d84f",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-clarify/SKILL.md": {
+      "installedHash": "sha256:e48d52b788b9e5c133eadf38de0d7e8290962bc4187f166cd7aa1a4cc05572a5",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-code-secure/SKILL.md": {
+      "installedHash": "sha256:4f864edf7a944537f69ab4afb663cef090ffbb25da56b44df499c7e1025ef101",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-council/SKILL.md": {
+      "installedHash": "sha256:906c82d23659d20124d6a3c7edc44d40a25d86240e00367a590d59ba2a4f0219",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-explore/SKILL.md": {
+      "installedHash": "sha256:2cb7aed3f14776ae9a3594ac399f3e5a4dc404b0ef273bc7b98e3614dcfc93f0",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-handoff/SKILL.md": {
+      "installedHash": "sha256:633447c3adaf7c74d19efe3d79e755ae7d6a8a2131742391295d81d362c6f223",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-iterative/SKILL.md": {
+      "installedHash": "sha256:d7a04ac42f1ace3cf373c1904a2a1b34c2f0298b6b5b8b9c9c68454315b7f63c",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-odd/SKILL.md": {
+      "installedHash": "sha256:97bf03a18a89e7209e9080106ea4355c091818b0d679f31b63a75dd038b86f57",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-openspec/SKILL.md": {
+      "installedHash": "sha256:7f2c238ad48455b9fad83ad12c0f9041e2f28830528dda0c52890717d0699369",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-plan/SKILL.md": {
+      "installedHash": "sha256:64511d5d7df42fcaf5dc54987ba074bae8b3b0145b9754a46c1b245367007335",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-prototype/SKILL.md": {
+      "installedHash": "sha256:93fdf0e5e88b8ba1955e174e07aa82dfd0794f628f9cd6fd4f25aab8465fe75f",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-scorecard/SKILL.md": {
+      "installedHash": "sha256:93d5e7e0c10d6026613785ea59cd5029b54896714b149699acfad507a1a7b6a2",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-security/SKILL.md": {
+      "installedHash": "sha256:c82b1ecb9c845a73774b60cda82267ace3fd5ac04dc77ebadd53752694e1aefb",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/cc-triage/SKILL.md": {
+      "installedHash": "sha256:60b6ea1da5918a7f13a525c86d85225ad7904356819663db21f50ea9f14606e6",
+      "sourceVersion": "1.11.5"
+    },
+    ".agents/skills/testing-strategy/SKILL.md": {
+      "installedHash": "sha256:1fdace9a3bc5fabdfba9ca459c926cd0850c729c2aef341f1af60c2bed638f7b",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-architect.toml": {
+      "installedHash": "sha256:46a73419c51c0560e48c09528748a5c7adc5e3860b89ec432f1928c94da68c73",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-complexity-auditor.toml": {
+      "installedHash": "sha256:877436e69b7b12961c63e925f14c2962f27367b08a4c081a3c2beae6d8b1eeca",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-contract-builder.toml": {
+      "installedHash": "sha256:6cbb8a75c589b56d33c04b6c0e04c0c2bed33ae90a66565ebb8a2031330fc0f5",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-devil.toml": {
+      "installedHash": "sha256:12f575d548459f3156b8f08816a80d8a051302f8eb2ee00a3461722f8d8a17ee",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-docs.toml": {
+      "installedHash": "sha256:63e44241d5fed06da85005bca519ae4bfe95b33ba1f7ae84a26071da7af3ee45",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-goal-planner.toml": {
+      "installedHash": "sha256:0dc25cc279c351e8fcfce44210c800d8eb3bd57d16226ba9b5fbcde95ca5eb06",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-implementer.toml": {
+      "installedHash": "sha256:1a3dc9686ac6a123972d890ca45cb75835d0eed6a79ab48601c643f9cf3b44b1",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-orchestrator.toml": {
+      "installedHash": "sha256:2adb7b491bbd5262948e0b221d5310368b45b1f02fab13e52dd45bfb582637df",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-planner.toml": {
+      "installedHash": "sha256:4c72308306a4f78004eccad0252d0bc3934eaa1e7da66364c9a3ba34ed60b949",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-repo-explorer.toml": {
+      "installedHash": "sha256:0e706602dca4872dfd414987e0b394159fd251959ee25de6b8ca89eaa1901484",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-reviewer.toml": {
+      "installedHash": "sha256:12ef7e252906e359ac9a9bd3aeda8737b82741eb0246caa6ca89d46b8d9b689b",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-security-reviewer.toml": {
+      "installedHash": "sha256:81429f8cc56b7b47f9f7facc4c41e1e15587df829435af5395b6ac96bb08fa66",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-task-coach.toml": {
+      "installedHash": "sha256:cc99419011e0ad56efe8791637e1ba6309f5fe4d0418f223f83ccce3c613e523",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/agents/cc-tester.toml": {
+      "installedHash": "sha256:e67dd15740742f6db69b92573cb87c8e30709c7c5e3590ad6455f444e15ccc60",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-api-contract.md": {
+      "installedHash": "sha256:3e52afe7f48df417b9ccd51d8b641591edb6449d580684ff9ac5488c56d2bd0d",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-db-migration.md": {
+      "installedHash": "sha256:bf2f34ce51385c3fd48226f1140eb7da079e7390341f50055292fe9db61284c8",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-feature.md": {
+      "installedHash": "sha256:0ef0ea01127a47f8b6d495034cfeb56720cf1bd3fabed21550f62cf68e68a0d7",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-fix.md": {
+      "installedHash": "sha256:9f289ec598cfe9233988784464527cb68e15e7d27946210ef404c55866e52559",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-pagespeed.md": {
+      "installedHash": "sha256:cf2c669a5b20bdb2a1ec769acbdb1bdd033c06e3033bf2406d5de978d4a8f9f7",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-refactor.md": {
+      "installedHash": "sha256:26bcd15e21aed1b6cd7df3f2e7fbdc1bb33fa6b84a375840c0ec60771a1efa8f",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-review.md": {
+      "installedHash": "sha256:7a7de94c3c57528bc41c8cb281a2a94bd6e47869dadbd938386ad9e20b133afa",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-spec-mutation.md": {
+      "installedHash": "sha256:b76aae2e371979ad313d29a4935e570b8f7d6b7547187b42dca50a7a8de0a154",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-tdd-cycle.md": {
+      "installedHash": "sha256:7a7e1ef2b168ff5d8e75c969dc6f1fe2b2f590fe65c43b009acdf2990d8334d7",
+      "sourceVersion": "1.11.5"
+    },
+    ".codex/workflows/cc-test-plan.md": {
+      "installedHash": "sha256:f0042fae9226f4c9948a6eecc7302f5049fc27539952c39ec213f950aaa6c427",
+      "sourceVersion": "1.11.5"
     }
   }
 }

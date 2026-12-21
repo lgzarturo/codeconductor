@@ -110,7 +110,9 @@ class User(
 
 ### Soft Delete
 
-Do not delete rows — mark them as deleted and filter them transparently.
+Use soft delete only when retention, recovery, or audit requirements call for
+it. Preserve the existing deletion contract; hard deletion may be required for
+privacy or data lifecycle policies. The following is a soft-delete example.
 
 ```kotlin
 @Entity
@@ -164,7 +166,9 @@ var description: String
 
 ### Indexes
 
-Define indexes on the entity, not in migration scripts, for searchable fields.
+For projects managed by Flyway, migrations own the deployed indexes. Entity
+annotations may document matching schema intent; do not rely on annotations to
+create production indexes or add an index without a query need.
 
 ```kotlin
 @Entity
@@ -238,7 +242,9 @@ fetch eagerly with `JOIN FETCH` when needed.
 
 ### Many-to-Many
 
-Do not use `@ManyToMany` directly. Use a join entity with explicit fields.
+Use a join entity when the relationship has its own attributes, lifecycle, or
+query requirements. A plain `@ManyToMany` can suffice for a simple association;
+do not add a join entity for hypothetical fields.
 
 ```kotlin
 // bad — opaque join table, no room for additional fields

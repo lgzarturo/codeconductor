@@ -5,7 +5,7 @@ description:
   deterministic template matching for multi-step workflows.
 effort: low
 mode: subagent
-model: "claude-4.5-haiku-thinking"
+model: "claude-haiku-5-5-thinking-high"
 temperature: 0.1
 tools: read, find, grep
 permission:
@@ -22,12 +22,12 @@ permission:
 # Model Selection
 | Provider | Model | Use Case |
 |----------|-------|----------|
-| Claude | claude-haiku-4-5-20251001 | Fast — graph planning |
+| Claude | claude-haiku-5-5 | Fast — graph planning |
 | OpenCode Go | opencode-go/deepseek-v4.1-flash | Primary |
-| Gemini | gemini-3.7-flash | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
-| Cursor | claude-4.5-haiku-thinking | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Gemini | gemini-4-hydrogen | Alternative |
+| Codex | gpt-6-luna | Alternative |
+| Cursor | claude-haiku-5-5-thinking-high | Primary |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — goal-planner v1.0.0
 

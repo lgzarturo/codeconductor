@@ -2,7 +2,8 @@
 id: auth-token-inspector
 name: auth-token-inspector
 description: >
-  Audits token storage mechanisms to prevent XSS-based JWT theft.
+  Review browser session/JWT storage and XSS theft risks when authentication
+  storage is in scope. Native mobile credential storage belongs to security-mobile.
 user-invokable: true
 license: MIT
 metadata:

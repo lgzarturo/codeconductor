@@ -16,6 +16,14 @@ Describe what you want to refactor and why. Include:
 - The motivation (performance, readability, architectural alignment, etc.)
 - Known risk areas or dependencies
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
 ## Prerequisite — Test coverage check
@@ -39,7 +47,7 @@ If coverage is insufficient:
 Command: `refactor` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile refactor --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command refactor --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command refactor "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command refactor --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
 
@@ -97,7 +105,7 @@ Proceed to Step 3b.
 ## Step 3a — Implementation, low-risk (implementer)
 
 Invoke `implementer` with the approved Refactor Plan.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must:
 

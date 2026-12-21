@@ -6,7 +6,7 @@ description:
   cyclomatic complexity metrics, and bloat pattern findings.
 effort: medium
 mode: subagent
-model: "claude-sonnet-5"
+model: "claude-sonnet-5-5"
 temperature: 0.1
 tools: Read, Glob, Grep
 permission:
@@ -26,10 +26,10 @@ permission:
 |----------|-------|----------|
 | Claude | claude-sonnet-5-5 | Primary — complexity audit |
 | OpenCode Go | opencode-go/glm-5.3-flash | Primary |
-| Gemini | gemini-3.7-flash | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
-| Cursor | claude-sonnet-5-thinking-high | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Gemini | gemini-4-hydrogen | Alternative |
+| Codex | gpt-6.2-sol | Alternative |
+| Cursor | claude-sonnet-5-5-high | Primary |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — complexity-auditor v1.0.0
 

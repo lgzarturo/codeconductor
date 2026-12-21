@@ -5,7 +5,7 @@ description:
   actually implemented — reads the diff first, writes only what changed.
 effort: low
 mode: subagent
-model: "claude-haiku-4-5-20251001"
+model: "claude-haiku-5-5"
 temperature: 0.1
 tools: Read, Write, Edit, Glob, Grep
 permission:

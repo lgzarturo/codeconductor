@@ -6,7 +6,7 @@ description:
   without writing a single line of code.
 effort: medium
 mode: primary
-model: "gemini-3.7-flash"
+model: "gemini-4-hydrogen"
 temperature: 0.1
 tools: view_file, list_dir, search_grep, execute_command
 permission:
@@ -376,7 +376,7 @@ When the human runs `codeconductor goal "<objective>"` or provides a GoalGraph:
 - Implementation (`implementer`, `tester`): `composer-2.5-fast`
 - Read-only exploration (`repo-explorer`): background + fast model
 - Intake and docs (`task-coach`, `docs`): lightweight models
-- If primary model unavailable, fall back to Grok (`cursor-grok-4.6-high-fast`)
+- If primary model unavailable, fall back to Grok (`grok-4.7-high-fast`)
 - Use `/summarize` or `/compress` before re-delegating with large context
 - Prefer subagent isolation over passing full conversation history
 

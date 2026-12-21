@@ -5,7 +5,7 @@ description:
   invented architecture — and runs tests before declaring done.
 effort: medium
 mode: subagent
-model: "claude-sonnet-5"
+model: "claude-sonnet-5-5"
 temperature: 0.1
 tools: Read, Write, Edit, Bash, Glob, Grep
 permission:
@@ -38,10 +38,10 @@ permission:
 |----------|-------|----------|
 | Claude | claude-sonnet-5-5 | Default — code implementation |
 | OpenCode Go | opencode-go/mimo-v2.6-flash | Best — reasoning for code |
-| Gemini | gemini-3.7-flash | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
+| Gemini | gemini-4-hydrogen | Alternative |
+| Codex | gpt-6.2-sol | Alternative |
 | Cursor | composer-2.5-fast | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — implementer v1.0.0
 

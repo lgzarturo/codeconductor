@@ -381,6 +381,11 @@ except InsufficientStockException as e:
 
 ## Architecture Patterns
 
+Follow the existing framework and project boundaries. The examples below are
+options for repeated domain behavior or data-access seams, not required layers
+for every Python task. Django managers/querysets and direct ORM access may
+already provide the needed boundary; do not wrap them without a concrete need.
+
 ### Repository Pattern
 
 Abstract data access:

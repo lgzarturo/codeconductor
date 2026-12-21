@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Always use for high-risk tasks touching auth, payment, credentials, injection vectors, or supply-chain dependencies. Performs deep security analysis with veto authority.
-model: "claude-opus-5-thinking-high"
+model: "claude-opus-5-5-high"
 readonly: true
 is_background: false
 ---

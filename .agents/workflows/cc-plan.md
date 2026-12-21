@@ -19,8 +19,8 @@ Do not choose a reasoning effort. Do not estimate calendar time. Do not write
 Command: `plan` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile plan --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command plan --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
-3. Run `npx cc-codeconductor ccep evaluate --command plan --input <clarify.json> --output json` only after the clarify phase. If `stop` is true, show the question and wait for human input. Do not evaluate the draft phase. Draft must not set `needsConfirmation`.
+2. Run once: `npx cc-codeconductor ccep bundle --command plan "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
+3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command plan --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
 
 ---

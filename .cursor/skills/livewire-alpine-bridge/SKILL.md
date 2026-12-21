@@ -2,7 +2,9 @@
 id: livewire-alpine-bridge
 name: livewire-alpine-bridge
 description: >
-  Schedules reactive frontend states cleanly using entangle directives in PHP and JS.
+  Review state ownership and synchronization between Livewire and Alpine.js
+  components. Use for shared reactive state or excess requests; check the
+  installed Livewire version before choosing entangle and binding modifiers.
 user-invokable: true
 license: MIT
 metadata:

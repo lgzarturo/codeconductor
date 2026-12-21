@@ -4,7 +4,9 @@ name: python-django-stack
 description: >
   Python and Django conventions for multi-tenant SaaS POS projects:
   views, services, naming, JSON APIs, PDFs, and cart patterns.
-  Trigger: When writing any view, service, API endpoint, or model code in apps/.
+  Use for Django multi-tenant POS views, services, APIs, or models. Apply these
+  POS conventions only when the project uses them; generic apps/ paths alone
+  do not activate this skill.
 
 user-invokable: true
 license: MIT
@@ -49,6 +51,10 @@ paths:
   - "**/*.py"
 ---
 ## When to Use
+
+These examples target Django multi-tenant POS applications. Match the existing
+view style, pagination contract, and app boundaries; do not impose a POS domain
+or service layer on an unrelated Django project.
 
 - Writing any new view, service method, or API endpoint
 - Designing a new feature and deciding where logic lives

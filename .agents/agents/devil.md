@@ -5,7 +5,7 @@ description:
   surface the strongest objections before code ships. Never writes code.
 effort: high
 mode: subagent
-model: "claude-opus-5"
+model: "claude-opus-5-5"
 temperature: 0.2
 tools: Read, Glob, Grep, Bash
 permission:

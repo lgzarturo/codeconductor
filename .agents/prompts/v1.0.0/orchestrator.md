@@ -6,7 +6,7 @@ description:
   without writing a single line of code.
 effort: medium
 mode: primary
-model: "claude-sonnet-5"
+model: "claude-sonnet-5-5"
 temperature: 0.1
 tools: Read, Glob, Grep, Bash
 permission:
@@ -31,10 +31,10 @@ permission:
 |----------|-------|----------|
 | Claude | claude-sonnet-5-5 | Default — coordination, routing |
 | OpenCode Go | opencode-go/deepseek-v4.1-flash | Complex routing, delegation |
-| Gemini | gemini-3.7-flash | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
+| Gemini | gemini-4-hydrogen | Alternative |
+| Codex | gpt-6.2-sol | Alternative |
 | Cursor | composer-2.5 | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — orchestrator v1.0.0
 
@@ -387,7 +387,7 @@ When the human runs `codeconductor goal "<objective>"` or provides a GoalGraph:
 - Implementation (`implementer`, `tester`): `composer-2.5-fast`
 - Read-only exploration (`repo-explorer`): background + fast model
 - Intake and docs (`task-coach`, `docs`): lightweight models
-- If primary model unavailable, fall back to Grok (`cursor-grok-4.6-high-fast`)
+- If primary model unavailable, fall back to Grok (`grok-4.7-high-fast`)
 - Use `/summarize` or `/compress` before re-delegating with large context
 - Prefer subagent isolation over passing full conversation history
 

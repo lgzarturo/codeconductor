@@ -1,7 +1,7 @@
 ---
 name: contract-builder
 description: Use for spec-before-implementation — API contracts, OpenAPI, JSON Schema, or TypeScript interfaces in the DDD→SDD→TDD pipeline.
-model: "claude-sonnet-5-thinking-high"
+model: "claude-sonnet-5-5-high"
 readonly: true
 is_background: false
 ---

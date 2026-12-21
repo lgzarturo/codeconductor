@@ -6,7 +6,7 @@ description:
   code.
 effort: high
 mode: subagent
-model: "gemini-3.1-pro-preview"
+model: "gemini-4-neon"
 temperature: 0.1
 tools: view_file, list_dir, search_grep
 permission:

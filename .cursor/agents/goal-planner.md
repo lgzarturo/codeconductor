@@ -1,7 +1,7 @@
 ---
 name: goal-planner
 description: Use when the user runs codeconductor goal or the orchestrator needs a multi-step YAML task graph before delegation.
-model: "claude-4.5-haiku-thinking"
+model: "claude-haiku-5-5-thinking-high"
 readonly: true
 is_background: false
 ---

@@ -47,19 +47,22 @@ quality:
 
 # Spring Boot Feature Creation
 
-When asked to create a feature, follow these steps **in order**. Do not skip
-steps or combine layers. Each layer has a single responsibility.
+Use this sequence for a persistent Spring MVC/JPA feature. Preserve existing
+project conventions and implement only the applicable layers; an endpoint that
+does not persist data needs no entity or repository. Keep workflow test gates
+before production implementation.
 
 **When to ask questions:** Only ask when there is genuine ambiguity in business
 logic — for example, what happens when a duplicate is found, or whether soft
 delete is required. Do not ask about technical choices (naming, package
-structure, framework configuration) — apply the conventions in this skill.
+structure, framework configuration) when the existing project resolves them.
+Use this skill's examples as defaults for new code, not a mandate to rewrite it.
 
 ---
 
 ## Step 1 — Entity + Repository
 
-Create the JPA entity and its repository before any other layer.
+When persistence is in scope, define the JPA entity and repository contract.
 
 ### Entity
 
@@ -137,8 +140,9 @@ Rules:
 
 ## Step 2 — Service
 
-The service is the single owner of all business logic. No logic in controllers,
-no logic in repositories.
+When the feature has business logic, keep it in the existing domain/service
+boundary. Keep HTTP concerns in controllers and query concerns in repositories;
+do not introduce a pass-through service solely to complete this example.
 
 ```kotlin
 @Service
@@ -520,8 +524,8 @@ MockK rules:
 
 ## Step 5 — When to Ask
 
-Only pause to ask when there is genuine ambiguity in business logic. Do not ask
-about technical choices — apply the conventions in this skill.
+Only pause when ambiguity affects the outcome or scope. Resolve routine technical
+choices from the existing project before using this skill's defaults.
 
 **Ask when:**
 
@@ -534,9 +538,9 @@ about technical choices — apply the conventions in this skill.
 
 **Do not ask about:**
 
-- Package structure — always feature-oriented MVC
+- Package structure — follow the existing layout; default to feature-oriented MVC for a new project
 - Naming conventions — follow the existing codebase
-- Whether to use MockK or Mockito — always MockK
+- Whether to use MockK or Mockito — follow the existing runner and mocking library
 - Whether to add `@Transactional` — always at the service class level
 - Whether to validate at controller or service — always at DTO layer
 
@@ -544,7 +548,8 @@ about technical choices — apply the conventions in this skill.
 
 ## Package Structure
 
-Always feature-oriented. One package per feature, not one package per layer.
+Prefer one package per feature for a new project. Preserve an established
+layer-oriented layout unless restructuring is part of the accepted plan.
 
 ```
 src/main/kotlin/{base-package}/{feature}/
@@ -559,5 +564,4 @@ src/test/kotlin/{base-package}/{feature}/
   repository/     # OrderRepositoryTest (@DataJpaTest)
 ```
 
-Never create `src/main/kotlin/controllers/`, `src/main/kotlin/services/`, etc.
-Layer-first structure does not scale and breaks feature cohesion.
+Do not reorganize unrelated packages as part of feature delivery.

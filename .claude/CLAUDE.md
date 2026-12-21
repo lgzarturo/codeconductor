@@ -761,9 +761,10 @@ extending capabilities, apply `.claude/skills/find-skills/SKILL.md`.
 ## Teammate & Loop Agent Rules
 
 ### Teammate delegation (Presets supporting multi-teams)
-- Use Sonnet 5.5 as the default model for every role, including testing, review, and docs.
-- Use Haiku only for lightweight discovery and routing roles (task coach, repo explorer, goal planner, planner).
-- Escalate a single blocked decision to a subagent with `model: opus`; return to Sonnet afterward.
+- Use Opus 5.5 for architect, reviewer, security-reviewer, contract-builder, and devil.
+- Use Sonnet 5.5 for implementation, testing, orchestration, and complexity auditing.
+- Use Haiku 5.5 for task coach, repo explorer, goal planner, planner, and docs.
+- For a blocked intermediate-role decision, delegate to the demanding role with `model: opus`, then return to the assigned role.
 
 ### Loop Agent Mode (Intense Workflows)
 - If tests or verifications fail, do not stop. Re-route the failure logs back to the Implementer teammate.
@@ -804,7 +805,7 @@ extending capabilities, apply `.claude/skills/find-skills/SKILL.md`.
 
 ## Receipt integrity
 
-- For any implementation, test, review, handoff, or delivery decision, capture or verify the current RDD receipt with `npx cc-codeconductor rdd`.
+- Evidence is tiered by risk: low-risk needs a green suite only; medium-risk adds the Review Report; high-risk adds one RDD receipt per workflow (`npx cc-codeconductor rdd`), not one per phase.
 - A receipt is valid only for its exact candidate. If code, tests, contracts, or runner configuration changed, repeat the affected verification.
 - TDD and Mutation Testing retain their existing gates; RDD verifies that their observed evidence still belongs to the current candidate.
 

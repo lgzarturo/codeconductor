@@ -5,7 +5,7 @@ description:
   authority on auth, payment, credentials, injection, and supply-chain paths.
 effort: high
 mode: subagent
-model: "claude-opus-5"
+model: "claude-opus-5-5"
 temperature: 0.1
 tools: Read, Glob, Grep, Bash
 permission:

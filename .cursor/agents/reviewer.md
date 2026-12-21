@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Use proactively for structured code review before merge. Always use for medium and high-risk deliverables.
-model: "claude-sonnet-5-thinking-high"
+model: "claude-sonnet-5-5-high"
 readonly: true
 is_background: false
 ---

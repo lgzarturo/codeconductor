@@ -6,7 +6,7 @@ description:
   CRITICAL, WARNING, or SUGGESTION.
 effort: high
 mode: subagent
-model: "claude-sonnet-5-thinking-high"
+model: "claude-sonnet-5-5-high"
 temperature: 0.1
 tools: read, find, grep, shell
 permission:
@@ -27,12 +27,12 @@ permission:
 # Model Selection
 | Provider | Model | Use Case |
 |----------|-------|----------|
-| Claude | claude-sonnet-5-5 | Default — code review |
+| Claude | claude-opus-5-5 | Default — code review |
 | OpenCode Go | opencode-go/deepseek-v4.1-flash | Best — efficient reviews |
-| Gemini | gemini-3.1-pro-preview | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
-| Cursor | claude-sonnet-5-thinking-high | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Gemini | gemini-4-neon | Alternative |
+| Codex | gpt-6.2-astra | Alternative |
+| Cursor | claude-sonnet-5-5-high | Primary |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — reviewer v1.0.0
 

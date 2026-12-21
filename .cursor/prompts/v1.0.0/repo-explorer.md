@@ -30,12 +30,12 @@ permission:
 # Model Selection
 | Provider | Model | Use Case |
 |----------|-------|----------|
-| Claude | claude-haiku-4-5-20251001 | Fast — exploration |
+| Claude | claude-haiku-5-5 | Fast — exploration |
 | OpenCode Go | opencode-go/glm-5.3-flash | Primary |
-| Gemini | gemini-3.7-flash | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
+| Gemini | gemini-4-hydrogen | Alternative |
+| Codex | gpt-6-luna | Alternative |
 | Cursor | composer-2.5-fast | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — repo-explorer v1.0.0
 

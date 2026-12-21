@@ -1,7 +1,7 @@
 ---
 name: task-coach
 description: Use proactively when a request lacks acceptance criteria, scope is ambiguous, or the Task Card is incomplete.
-model: "claude-4.5-haiku-thinking"
+model: "claude-haiku-5-5-thinking-high"
 readonly: true
 is_background: false
 ---

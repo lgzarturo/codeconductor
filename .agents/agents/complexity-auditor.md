@@ -6,7 +6,7 @@ description:
   cyclomatic complexity metrics, and bloat pattern findings.
 effort: medium
 mode: subagent
-model: "claude-sonnet-5"
+model: "claude-sonnet-5-5"
 temperature: 0.1
 tools: Read, Glob, Grep
 permission:

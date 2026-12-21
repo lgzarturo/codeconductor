@@ -78,8 +78,9 @@ src/
     └── test_products.py
 ```
 
-**Rule**: Routers delegate to services. Services contain all business logic.
-Never write business logic directly in an endpoint function.
+Keep transport validation and HTTP concerns in routers. Extract domain logic
+into a service when it is substantial, shared, or already follows the project's
+pattern. A simple endpoint does not require a pass-through service layer.
 
 ## Application Factory
 
@@ -394,8 +395,9 @@ Use `httpx.AsyncClient` for external HTTP.
 
 ## Service Layer
 
-Business logic lives in `services/`. Services are classes with `@staticmethod`
-only:
+For features that need a service boundary, the example below uses a class with
+static methods. Plain functions or existing project conventions are equally
+valid; do not wrap a single operation just to match this example.
 
 ```python
 # services/product.py

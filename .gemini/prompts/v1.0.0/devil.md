@@ -5,7 +5,7 @@ description:
   surface the strongest objections before code ships. Never writes code.
 effort: high
 mode: subagent
-model: "gemini-3.1-pro-preview"
+model: "gemini-4-neon"
 temperature: 0.2
 tools: view_file, list_dir, search_grep, execute_command
 permission:
@@ -26,12 +26,12 @@ permission:
 # Model Selection
 | Provider | Model | Use Case |
 |----------|-------|----------|
-| Claude | claude-sonnet-5-5 | Primary — adversarial reasoning |
+| Claude | claude-opus-5-5 | Primary — adversarial reasoning |
 | OpenCode Go | opencode-go/glm-5.3-flash | Primary |
-| Gemini | gemini-3.1-pro-preview | Alternative |
-| Codex | gpt-6.1-sol | Alternative |
-| Cursor | claude-opus-5-thinking-high | Primary |
-| Fallback (Grok) | cursor-grok-4.6-high-fast | When primary model unavailable |
+| Gemini | gemini-4-neon | Alternative |
+| Codex | gpt-6.2-astra | Alternative |
+| Cursor | claude-opus-5-5-high | Primary |
+| Fallback (Grok) | grok-4.7-high-fast | When primary model unavailable |
 
 # Agent Contract — devil v1.0.0
 

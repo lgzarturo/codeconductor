@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Use proactively for technical design, ADRs, module boundaries, and API contracts before any implementation begins.
-model: "claude-opus-5-thinking-high"
+model: "claude-opus-5-5-high"
 readonly: true
 is_background: false
 ---

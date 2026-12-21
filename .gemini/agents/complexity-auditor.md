@@ -6,7 +6,7 @@ description:
   cyclomatic complexity metrics, and bloat pattern findings.
 effort: medium
 mode: subagent
-model: "gemini-3.7-flash"
+model: "gemini-4-hydrogen"
 temperature: 0.1
 tools: view_file, list_dir, search_grep
 permission:

@@ -18,6 +18,14 @@ Provide the following information in $ARGUMENTS:
 - Risk classification (`low`, `medium`, or `high`), if known
 - Scope: which files, modules, repos, or environments are in and out of bounds
 
+## User override (highest priority)
+
+An explicit user instruction beats this workflow: "do it directly", "no
+questions" or "skip X" collapses the affected gates without asking.
+`--fast` in $ARGUMENTS runs the whole flow with zero STOPs and one summary.
+Iteration budget by risk (see §Budgets in `using-cc-skills`): at 100%, write
+a handoff and escalate — never start another repair loop on your own.
+
 ---
 
 ## Scope and authorization
@@ -38,8 +46,11 @@ hardening, detection coverage, dependency audit):
 Scope is limited to the repository under analysis. Do not scan, probe, or
 perform reconnaissance against third-party hosts.
 
-Do not proceed without an authorization statement. Do not produce exploit
-payloads, malware, or attack procedures.
+The request to review local code or supplied artifacts is authorization for
+that read-only review. Record the request and scope in the Task Card; do not ask
+for a separate authorization statement or time window. Active testing and
+operational changes still require the named systems and allowed actions to be
+clear. Do not produce exploit payloads, malware, or attack procedures.
 
 ---
 
@@ -48,7 +59,7 @@ payloads, malware, or attack procedures.
 Command: `security` (fixed for this workflow — do not infer from user text)
 
 1. Run: `npx cc-codeconductor ccep profile security --output json` to get the phases and their roles.
-2. For each delegated phase, run: `npx cc-codeconductor ccep compile --command security --phase <phase-id> "$ARGUMENTS" --view prompt --output json`
+2. Run once: `npx cc-codeconductor ccep bundle --command security "$ARGUMENTS" --output json` (profile + every phase prompt in one call). Use per-phase `ccep compile` only to recompile a single phase.
 3. After planner/intake JSON is available, run: `npx cc-codeconductor ccep evaluate --command security --input <planner.json> --output json`. If `stop` is true, show questions or risks and wait for human input.
 4. Pass each subagent only the compiled `prompt` for its phase — never forward raw `$ARGUMENTS` to planners.
    Canonical delivery order is test-before-implement whenever both phases apply.
@@ -79,13 +90,16 @@ task-coach must produce a Task Card that includes:
 - Risk classification: `low`, `medium`, or `high`
 - Scope: which files or modules are likely affected
 
-If authorization is absent, unclear, or names a system the requester does not
-own or operate, **STOP and refuse. Do not route the task.**
+For a local read-only review, use the existing request as authorization.
+If active testing or changes have missing or ambiguous authorization, ask for
+the scope before proceeding. Refuse unauthorized access to third-party systems.
 
 Redact secrets, tokens, and credentials from any evidence before it enters the
 Task Card. Summarize logs; do not paste env files.
 
-**STOP here. Show the Task Card and wait for human confirmation.**
+Show the Task Card. Continue a requested local read-only review when its scope
+is clear and the CCEP gate permits it; do not request duplicate confirmation.
+For hardening or operational changes, preserve the applicable confirmation gates.
 
 ---
 
@@ -140,7 +154,7 @@ tester must:
 ## Step 5a — Implementation, low-risk (implementer)
 
 Invoke `implementer` with the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must:
 
@@ -153,7 +167,7 @@ implementer must:
 ## Step 5b — Implementation, medium/high-risk (implementer)
 
 Invoke `implementer` with the approved Technical Plan and the Task Card.
-Implementer creates a Git Worktree before touching any file; all edits happen inside it.
+Implementer works directly on the branch. Create a Git worktree only for high-risk work, medium-risk touching 3+ files, or when the user asked for isolation.
 
 implementer must follow the plan exactly. Any deviation requires a new Technical
 Plan approval. After implementation, run the full test suite. No exploit code.

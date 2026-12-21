@@ -7,7 +7,8 @@ prompt = """
 
 ```bash
 npx cc-codeconductor ccep profile odd --output json
-npx cc-codeconductor ccep compile --command odd --phase <phase-id> "{{args}}" --view prompt --output json
+npx cc-codeconductor ccep bundle --command odd "{{args}}" --output json
+# fallback: npx cc-codeconductor ccep compile --command odd --phase <phase-id> "{{args}}" --view prompt --output json
 ```
 
 Pass each subagent only the compiled `prompt` for its phase.

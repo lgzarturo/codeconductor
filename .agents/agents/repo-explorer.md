@@ -6,7 +6,7 @@ description:
   modifies anything.
 effort: low
 mode: subagent
-model: "claude-haiku-4-5-20251001"
+model: "claude-haiku-5-5"
 temperature: 0.1
 tools: Read, Glob, Grep, Bash
 permission:

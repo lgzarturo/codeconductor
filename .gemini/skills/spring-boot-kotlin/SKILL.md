@@ -47,7 +47,8 @@ quality:
 
 ## Project Structure
 
-Use feature-oriented MVC. One package per feature, not one package per layer.
+Preserve the existing package structure. For a new MVC project, feature-oriented
+packages are a useful default; add only the layers the feature needs.
 
 ```
 src/main/kotlin/{base-package}/{feature}/
@@ -68,8 +69,8 @@ src/main/resources/
   db/migration/           # Flyway scripts
 ```
 
-Never use `src/main/kotlin/controllers/`, `src/main/kotlin/services/`, etc. That
-is layer-first structure and it does not scale.
+An existing layer-oriented structure is not a reason to reorganize unrelated
+code. Change package boundaries only when the approved task requires it.
 
 ## Kotlin Idioms for Spring
 

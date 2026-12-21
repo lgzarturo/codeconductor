@@ -2,7 +2,9 @@
 id: android
 name: android
 description: >
-  Provides expert knowledge for building modern native Android apps using Kotlin, Jetpack Compose, Material Design 3, MVI architecture, Hilt dependency injection, and Media3/ExoPlayer.
+  Build and review native Android apps with Kotlin, Jetpack Compose, and Media3.
+  Use for Android engineering; preserve the app's architecture, dependency
+  injection, and visual system. Phone UI details belong to android-ui-design.
 
 user-invokable: true
 license: MIT
@@ -46,20 +48,29 @@ for architecture, Hilt dependency injection, Media3, performance, and testing.
 
 ## 1. Lead Architect & Modularization
 
-### Architecture (MVI / MVVM with Clean Architecture)
-- Prefer **MVI (Model-View-Intent)** for state management. Ensure a strict unidirectional data flow:
+### Architecture and State Ownership
+- Follow the existing MVI or MVVM conventions and keep unidirectional data flow.
+  Do not introduce Clean Architecture layers or migrate state management for a
+  small feature. In an MVI project, the common roles are:
   - **UiState**: Single source of truth for the UI state.
   - **UiIntent**: Actions initiated by the user or system.
-  - **UiEffect**: One-time events (navigation, toasts, snackbars).
-- Separate the project into clean logical modules:
+  - **UiEffect**: Existing one-time event convention, if used; prefer representing
+    important outcomes as state so lifecycle changes do not lose them.
+- Use packages in a small app. Add Gradle modules only when build boundaries,
+  reuse, or team ownership justify them; typical existing modules include:
   - `app`: Application entry point, launcher activity, global dependency injection configuration.
   - `core`: Shared resources, network layer, media playback logic (ExoPlayer/Media3), storage.
   - `feature`: Individual business features (isolated and independent of other features).
 
 ### Dependency Injection (Hilt)
+Use these annotations when the project already uses Hilt. Keep an existing DI
+solution or simple constructor injection rather than adding Hilt for one feature.
 - Annotate the Application class with `@HiltAndroidApp`.
 - Annotate Activities and Fragments with `@AndroidEntryPoint`.
 - Use constructor injection for ViewModels with `@HiltViewModel`.
+
+Architecture guidance is conditional on the app; see the
+[Android architecture recommendations](https://developer.android.com/topic/architecture/recommendations).
 
 ---
 

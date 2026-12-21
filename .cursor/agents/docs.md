@@ -1,7 +1,7 @@
 ---
 name: docs
 description: Use proactively to update README, ADRs, changelogs, and API docs after implementation is complete.
-model: "claude-4.5-haiku-thinking"
+model: "claude-haiku-5-5-thinking-high"
 readonly: false
 is_background: false
 ---

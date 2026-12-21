@@ -1,6 +1,7 @@
-import { access, readFile, readdir } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'smol-toml';
+import { inspectLegacyCodexSkills } from './codex-migration';
 import { loadModelConfig } from './manifest-loader';
 
 /** Inspect installed discovery locations without inference or client credentials. */
@@ -22,12 +23,9 @@ export async function validateCodexDiscovery(baseDir: string): Promise<string[]>
     try { await access(join(baseDir, path)); }
     catch { issues.push(`${join(baseDir, path)}: missing Codex discovery entry`); }
   }
-  try {
-    await access(join(baseDir, '.codex/skills'));
-    // Migration leaves empty directories behind; only files affect discovery.
-    if ((await readdir(join(baseDir, '.codex/skills'), { recursive: true, withFileTypes: true })).some(entry => entry.isFile())) {
-      issues.push('Legacy .codex/skills files remain; reconcile verified ownership and hashes before migrating.');
-    }
-  } catch { /* no legacy installation */ }
+  const legacySkills = await inspectLegacyCodexSkills(baseDir);
+  if (legacySkills.retired.length > 0 || legacySkills.conflicts.length > 0) {
+    issues.push('Legacy .codex/skills files remain; reconcile verified ownership and hashes before migrating.');
+  }
   return issues;
 }

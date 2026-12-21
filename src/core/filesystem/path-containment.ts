@@ -280,8 +280,12 @@ async function assertContainedRegularHandle(
  * the fact by the identity check rather than prevented here.
  */
 async function openOutputHandle(outputPath: string, force: boolean): Promise<FileHandle> {
-  const exclusiveCreate =
-    constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | O_NOFOLLOW;
+  // On Windows (`O_NOFOLLOW === 0`), Bun mishandles numeric
+  // `O_WRONLY | O_CREAT | O_EXCL` and returns ENOENT; `'wx'` works everywhere.
+  const exclusiveCreate: number | string =
+    O_NOFOLLOW !== 0
+      ? constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | O_NOFOLLOW
+      : 'wx';
 
   if (!force) {
     return await open(outputPath, exclusiveCreate);

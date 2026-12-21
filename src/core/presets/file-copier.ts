@@ -719,19 +719,28 @@ export async function copyFromManifest(
     if (conflict) return [conflict];
   }
   const legacy = manifest.target === 'codex'
-    ? await inspectLegacyCodexSkills(baseDir)
-    : { retired: [], conflicts: [] };
+    ? await inspectLegacyCodexSkills(baseDir, { force, presetsDir })
+    : { retired: [], conflicts: [], warnings: [] };
   if (legacy.conflicts.length > 0) return legacy.conflicts;
 
   // Preflight every Codex destination before any writes. An identical shared
   // dispatcher from another runner is safe; changed/user-owned files are not.
   if (manifest.target === 'codex' || manifest.target === 'agy' && !isGlobal) {
     for (const entry of manifest.entries) {
+      const strategy: InstallStrategy =
+        isGlobal && entry.globalStrategy ? entry.globalStrategy : entry.strategy;
+      if (strategy === 'skip') continue;
       for (const { src, dest } of await resolveEntryFiles(entry, presetsDir, baseDir)) {
-        const conflict = await codexDestinationConflict(baseDir, dest);
+        if ((strategy === 'overwrite' && !force || strategy === 'create-only') && await fileExists(dest)) {
+          continue;
+        }
+        const conflict = await codexDestinationConflict(baseDir, dest, { strategy, force });
         if (conflict) {
-          let incoming = await readFile(src, 'utf8');
-          if (entry.template && modelConfig) incoming = await renderTemplate(incoming, modelConfig, src, locale);
+          let incoming = preRendered?.[dest];
+          if (incoming === undefined) {
+            incoming = await readFile(src, 'utf8');
+            if (entry.template && modelConfig) incoming = await renderTemplate(incoming, modelConfig, src, locale);
+          }
           if (incoming !== await readFile(dest, 'utf8')) results.push({ src, dest, action: 'error', error: conflict });
         }
       }
@@ -770,6 +779,17 @@ export async function copyFromManifest(
           isGlobal
         )
       );
+    }
+  }
+
+  if (legacy.warnings.length > 0) {
+    if (results.length > 0) {
+      results[0] = {
+        ...results[0],
+        warnings: [...(results[0].warnings ?? []), ...legacy.warnings],
+      };
+    } else {
+      results.push({ src: '', dest: '', action: 'skipped', dryRun, warnings: legacy.warnings });
     }
   }
 

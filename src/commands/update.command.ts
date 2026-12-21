@@ -209,7 +209,7 @@ export async function updateCommand(
           if (r.action !== 'skipped' && r.action !== 'error') {
             updated.push(r.dest);
           } else if (r.action === 'error') {
-            throw new Error(`Failed to copy target file: ${r.error}`);
+            throw new Error(`Failed to copy target file ${r.dest}: ${r.error}`);
           }
         }
 

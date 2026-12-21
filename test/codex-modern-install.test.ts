@@ -63,19 +63,92 @@ describe('modern Codex installation', () => {
     expect(await Bun.file(legacy).exists()).toBe(false);
   });
 
-  test('reports modified or unowned legacy skills before writing, including force', async () => {
+  test('ignores Codex .system and third-party skills in .codex/skills', async () => {
+    const root = await temporary();
+    const systemSkill = join(root, '.codex/skills/.system/imagegen/SKILL.md');
+    const sharedSkill = join(root, '.codex/skills/_shared/SKILL.md');
+    const thirdPartySkill = join(root, '.codex/skills/sdd-apply/strict-tdd.md');
+    await mkdir(join(root, '.codex/skills/.system/imagegen'), { recursive: true });
+    await mkdir(join(root, '.codex/skills/_shared'), { recursive: true });
+    await mkdir(join(root, '.codex/skills/sdd-apply'), { recursive: true });
+    await writeFile(systemSkill, 'system skill');
+    await writeFile(sharedSkill, 'shared skill');
+    await writeFile(thirdPartySkill, 'third-party skill');
+
+    await install(root, 'codex');
+    await install(root, 'codex', true);
+
+    expect(await readFile(systemSkill, 'utf8')).toBe('system skill');
+    expect(await readFile(sharedSkill, 'utf8')).toBe('shared skill');
+    expect(await readFile(thirdPartySkill, 'utf8')).toBe('third-party skill');
+    expect(await validateCodexDiscovery(root)).toEqual([]);
+  });
+
+  test('reports modified owned or unowned bundled legacy skills without force and preserves them with force', async () => {
     for (const owned of [true, false]) {
       const root = await temporary();
-      const legacy = join(root, '.codex/skills/custom/SKILL.md');
-      await mkdir(join(root, '.codex/skills/custom'), { recursive: true });
+      const legacy = owned
+        ? join(root, '.codex/skills/custom/SKILL.md')
+        : join(root, '.codex/skills/cc-feature/SKILL.md');
+      await mkdir(join(legacy, '..'), { recursive: true });
       await writeFile(legacy, 'original');
       if (owned) await recordManagedFiles(root, [legacy], { cliVersion: '1.9.1', target: 'codex' });
       await writeFile(legacy, 'user customization');
-      const results = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, true, await loadModelConfig('codex'));
-      expect(results.some(r => r.action === 'error' && r.error?.includes('legacy'))).toBe(true);
+
+      const blocked = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, false, await loadModelConfig('codex'));
+      expect(blocked.some(r => r.action === 'error' && r.error?.includes('legacy') && r.error.includes(legacy))).toBe(true);
       expect(await readFile(legacy, 'utf8')).toBe('user customization');
       expect(await Bun.file(join(root, '.codex/config.toml')).exists()).toBe(false);
+
+      const forced = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, true, await loadModelConfig('codex'));
+      expect(forced.filter(r => r.action === 'error')).toEqual([]);
+      expect(forced.some(r => r.warnings?.some(w => w.includes(legacy)))).toBe(true);
+      expect(await readFile(legacy, 'utf8')).toBe('user customization');
+      expect(await Bun.file(join(root, '.codex/config.toml')).exists()).toBe(true);
     }
+  });
+
+  test('updates managed block in .codex/AGENTS.md while preserving personal prose', async () => {
+    const root = await temporary();
+    await install(root, 'codex');
+    const agentsMd = join(root, '.codex/AGENTS.md');
+    const custom = [
+      '# Personal AI Standard',
+      'Keep my personal instructions.',
+      '',
+      '<!-- CODECONDUCTOR:BEGIN managed -->',
+      '# Old managed block',
+      '<!-- CODECONDUCTOR:END managed -->',
+      '',
+      'Personal footer.',
+      '',
+    ].join('\n');
+    await writeFile(agentsMd, custom);
+
+    for (const force of [false, true]) {
+      const results = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, force, await loadModelConfig('codex'));
+      expect(results.filter(r => r.action === 'error')).toEqual([]);
+      const updated = await readFile(agentsMd, 'utf8');
+      expect(updated).toContain('Keep my personal instructions.');
+      expect(updated).toContain('Personal footer.');
+      expect(updated).not.toContain('# Old managed block');
+      expect(updated).toContain('<!-- CODECONDUCTOR:BEGIN managed -->');
+    }
+  });
+
+  test('skips unowned shared dispatcher without force and updates it with force', async () => {
+    const root = await temporary();
+    const dispatcher = join(root, '.agents/skills/cc-backlog/SKILL.md');
+    await mkdir(join(dispatcher, '..'), { recursive: true });
+    await writeFile(dispatcher, 'old unowned dispatcher');
+
+    const nonForced = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, false, await loadModelConfig('codex'));
+    expect(nonForced.filter(r => r.action === 'error')).toEqual([]);
+    expect(await readFile(dispatcher, 'utf8')).toBe('old unowned dispatcher');
+
+    const forced = await copyFromManifest(await loadManifest('codex'), PRESETS_DIR, root, false, false, true, await loadModelConfig('codex'));
+    expect(forced.filter(r => r.action === 'error')).toEqual([]);
+    expect(await readFile(dispatcher, 'utf8')).not.toBe('old unowned dispatcher');
   });
 
   test('refuses to replace an unverified legacy root runner block', async () => {

@@ -26,6 +26,10 @@ export function installationStatePath(basePath: string): string {
   return resolve(basePath, STATE_RELATIVE_PATH);
 }
 
+function toStateKey(basePath: string, absolutePath: string): string {
+  return relative(basePath, absolutePath).replace(/\\/g, '/');
+}
+
 export function sha256(content: string | Uint8Array): string {
   return `sha256:${createHash('sha256').update(content).digest('hex')}`;
 }
@@ -45,8 +49,12 @@ export async function getManagedFileStatus(
   absolutePath: string,
   state: InstallationState,
 ): Promise<ManagedFileStatus> {
-  const key = relative(basePath, absolutePath);
-  const record = state.managedFiles[key];
+  const rawKey = relative(basePath, absolutePath);
+  const posixKey = toStateKey(basePath, absolutePath);
+  const backslashKey = posixKey.replace(/\//g, '\\');
+  const record = state.managedFiles[posixKey]
+    ?? state.managedFiles[rawKey]
+    ?? state.managedFiles[backslashKey];
   if (!record) return 'unknown';
   try {
     return sha256(await readFile(absolutePath)) === record.installedHash ? 'unchanged' : 'modified';
@@ -66,7 +74,12 @@ export async function recordManagedFiles(
 
   for (const absolutePath of absolutePaths) {
     try {
-      managedFiles[relative(basePath, absolutePath)] = {
+      const key = toStateKey(basePath, absolutePath);
+      const backslashKey = key.replace(/\//g, '\\');
+      if (backslashKey !== key && backslashKey in managedFiles) {
+        delete managedFiles[backslashKey];
+      }
+      managedFiles[key] = {
         installedHash: sha256(await readFile(absolutePath)),
         sourceVersion: options.cliVersion,
         ...(options.strategy ? { strategy: options.strategy } : {}),

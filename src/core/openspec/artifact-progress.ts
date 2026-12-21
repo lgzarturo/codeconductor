@@ -1,5 +1,6 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { isInside } from '../filesystem/path-containment';
 
 export interface ArtifactPresence {
   readonly proposal: boolean;
@@ -76,7 +77,7 @@ export async function readArtifactProgress(
 ): Promise<ArtifactProgress> {
   const root = resolve(projectRoot);
   const changeRoot = resolve(root, changePath);
-  if (changeRoot !== root && !changeRoot.startsWith(`${root}/`)) {
+  if (changeRoot !== root && !isInside(root, changeRoot)) {
     return ABSENT;
   }
   const [proposal, design, tasks, specs] = await Promise.all([

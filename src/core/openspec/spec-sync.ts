@@ -1,5 +1,6 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
+import { isInside } from '../filesystem/path-containment';
 import { writeFileAtomic } from './openspec-state';
 import { hasMalformedRenames, requirementBlocks, specCapability, walkMarkdownFiles, type DeltaOperation } from './spec-files';
 
@@ -105,7 +106,7 @@ export async function syncChangeSpecs(
   const root = resolve(projectRoot);
   const changeRoot = resolve(root, changePath);
   const changeSpecs = join(changeRoot, 'specs');
-  if (changeRoot !== root && !changeRoot.startsWith(`${root}/`)) {
+  if (changeRoot !== root && !isInside(root, changeRoot)) {
     return { success: false, syncedPaths: [], errors: ['Change path escapes project root'] };
   }
 

@@ -66,4 +66,28 @@ describe('readArtifactProgress', () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+
+  test('escaping and sibling-prefix paths report all absent', async () => {
+    const base = join(tmpdir(), `cc-artifact-escape-${Date.now()}`);
+    const root = join(base, 'project');
+    const sibling = join(base, 'project-other');
+    await mkdir(join(root, 'openspec', 'changes'), { recursive: true });
+    await mkdir(sibling, { recursive: true });
+    await writeFile(join(sibling, 'proposal.md'), '# Sibling', 'utf-8');
+    try {
+      const parentEscape = await readArtifactProgress(root, '..');
+      const siblingEscape = await readArtifactProgress(root, '../project-other');
+      for (const progress of [parentEscape, siblingEscape]) {
+        expect(progress.artifacts).toEqual({
+          proposal: false,
+          design: false,
+          tasks: false,
+          specs: false,
+        });
+        expect(progress.checkboxes).toEqual({ total: 0, complete: 0, remaining: 0 });
+      }
+    } finally {
+      await rm(base, { recursive: true, force: true });
+    }
+  });
 });

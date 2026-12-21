@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
+import { isInside } from '../filesystem/path-containment';
 import { hasMalformedRenames, requirementBlocks, specNameSlug, specCapability, walkMarkdownFiles } from './spec-files';
 
 const RFC2119 = /\b(MUST(?: NOT)?|SHALL(?: NOT)?|SHOULD(?: NOT)?|MAY)\b/;
@@ -198,7 +199,7 @@ export async function assessChangeFolder(
 ): Promise<SpecQualityReport> {
   const root = resolve(projectRoot);
   const changeRoot = resolve(root, changePath);
-  if (!changeRoot.startsWith(root)) {
+  if (changeRoot !== root && !isInside(root, changeRoot)) {
     return {
       valid: false,
       needsClarificationCount: 0,
